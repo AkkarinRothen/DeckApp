@@ -125,7 +125,7 @@ private fun DashboardHome(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(horizontal = 4.dp)
                 ) {
-                    items(uiState.pinnedEntries) { entry ->
+                    items(uiState.pinnedEntries, key = { "pin-${it.id}" }) { entry ->
                         PinnedEntryCard(entry, onClick = { onEntryClick(entry.id) })
                     }
                 }
@@ -309,7 +309,7 @@ private fun EntryList(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(entries) { entry ->
+            items(entries, key = { it.id }) { entry ->
                 ListItem(
                     headlineContent = { Text(entry.title) },
                     supportingContent = { Text(entry.content, maxLines = 2, overflow = TextOverflow.Ellipsis) },

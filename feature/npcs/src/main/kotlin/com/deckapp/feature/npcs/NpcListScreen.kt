@@ -264,7 +264,7 @@ fun NpcGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(npcs) { npc ->
+        items(npcs, key = { it.id }) { npc ->
             NpcCard(
                 npc = npc, 
                 onClick = { onEditNpc(npc.id) },
