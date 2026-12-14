@@ -338,14 +338,14 @@ fun CombatBlockContent(
                                     }
                                     Text(
                                         text = "${participant.data.currentHp} HP",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                         color = hpCol,
                                         fontWeight = FontWeight.Bold
                                     )
                                 } else {
                                     Text(
                                         text = "PJ",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                         color = MaterialTheme.colorScheme.tertiary,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -929,22 +929,22 @@ private fun ActiveTurnPanel(
                     val sign = if (bonus >= 0) "+$bonus" else "$bonus"
                     SuggestionChip(
                         onClick = { onDiceClicked("1d20$sign") },
-                        label = { Text("Iniciativa ($sign)", fontSize = 11.sp) },
+                        label = { Text("Iniciativa ($sign)", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d20") },
-                        label = { Text("Ataque 1d20", fontSize = 11.sp) },
+                        label = { Text("Ataque 1d20", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d6") },
-                        label = { Text("Daño 1d6", fontSize = 11.sp) },
+                        label = { Text("Daño 1d6", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d8") },
-                        label = { Text("Daño 1d8", fontSize = 11.sp) },
+                        label = { Text("Daño 1d8", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                 }
@@ -1027,7 +1027,7 @@ private fun ActiveTurnPanel(
                             FilterChip(
                                 selected = isActive,
                                 onClick = { onToggleCondition(creature.id, cond) },
-                                label = { Text(cond.toSpanish(), fontSize = 10.sp) },
+                                label = { Text(cond.toSpanish(), fontSize = 12.sp) },
                                 modifier = Modifier.height(28.dp)
                             )
                         }
@@ -1037,7 +1037,7 @@ private fun ActiveTurnPanel(
                                 FilterChip(
                                     selected = true,
                                     onClick = { onToggleCondition(creature.id, cond) },
-                                    label = { Text(cond.toSpanish(), fontSize = 10.sp) },
+                                    label = { Text(cond.toSpanish(), fontSize = 12.sp) },
                                     modifier = Modifier.height(28.dp)
                                 )
                             }

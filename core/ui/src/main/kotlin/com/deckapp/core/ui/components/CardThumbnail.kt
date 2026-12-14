@@ -113,7 +113,7 @@ fun CardThumbnail(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }

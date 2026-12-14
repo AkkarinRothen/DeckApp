@@ -125,7 +125,7 @@ fun TableGridItem(
                         text = table.rollFormula,
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = if (table.imageUrl != null) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.primary,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     )
                     
@@ -138,7 +138,7 @@ fun TableGridItem(
                             text = table.category,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 color = if (table.imageUrl != null) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             )
                         )
                     }

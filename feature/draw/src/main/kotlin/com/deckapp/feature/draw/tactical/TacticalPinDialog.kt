@@ -121,21 +121,21 @@ fun TacticalPinDialog(
                     FilterChip(
                         selected = explorationState == MapPinExplorationState.UNKNOWN,
                         onClick = { explorationState = MapPinExplorationState.UNKNOWN },
-                        label = { Text("Desconocido", fontSize = 11.sp) },
+                        label = { Text("Desconocido", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.HelpOutline, contentDescription = null, modifier = Modifier.size(14.dp)) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = explorationState == MapPinExplorationState.DISCOVERED,
                         onClick = { explorationState = MapPinExplorationState.DISCOVERED },
-                        label = { Text("Descubierto", fontSize = 11.sp) },
+                        label = { Text("Descubierto", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(14.dp)) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = explorationState == MapPinExplorationState.EXPLORED,
                         onClick = { explorationState = MapPinExplorationState.EXPLORED },
-                        label = { Text("Explorado", fontSize = 11.sp) },
+                        label = { Text("Explorado", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp)) },
                         modifier = Modifier.weight(1f)
                     )
@@ -160,7 +160,7 @@ fun TacticalPinDialog(
                             Text("Tablas de la sala (${tableLinks.size})", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { showTablePicker = true }) {
-                            Text("+ Añadir tabla", fontSize = 11.sp)
+                            Text("+ Añadir tabla", fontSize = 12.sp)
                         }
                     }
 
@@ -212,7 +212,7 @@ fun TacticalPinDialog(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Text("Rol:", fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
+                                        Text("Rol:", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                                         val rolePresets = listOf("Botín", "Encuentro", "Secreto", "Evento", "Trampa")
                                         rolePresets.forEach { preset ->
                                             val isSelected = link.label.equals(preset, ignoreCase = true)
@@ -224,7 +224,7 @@ fun TacticalPinDialog(
                                                         if (i == index) item.copy(label = newLabel) else item
                                                     }
                                                 },
-                                                label = { Text(preset, fontSize = 9.sp) },
+                                                label = { Text(preset, fontSize = 12.sp) },
                                                 modifier = Modifier.height(26.dp)
                                             )
                                         }
@@ -266,7 +266,7 @@ fun TacticalPinDialog(
                             }
                         } else {
                             TextButton(onClick = { showEncounterPicker = true }) {
-                                Text("+ Vincular", fontSize = 11.sp)
+                                Text("+ Vincular", fontSize = 12.sp)
                             }
                         }
                     }
@@ -303,7 +303,7 @@ fun TacticalPinDialog(
                             }
                         } else {
                             TextButton(onClick = { showWikiPicker = true }) {
-                                Text("+ Vincular", fontSize = 11.sp)
+                                Text("+ Vincular", fontSize = 12.sp)
                             }
                         }
                     }
@@ -336,7 +336,7 @@ fun TacticalPinDialog(
                             }
                         } else {
                             TextButton(onClick = { showMapPicker = true }) {
-                                Text("+ Vincular", fontSize = 11.sp)
+                                Text("+ Vincular", fontSize = 12.sp)
                             }
                         }
                     }

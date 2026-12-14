@@ -264,7 +264,7 @@ fun TacticalDamageCalculatorDialog(
                                 .weight(1f)
                                 .height(32.dp)
                         ) {
-                            Text(dice, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(dice, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

@@ -121,7 +121,7 @@ fun TacticalAttackResolutionBanner(
                             ) {
                                 Text(
                                     text = resolution.advantageLabel,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (resolution.advantageLabel.contains("Ventaja")) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -163,7 +163,7 @@ fun TacticalAttackResolutionBanner(
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                                 modifier = Modifier.height(34.dp)
                             ) {
-                                Text("Aplicar Daño", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Aplicar Daño", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Surface(

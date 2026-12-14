@@ -103,7 +103,7 @@ fun SessionClocksOverlay(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Black,
                                 color = if (hasAlert) Color.White else MaterialTheme.colorScheme.primary,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             )
                         }
                     }
@@ -132,7 +132,8 @@ fun SessionClocksOverlay(
                 shadowElevation = 12.dp,
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .width(320.dp)
+                    .fillMaxWidth(0.94f)
+                    .widthIn(max = 320.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -215,7 +216,7 @@ fun SessionClocksOverlay(
                                     text = "Usa '+' para seguir sigilo, alarmas, veneno o límites temporales.",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.5f),
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -435,7 +436,7 @@ private fun ClockOverlayItemCard(
                     color = if (isCompleted) MaterialTheme.colorScheme.error.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.5f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(start = 2.dp)
                 )
             }

@@ -343,7 +343,7 @@ private fun CategoryBottomTab(
                 if (activeSublabel != null) {
                     Text(
                         text = activeSublabel,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = contentColor.copy(alpha = 0.8f)
                     )
                 }

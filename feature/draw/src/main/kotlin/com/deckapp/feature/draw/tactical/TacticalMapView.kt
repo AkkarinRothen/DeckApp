@@ -352,7 +352,7 @@ fun TacticalMapView(
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             modifier = Modifier.height(26.dp)
                         ) {
-                            Text("Cancelar", fontSize = 11.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text("Cancelar", fontSize = 12.sp, color = MaterialTheme.colorScheme.onErrorContainer)
                         }
                     }
                 }

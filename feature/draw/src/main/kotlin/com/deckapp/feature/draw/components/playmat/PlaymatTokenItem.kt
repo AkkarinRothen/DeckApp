@@ -278,14 +278,14 @@ fun PlaymatTokenItem(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Text(
                         text = "${token.currentHp}/${token.maxHp}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = hpBarColor,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }

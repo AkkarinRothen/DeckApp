@@ -114,7 +114,7 @@ fun SessionThreadsOverlay(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Black,
                             color = MaterialTheme.colorScheme.secondary,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -142,7 +142,8 @@ fun SessionThreadsOverlay(
                 shadowElevation = 12.dp,
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .width(320.dp)
+                    .fillMaxWidth(0.94f)
+                    .widthIn(max = 320.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -204,12 +205,12 @@ fun SessionThreadsOverlay(
                             FilterChip(
                                 selected = selectedTab == ThreadsOverlayTab.THREADS,
                                 onClick = { onSelectTab(ThreadsOverlayTab.THREADS) },
-                                label = { Text("Hilos ($activeThreadsCount)", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                                label = { Text("Hilos ($activeThreadsCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                             )
                             FilterChip(
                                 selected = selectedTab == ThreadsOverlayTab.CHARACTERS,
                                 onClick = { onSelectTab(ThreadsOverlayTab.CHARACTERS) },
-                                label = { Text("PNJs ($charactersCount)", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                                label = { Text("PNJs ($charactersCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                             )
                         }
 
@@ -227,7 +228,7 @@ fun SessionThreadsOverlay(
                         ) {
                             Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Sortear", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Sortear", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -484,7 +485,7 @@ private fun CharacterItemRow(
                         color = Color.White.copy(alpha = 0.5f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -559,7 +560,7 @@ private fun EmptyThreadsState(onAdd: () -> Unit, label: String) {
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.7f),
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             OutlinedButton(
                 onClick = onAdd,
@@ -568,7 +569,7 @@ private fun EmptyThreadsState(onAdd: () -> Unit, label: String) {
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Crear Primero", fontSize = 11.sp)
+                Text("Crear Primero", fontSize = 12.sp)
             }
         }
     }

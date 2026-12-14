@@ -113,7 +113,7 @@ fun SessionHotbarDock(
                             ) {
                                 Text(
                                     text = "${actions.size}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp)
                                 )
                             }
                         }
@@ -307,7 +307,7 @@ private fun HotbarActionChip(
                     text = action.label,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     ),
                     color = Color.White,
                     maxLines = 1,
@@ -317,7 +317,7 @@ private fun HotbarActionChip(
                     Text(
                         text = formatPayloadSubtext(action),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.70f)
                         ),
                         maxLines = 1,

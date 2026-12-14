@@ -260,7 +260,7 @@ private fun MicrosettingCardBlockItem(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = slotColor,
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }
@@ -324,7 +324,7 @@ private fun MicrosettingCardBlockItem(
                         Text(
                             text = orientationLabel.first().toString(),
                             color = Color.White,
-                            fontSize = 8.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
@@ -345,7 +345,7 @@ private fun MicrosettingCardBlockItem(
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                             color = slotColor,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )

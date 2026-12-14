@@ -188,7 +188,7 @@ fun TacticalTokenHud(
                         ) {
                             Icon(Icons.Default.ContactPage, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Ficha", fontSize = 11.sp)
+                            Text("Ficha", fontSize = 12.sp)
                         }
                     }
 
@@ -201,7 +201,7 @@ fun TacticalTokenHud(
                     ) {
                         Icon(Icons.Default.AdsClick, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Atacar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Atacar", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
 
                     // Botón de visibilidad / oculto
@@ -381,7 +381,7 @@ fun TacticalTokenHud(
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                         modifier = Modifier.height(26.dp)
                     ) {
-                        Text("Tierra", fontSize = 10.sp)
+                        Text("Tierra", fontSize = 12.sp)
                     }
                 }
 
@@ -392,7 +392,7 @@ fun TacticalTokenHud(
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                         modifier = Modifier.height(26.dp)
                     ) {
-                        Text("${sign}ft", fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${sign}ft", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -416,7 +416,7 @@ fun TacticalTokenHud(
                     FilterChip(
                         selected = token.sizeInCells == size,
                         onClick = { onSizeChanged(size) },
-                        label = { Text(label, fontSize = 10.sp) },
+                        label = { Text(label, fontSize = 12.sp) },
                         modifier = Modifier.height(26.dp)
                     )
                 }
@@ -440,7 +440,7 @@ fun TacticalTokenHud(
                     FilterChip(
                         selected = isActive,
                         onClick = { onConditionToggled(cond) },
-                        label = { Text(label, fontSize = 10.sp) },
+                        label = { Text(label, fontSize = 12.sp) },
                         leadingIcon = if (isActive) {
                             { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(12.dp)) }
                         } else null,

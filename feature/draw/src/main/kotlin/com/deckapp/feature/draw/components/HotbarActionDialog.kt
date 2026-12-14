@@ -190,7 +190,7 @@ fun HotbarActionDialog(
                                 items(listOf("1d20", "1d20+2", "1d20+5", "2d6", "1d8", "1d10", "1d12", "1d100")) { formula ->
                                     SuggestionChip(
                                         onClick = { payload = formula },
-                                        label = { Text(formula, fontSize = 11.sp) }
+                                        label = { Text(formula, fontSize = 12.sp) }
                                     )
                                 }
                             }
@@ -477,7 +477,7 @@ private fun HotbarTypeTab(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

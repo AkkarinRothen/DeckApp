@@ -262,7 +262,7 @@ fun TacticalMapSelectorSheet(
                                                         "ACTIVO",
                                                         color = MaterialTheme.colorScheme.onPrimary,
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                                     )
@@ -296,7 +296,7 @@ fun TacticalMapSelectorSheet(
                                                         text = "Escena: ${linkedScene.title}",
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )

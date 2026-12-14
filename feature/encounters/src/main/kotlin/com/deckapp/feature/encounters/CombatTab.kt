@@ -286,7 +286,7 @@ private fun CombatCreatureItem(
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     text = (creature.initiativeTotal ?: "—").toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                     fontWeight = FontWeight.Black,
                                     color = Color.White
                                 )
@@ -319,7 +319,7 @@ private fun CombatCreatureItem(
                             ) {
                                 Text(
                                     text = "BLOODIED",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 4.dp)
                                 )

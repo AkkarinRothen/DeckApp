@@ -87,7 +87,8 @@ fun PlaymatSessionDrawer(
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .width(360.dp)
+            .fillMaxWidth(0.88f)
+            .widthIn(max = 360.dp)
             .background(Color(0xFF14151B).copy(alpha = 0.96f))
             .border(
                 width = 1.dp,
@@ -126,14 +127,14 @@ fun PlaymatSessionDrawer(
                         if (isSavingNotes) {
                             Text(
                                 text = "Guardando...",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         } else {
                             Text(
                                 text = "Guardado ✓",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF4CAF50)
                             )
@@ -341,7 +342,7 @@ fun PlaymatSessionDrawer(
                                 notesText = "$notesText\n- [ ] "
                                 onSaveNotes(notesText)
                             },
-                            label = { Text("[ ] Tarea", fontSize = 11.sp) },
+                            label = { Text("[ ] Tarea", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.CheckCircleOutline, null, modifier = Modifier.size(12.dp)) }
                         )
 
@@ -351,7 +352,7 @@ fun PlaymatSessionDrawer(
                                 notesText = "$notesText\n**[$time]** "
                                 onSaveNotes(notesText)
                             },
-                            label = { Text("⏰ Hora", fontSize = 11.sp) },
+                            label = { Text("⏰ Hora", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.AccessTime, null, modifier = Modifier.size(12.dp)) }
                         )
 
@@ -362,7 +363,7 @@ fun PlaymatSessionDrawer(
                                 clipboard.setPrimaryClip(clip)
                                 Toast.makeText(context, "Notas copiadas al portapapeles", Toast.LENGTH_SHORT).show()
                             },
-                            label = { Text("Copiar", fontSize = 11.sp) },
+                            label = { Text("Copiar", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(12.dp)) }
                         )
                     }
@@ -493,7 +494,7 @@ private fun LogEntryCard(
                         text = timeFormatter.format(Date(entry.timestamp)),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.4f),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
 
