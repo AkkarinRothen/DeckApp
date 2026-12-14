@@ -23,6 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 
+import com.deckapp.core.ui.adaptive.rememberWidthClass
 import com.deckapp.feature.deck.*
 import com.deckapp.feature.draw.*
 import com.deckapp.feature.encounters.*
@@ -111,50 +112,77 @@ fun DeckAppNavHost(
         )
     }
 
+    val widthClass = rememberWidthClass()
+    val hideNavigation = currentDestination?.hasRoute(ImportRoute::class) == true ||
+        currentDestination?.hasRoute(TableImportRoute::class) == true ||
+        currentDestination?.hasRoute(SessionRoute::class) == true
+    val navItems = listOf(
+        MainNavItem(
+            label = "Librería",
+            icon = { Icon(DeckIcons.Library, null) },
+            selected = currentDestination?.hasRoute(LibraryRoute::class) == true,
+            onClick = {
+                navController.navigate(LibraryRoute) {
+                    popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
+        ),
+        MainNavItem(
+            label = "Sesiones",
+            icon = { Icon(DeckIcons.Sessions, null) },
+            selected = currentDestination?.hasRoute(SessionListRoute::class) == true,
+            onClick = { navController.navigate(SessionListRoute) }
+        ),
+        MainNavItem(
+            label = "Buscar",
+            icon = { Icon(DeckIcons.Search, null) },
+            selected = showGlobalSearch,
+            onClick = { showGlobalSearch = true }
+        ),
+        MainNavItem(
+            label = "Ajustes",
+            icon = { Icon(Icons.Default.Settings, null) },
+            selected = currentDestination?.hasRoute(SettingsRoute::class) == true,
+            onClick = { navController.navigate(SettingsRoute) }
+        )
+    )
+
     Scaffold(
         modifier = Modifier.pointerInput(Unit) {
             detectTapGestures(onLongPress = { showQuickNote = true })
         },
         bottomBar = {
-            val hideBottomBar = currentDestination?.hasRoute(ImportRoute::class) == true ||
-                currentDestination?.hasRoute(TableImportRoute::class) == true ||
-                currentDestination?.hasRoute(SessionRoute::class) == true
-
-            if (!hideBottomBar) {
+            if (!hideNavigation && widthClass.isCompact) {
                 NavigationBar {
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(LibraryRoute::class) == true,
-                        onClick = {
-                            navController.navigate(LibraryRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        },
-                        icon = { Icon(DeckIcons.Library, null) },
-                        label = { Text("Librería") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(SessionListRoute::class) == true,
-                        onClick = { navController.navigate(SessionListRoute) },
-                        icon = { Icon(DeckIcons.Sessions, null) },
-                        label = { Text("Sesiones") }
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = { showGlobalSearch = true },
-                        icon = { Icon(DeckIcons.Search, null) },
-                        label = { Text("Buscar") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(SettingsRoute::class) == true,
-                        onClick = { navController.navigate(SettingsRoute) },
-                        icon = { Icon(Icons.Default.Settings, null) },
-                        label = { Text("Ajustes") }
-                    )
+                    navItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = item.selected,
+                            onClick = item.onClick,
+                            icon = item.icon,
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
         }
     ) { innerPadding ->
+      Row(Modifier.fillMaxSize().padding(innerPadding)) {
+        if (!hideNavigation && !widthClass.isCompact) {
+            NavigationRail {
+                Spacer(Modifier.weight(1f))
+                navItems.forEach { item ->
+                    NavigationRailItem(
+                        selected = item.selected,
+                        onClick = item.onClick,
+                        icon = item.icon,
+                        label = { Text(item.label) }
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight()) {
         NavHost(
             navController = navController,
             startDestination = startSessionId?.let(::SessionRoute) ?: when (startPage) {
@@ -162,7 +190,7 @@ fun DeckAppNavHost(
                 StartPage.SESSIONS -> SessionListRoute
                 StartPage.REFERENCES -> ReferenceListRoute
             },
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.fillMaxSize()
         ) {
             composable<LibraryRoute> {
                 LibraryScreen(
@@ -405,5 +433,14 @@ fun DeckAppNavHost(
                 )
             }
         }
+        }
+      }
     }
 }
+
+private class MainNavItem(
+    val label: String,
+    val icon: @Composable () -> Unit,
+    val selected: Boolean,
+    val onClick: () -> Unit
+)
