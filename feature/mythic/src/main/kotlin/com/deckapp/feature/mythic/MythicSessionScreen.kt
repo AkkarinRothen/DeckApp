@@ -291,11 +291,11 @@ fun MythicHeader(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("ESCENA", style = MaterialTheme.typography.labelSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onSceneChange(-1) }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { onSceneChange(-1) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Remove, contentDescription = null)
                     }
                     Text(sceneNumber.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { onSceneChange(1) }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { onSceneChange(1) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Add, contentDescription = null)
                     }
                 }
@@ -314,7 +314,7 @@ fun MythicHeader(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("FACTOR DE CAOS", style = MaterialTheme.typography.labelSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onChaosChange(-1) }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { onChaosChange(-1) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Remove, contentDescription = null)
                     }
                     Text(
@@ -323,7 +323,7 @@ fun MythicHeader(
                         fontWeight = FontWeight.Black, 
                         color = chaosColor
                     )
-                    IconButton(onClick = { onChaosChange(1) }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { onChaosChange(1) }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Add, contentDescription = null)
                     }
                 }

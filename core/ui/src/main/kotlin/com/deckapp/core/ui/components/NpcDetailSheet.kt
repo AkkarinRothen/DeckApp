@@ -529,7 +529,7 @@ private fun ChoirActionRow(
             Spacer(Modifier.width(8.dp))
             FilledTonalIconButton(
                 onClick = onRoll,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     Icons.Default.Casino,

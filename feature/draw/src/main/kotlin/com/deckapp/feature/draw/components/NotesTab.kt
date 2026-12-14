@@ -219,7 +219,7 @@ fun NotesTab(
                             )
                             IconButton(
                                 onClick = { clipboard.setText(AnnotatedString(textFieldValue.text)) },
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = "Copiar bitácora", modifier = Modifier.size(16.dp))
                             }

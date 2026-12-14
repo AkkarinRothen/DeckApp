@@ -309,7 +309,7 @@ fun TacticalToolbar(
                     if (activePinPreset == TacticalPinPreset.ROOM_AUTO && nextRoomNumber > 1) {
                         FilledTonalIconButton(
                             onClick = onResetRoomNumber,
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(Icons.Default.RestartAlt, contentDescription = "Reiniciar a Sala 1", modifier = Modifier.size(14.dp))
                         }

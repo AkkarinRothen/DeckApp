@@ -267,7 +267,7 @@ fun MythicBlockContent(
                 ) {
                     IconButton(
                         onClick = { onChaosChanged(-1) },
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.Remove, contentDescription = "Menos Caos", modifier = Modifier.size(12.dp))
                     }
@@ -280,7 +280,7 @@ fun MythicBlockContent(
                     )
                     IconButton(
                         onClick = { onChaosChanged(+1) },
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = "Más Caos", modifier = Modifier.size(12.dp))
                     }
@@ -353,7 +353,7 @@ fun MythicBlockContent(
 
             FilledTonalIconButton(
                 onClick = onRollRandomEvent,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(Icons.Default.Bolt, contentDescription = "Chispa / Evento", modifier = Modifier.size(16.dp))
             }
@@ -415,7 +415,7 @@ fun MythicBlockContent(
                             onClick = {
                                 onSendToNotes(oracleJournalEntry(lastResult))
                             },
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 Icons.Default.ContentPasteGo,
@@ -481,7 +481,7 @@ fun MythicBlockContent(
                         onClick = {
                             onSendToNotes("> ⚡ **Chispa**: $lastRandomEvent")
                         },
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             Icons.Default.ContentPasteGo,

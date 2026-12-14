@@ -144,7 +144,7 @@ fun PlaymatSessionDrawer(
                                 keyboardController?.hide()
                                 focusManager.clearFocus()
                             },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 Icons.Default.KeyboardHide,
@@ -233,7 +233,7 @@ fun PlaymatSessionDrawer(
 
                         IconButton(
                             onClick = { showClearConfirmDialog = true },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteSweep,

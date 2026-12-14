@@ -303,7 +303,7 @@ fun TableReviewView(
                         var showTagDialog by remember { mutableStateOf(false) }
                         var tagSearchQuery by remember { mutableStateOf("") }
 
-                        IconButton(onClick = { showTagDialog = true }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { showTagDialog = true }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.Add, contentDescription = "Añadir etiqueta", modifier = Modifier.size(16.dp))
                         }
 
@@ -428,7 +428,7 @@ fun TableReviewView(
                         ) {
                             IconButton(
                                 onClick = { onInsertAfter(index) },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     Icons.Default.Add,

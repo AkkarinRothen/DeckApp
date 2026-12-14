@@ -91,7 +91,7 @@ fun HotbarActionDialog(
                         text = if (isEditing) "Editar Atajo Rápido" else "Nuevo Atajo Rápido",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                         Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar")
                     }
                 }

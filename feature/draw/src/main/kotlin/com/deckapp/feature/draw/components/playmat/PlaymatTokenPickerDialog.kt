@@ -291,7 +291,7 @@ private fun NpcTokenPickerRow(
             // Botón añadir
             FilledTonalIconButton(
                 onClick = onSelect,
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,

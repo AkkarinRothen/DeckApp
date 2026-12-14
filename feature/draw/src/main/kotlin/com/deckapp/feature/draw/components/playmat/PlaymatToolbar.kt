@@ -86,17 +86,17 @@ fun PlaymatToolbar(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (onSearch != null) {
-                FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(32.dp)) {
+                FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Search, contentDescription = "Buscar piezas", modifier = Modifier.size(16.dp))
                 }
             }
             if (onManageGroups != null) {
-                FilledTonalIconButton(onClick = onManageGroups, modifier = Modifier.size(32.dp)) {
+                FilledTonalIconButton(onClick = onManageGroups, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.FolderCopy, contentDescription = "Grupos", modifier = Modifier.size(16.dp))
                 }
             }
             if (onToggleMinimap != null) {
-                FilledTonalIconButton(onClick = onToggleMinimap, modifier = Modifier.size(32.dp)) {
+                FilledTonalIconButton(onClick = onToggleMinimap, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Explore, contentDescription = if (isMinimapOpen) "Cerrar vista general" else "Abrir vista general", modifier = Modifier.size(16.dp))
                 }
             }
@@ -485,7 +485,7 @@ fun PlaymatToolbar(
             // 1. Robar Directo
             IconButton(
                 onClick = onOpenQuickDraw,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.AddCard,
@@ -499,7 +499,7 @@ fun PlaymatToolbar(
             if (onToggleSessionDrawer != null) {
                 IconButton(
                     onClick = onToggleSessionDrawer,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoStories,
@@ -514,7 +514,7 @@ fun PlaymatToolbar(
             if (onToggleZenMode != null) {
                 IconButton(
                     onClick = onToggleZenMode,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Spa,

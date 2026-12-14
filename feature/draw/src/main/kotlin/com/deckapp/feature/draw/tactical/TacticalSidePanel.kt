@@ -88,7 +88,7 @@ fun TacticalSidePanel(
                     )
                 }
 
-                IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "Cerrar Panel", modifier = Modifier.size(20.dp))
                 }
             }
@@ -354,14 +354,14 @@ private fun SidePanelDiceTab(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilledTonalIconButton(
                         onClick = { onSetDice((diceCount - 1).coerceAtLeast(1), diceSides, diceModifier) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("-", fontWeight = FontWeight.Bold)
                     }
                     Text("$diceCount", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     FilledTonalIconButton(
                         onClick = { onSetDice((diceCount + 1).coerceAtMost(20), diceSides, diceModifier) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("+", fontWeight = FontWeight.Bold)
                     }
@@ -374,7 +374,7 @@ private fun SidePanelDiceTab(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilledTonalIconButton(
                         onClick = { onSetDice(diceCount, diceSides, diceModifier - 1) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("-", fontWeight = FontWeight.Bold)
                     }
@@ -385,7 +385,7 @@ private fun SidePanelDiceTab(
                     )
                     FilledTonalIconButton(
                         onClick = { onSetDice(diceCount, diceSides, diceModifier + 1) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("+", fontWeight = FontWeight.Bold)
                     }
@@ -497,13 +497,13 @@ private fun SidePanelMythicTab(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilledTonalIconButton(
                     onClick = { selectedChaos = (selectedChaos - 1).coerceAtLeast(1) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Text("-", fontWeight = FontWeight.Bold)
                 }
                 FilledTonalIconButton(
                     onClick = { selectedChaos = (selectedChaos + 1).coerceAtMost(9) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Text("+", fontWeight = FontWeight.Bold)
                 }
@@ -788,7 +788,7 @@ private fun SidePanelPinsTab(
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Clear, contentDescription = "Limpiar", modifier = Modifier.size(14.dp))
                     }
                 }
@@ -837,7 +837,7 @@ private fun SidePanelPinsTab(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Secretos", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
-                IconButton(onClick = onToggleShowSecretPins, modifier = Modifier.size(24.dp)) {
+                IconButton(onClick = onToggleShowSecretPins, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (showSecretPins) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                         contentDescription = "Alternar secretos",
@@ -957,7 +957,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onTogglePinLocked(pin.id) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -969,7 +969,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onToggleStickyPin(pin.id) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PushPin,
@@ -981,7 +981,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onFocusPinCoordinates(pin.cellX, pin.cellY) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.MyLocation,

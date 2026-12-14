@@ -215,7 +215,7 @@ fun CombatBlockContent(
             FilledIconButton(
                 onClick = onNextTurn,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = meta.color),
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(Icons.Default.SkipNext, contentDescription = "Siguiente Turno", tint = MaterialTheme.colorScheme.onPrimary)
             }
@@ -454,25 +454,25 @@ fun CombatBlockContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(
                         onClick = onOpenTracker,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, "Abrir tracker", tint = meta.color)
                     }
                     IconButton(
                         onClick = { showAddPlayerDialog = true },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.PersonAdd, "Añadir PJ", tint = meta.color)
                     }
                     IconButton(
                         onClick = onNextTurn,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.SkipNext, "Siguiente turno", tint = meta.color)
                     }
                     IconButton(
                         onClick = { showConfirmEndCombat = true },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.DeleteForever, "Terminar encuentro", tint = MaterialTheme.colorScheme.error)
                     }
@@ -611,7 +611,7 @@ fun CombatBlockContent(
                                     ) {
                                         FilledTonalIconButton(
                                             onClick = { onApplyDamage(creature.id, -1) },
-                                            modifier = Modifier.size(28.dp),
+                                            modifier = Modifier.size(48.dp),
                                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = MaterialTheme.ttrpgColors.damageContainer,
                                                 contentColor = MaterialTheme.ttrpgColors.onDamageContainer
@@ -621,7 +621,7 @@ fun CombatBlockContent(
                                         }
                                         FilledTonalIconButton(
                                             onClick = { onApplyDamage(creature.id, 1) },
-                                            modifier = Modifier.size(28.dp),
+                                            modifier = Modifier.size(48.dp),
                                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = MaterialTheme.ttrpgColors.healingContainer,
                                                 contentColor = MaterialTheme.ttrpgColors.onHealingContainer
@@ -644,7 +644,7 @@ fun CombatBlockContent(
                                     )
                                     IconButton(
                                         onClick = { onRemovePlayer(participant.data.id) },
-                                        modifier = Modifier.size(28.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Close,

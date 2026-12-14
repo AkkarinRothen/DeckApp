@@ -192,7 +192,7 @@ fun TacticalInitiativeBar(
             if (onPreviousTurn != null) {
                 IconButton(
                     onClick = onPreviousTurn,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.SkipPrevious,

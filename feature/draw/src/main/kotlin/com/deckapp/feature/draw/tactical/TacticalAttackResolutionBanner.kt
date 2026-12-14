@@ -88,7 +88,7 @@ fun TacticalAttackResolutionBanner(
 
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,

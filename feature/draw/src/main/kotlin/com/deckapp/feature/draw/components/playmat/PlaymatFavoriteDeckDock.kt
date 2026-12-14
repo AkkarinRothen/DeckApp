@@ -111,7 +111,7 @@ internal fun PlaymatFavoriteDeckDock(
                                 }
                                 IconButton(
                                     onClick = { onDrawCard(deck.stackId, x, y) },
-                                    modifier = Modifier.size(38.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(Icons.Default.AddCard, contentDescription = "Robar de ${deckNames[deck.stackId] ?: "mazo"}")
                                 }
@@ -120,7 +120,7 @@ internal fun PlaymatFavoriteDeckDock(
                     }
                 }
             }
-            IconButton(onClick = onToggleExpanded, modifier = Modifier.size(38.dp)) {
+            IconButton(onClick = onToggleExpanded, modifier = Modifier.size(48.dp)) {
                 Icon(
                     if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = if (expanded) "Plegar mazos favoritos" else "Mostrar mazos favoritos"

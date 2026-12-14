@@ -140,17 +140,17 @@ fun BoardGroupCard(
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         if (isEditing) {
-                            IconButton(onClick = onRename, modifier = Modifier.size(36.dp)) {
+                            IconButton(onClick = onRename, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Edit, contentDescription = "Renombrar", modifier = Modifier.size(18.dp))
                             }
-                            IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+                            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Delete, contentDescription = "Eliminar", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                             }
                         } else {
-                            IconButton(onClick = onQuickAdd, modifier = Modifier.size(36.dp)) {
+                            IconButton(onClick = onQuickAdd, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Add, contentDescription = "Agregar elemento", modifier = Modifier.size(20.dp), tint = accentColor)
                             }
-                            IconButton(onClick = onToggleCollapsed, modifier = Modifier.size(36.dp)) {
+                            IconButton(onClick = onToggleCollapsed, modifier = Modifier.size(48.dp)) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                                     contentDescription = "Abrir carpeta",

@@ -249,7 +249,7 @@ fun SessionCombatFloatingHud(
 
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -457,7 +457,7 @@ private fun CombatParticipantItemRow(
                         Box {
                             IconButton(
                                 onClick = { showConditionMenu = true },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.MedicalServices,

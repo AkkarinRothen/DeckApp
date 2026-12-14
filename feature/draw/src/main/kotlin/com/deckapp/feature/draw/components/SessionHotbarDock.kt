@@ -125,7 +125,7 @@ fun SessionHotbarDock(
                             // Botón Añadir Atajo
                             IconButton(
                                 onClick = onAddAction,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
@@ -137,7 +137,7 @@ fun SessionHotbarDock(
                             // Botón Colapsar Barra
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowDown,

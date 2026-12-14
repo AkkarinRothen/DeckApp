@@ -199,7 +199,7 @@ fun NoteBlockContent(
                 // Confirmar / Salir
                 FilledIconButton(
                     onClick = { isEditingInline = false },
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(48.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = meta.color)
                 ) {
                     Icon(

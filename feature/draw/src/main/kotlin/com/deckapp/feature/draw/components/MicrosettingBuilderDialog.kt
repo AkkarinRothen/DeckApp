@@ -246,7 +246,7 @@ private fun MicrosettingSlotDetailCard(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onRotate, enabled = rotations.size > 1, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onRotate, enabled = rotations.size > 1, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "Siguiente opción",
@@ -254,7 +254,7 @@ private fun MicrosettingSlotDetailCard(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-                    IconButton(onClick = onRedraw, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onRedraw, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Default.Casino,
                             contentDescription = "Redibujar carta",

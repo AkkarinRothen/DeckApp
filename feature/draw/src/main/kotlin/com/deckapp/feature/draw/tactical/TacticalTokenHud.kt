@@ -207,7 +207,7 @@ fun TacticalTokenHud(
                     // Botón de visibilidad / oculto
                     IconButton(
                         onClick = onVisibilityToggled,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = if (token.isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
@@ -218,7 +218,7 @@ fun TacticalTokenHud(
                     }
 
                     // Botón borrar
-                    IconButton(onClick = { showConfirmDeleteToken = true }, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = { showConfirmDeleteToken = true }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
                             contentDescription = "Eliminar Token",
@@ -228,7 +228,7 @@ fun TacticalTokenHud(
                     }
 
                     // Botón cerrar
-                    IconButton(onClick = onClose, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Cerrar HUD",

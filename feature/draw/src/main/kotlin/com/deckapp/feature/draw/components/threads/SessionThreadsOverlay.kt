@@ -171,7 +171,7 @@ fun SessionThreadsOverlay(
                                 onClick = {
                                     if (selectedTab == ThreadsOverlayTab.THREADS) onAddThread() else onAddCharacter()
                                 },
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
@@ -182,7 +182,7 @@ fun SessionThreadsOverlay(
                             }
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -260,7 +260,7 @@ fun SessionThreadsOverlay(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         IconButton(
                                             onClick = onCopyRandomPickToDiary,
-                                            modifier = Modifier.size(28.dp)
+                                            modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.AutoMirrored.Filled.MenuBook,
@@ -271,7 +271,7 @@ fun SessionThreadsOverlay(
                                         }
                                         IconButton(
                                             onClick = onClearRandomPick,
-                                            modifier = Modifier.size(28.dp)
+                                            modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
@@ -394,7 +394,7 @@ private fun ThreadItemRow(
             Box {
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
@@ -492,7 +492,7 @@ private fun CharacterItemRow(
             Box {
                 IconButton(
                     onClick = { menuExpanded = true },
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,

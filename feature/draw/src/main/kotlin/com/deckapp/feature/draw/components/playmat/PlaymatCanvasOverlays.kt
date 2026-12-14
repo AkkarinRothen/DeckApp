@@ -339,7 +339,7 @@ internal fun PlaymatCanvasOverlays(
         ) {
             IconButton(
                 onClick = actions.onToggleZenMode,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.FullscreenExit,

@@ -240,7 +240,7 @@ fun TacticalMapView(
                 // Acceso directo a calibrar grilla
                 IconButton(
                     onClick = { showCalibrationDialog = true },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.GridOn,

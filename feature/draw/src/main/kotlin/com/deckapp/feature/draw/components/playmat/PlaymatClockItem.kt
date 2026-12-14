@@ -366,7 +366,7 @@ private fun ClockActionIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(28.dp)
+        modifier = Modifier.size(48.dp)
     ) {
         Icon(
             imageVector = icon,

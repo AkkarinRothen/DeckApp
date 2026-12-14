@@ -107,7 +107,7 @@ internal fun SoloScenePanel(
 
                 // Selector de escena
                 Box {
-                    IconButton(onClick = { showSelector = true }, enabled = !busy, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { showSelector = true }, enabled = !busy, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.ExpandMore, contentDescription = "Elegir escena")
                     }
                     DropdownMenu(expanded = showSelector, onDismissRequest = { showSelector = false }) {
@@ -124,7 +124,7 @@ internal fun SoloScenePanel(
                 // Botón expandir/plegar acordeón
                 IconButton(
                     onClick = { isCollapsed = !isCollapsed },
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = if (isCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,

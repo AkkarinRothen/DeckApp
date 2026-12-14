@@ -200,7 +200,7 @@ fun TacticalPinDialog(
                                         )
                                         IconButton(
                                             onClick = { tableLinks = tableLinks.filterIndexed { i, _ -> i != index } },
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(Icons.Default.Close, contentDescription = "Quitar", modifier = Modifier.size(14.dp))
                                         }
@@ -261,7 +261,7 @@ fun TacticalPinDialog(
                             )
                         }
                         if (targetEncounterId != null) {
-                            IconButton(onClick = { targetEncounterId = null }, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = { targetEncounterId = null }, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Close, contentDescription = "Quitar", modifier = Modifier.size(16.dp))
                             }
                         } else {
@@ -298,7 +298,7 @@ fun TacticalPinDialog(
                             )
                         }
                         if (targetWikiEntryId != null) {
-                            IconButton(onClick = { targetWikiEntryId = null }, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = { targetWikiEntryId = null }, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Close, contentDescription = "Quitar", modifier = Modifier.size(16.dp))
                             }
                         } else {
@@ -331,7 +331,7 @@ fun TacticalPinDialog(
                             )
                         }
                         if (targetMapId != null) {
-                            IconButton(onClick = { targetMapId = null }, modifier = Modifier.size(28.dp)) {
+                            IconButton(onClick = { targetMapId = null }, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Close, contentDescription = "Quitar", modifier = Modifier.size(16.dp))
                             }
                         } else {

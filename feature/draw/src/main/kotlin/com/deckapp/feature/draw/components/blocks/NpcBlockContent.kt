@@ -107,7 +107,7 @@ fun NpcBlockContent(
                 }
                 IconButton(
                     onClick = onOpen,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.OpenInNew,
@@ -217,7 +217,7 @@ fun NpcBlockContent(
 
                 FilledTonalIconButton(
                     onClick = { onUpdateNpcHp(featuredNpc.id, (featuredNpc.currentHp - 1).coerceAtLeast(0)) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Remove,
@@ -228,7 +228,7 @@ fun NpcBlockContent(
 
                 FilledTonalIconButton(
                     onClick = { onUpdateNpcHp(featuredNpc.id, (featuredNpc.currentHp + 1).coerceIn(0, featuredNpc.maxHp)) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,

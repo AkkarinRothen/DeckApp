@@ -107,7 +107,7 @@ fun TacticalFloatingPinPanel(
                 )
                 IconButton(
                     onClick = onToggleMinimized,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldMore,
@@ -117,7 +117,7 @@ fun TacticalFloatingPinPanel(
                 }
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -195,7 +195,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Candado (Bloquear movimiento)
                 IconButton(
                     onClick = onToggleLocked,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -208,7 +208,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Chincheta (Sticky Note)
                 IconButton(
                     onClick = onToggleSticky,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.PushPin,
@@ -221,7 +221,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Minimizar a píldora
                 IconButton(
                     onClick = onToggleMinimized,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldLess,
@@ -232,7 +232,7 @@ fun TacticalFloatingPinPanel(
 
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,

@@ -164,7 +164,7 @@ fun SessionClocksOverlay(
                         ) {
                             IconButton(
                                 onClick = onAddClock,
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
@@ -175,7 +175,7 @@ fun SessionClocksOverlay(
                             }
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(30.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -330,7 +330,7 @@ private fun ClockOverlayItemCard(
                     IconButton(
                         onClick = { onTickClock(-1) },
                         enabled = clock.progress > 0,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Remove,
@@ -343,7 +343,7 @@ private fun ClockOverlayItemCard(
                     IconButton(
                         onClick = { onTickClock(1) },
                         enabled = clock.progress < clock.segments,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -357,7 +357,7 @@ private fun ClockOverlayItemCard(
                     Box {
                         IconButton(
                             onClick = { menuExpanded = true },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.MoreVert,

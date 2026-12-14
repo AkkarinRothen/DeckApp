@@ -334,7 +334,7 @@ fun TacticalPinSheet(
                                                         if (originalIndex >= 0) {
                                                             IconButton(
                                                                 onClick = { onDeleteDiscovery(originalIndex) },
-                                                                modifier = Modifier.size(22.dp)
+                                                                modifier = Modifier.size(48.dp)
                                                             ) {
                                                                 Icon(Icons.Default.Close, contentDescription = "Borrar", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.outline)
                                                             }

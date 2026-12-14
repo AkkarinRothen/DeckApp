@@ -40,7 +40,7 @@ fun SidebarNavigationRail(
                         containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                         contentColor = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                     ),
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(icon, contentDescription = null)
                 }
