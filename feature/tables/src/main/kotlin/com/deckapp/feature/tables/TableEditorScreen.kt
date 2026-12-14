@@ -125,6 +125,7 @@ fun TableEditorScreen(
             }
         } else {
             LazyColumn(
+                modifier = Modifier.imePadding(),
                 contentPadding = PaddingValues(
                     start = 16.dp, end = 16.dp,
                     top = padding.calculateTopPadding() + 8.dp,
