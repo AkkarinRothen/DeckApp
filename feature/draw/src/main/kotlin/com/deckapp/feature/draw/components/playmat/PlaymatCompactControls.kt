@@ -64,8 +64,9 @@ internal fun PlaymatCompactControls(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val alwaysShowNavLabels = maxWidth >= 390.dp
+    val barHeight = playmatBottomBarHeight()
     if (selectionMode && selectedPieceCount == 0) {
-        Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp).widthIn(max = 520.dp).fillMaxWidth(),
+        Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = 520.dp).fillMaxWidth(),
             shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Tocá las piezas para seleccionarlas", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -75,7 +76,7 @@ internal fun PlaymatCompactControls(
     }
     if (selectionMode && selectedPieceCount > 0) {
         Surface(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp).widthIn(max = 520.dp).fillMaxWidth(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = 520.dp).fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
             tonalElevation = 8.dp,
@@ -126,7 +127,7 @@ internal fun PlaymatCompactControls(
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = if (selectionMode && selectedPieceCount > 0) 144.dp else 88.dp)
+                .padding(bottom = if (selectionMode && selectedPieceCount > 0) barHeight + 64.dp else barHeight + 8.dp)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),

@@ -46,6 +46,7 @@ internal fun PlaymatCanvasOverlays(
     val options = LocalPlaymatOptions.current
     val updateOptions = LocalPlaymatOptionsUpdater.current
     val qol = LocalPlaymatQol.current
+    val bottomBarHeight = playmatBottomBarHeight()
     val keyboardVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     val activeSurface = state.activeSurface
     val deckFrame = LocalPlaymatDeckFrame.current
@@ -728,7 +729,7 @@ internal fun PlaymatCanvasOverlays(
         val handTrayOpen = state.showPlaymatHandTray && state.hand.isNotEmpty()
         val dockBottomPadding = when {
             isCompactWidth && handTrayOpen -> (maxHeight * 0.29f).coerceIn(170.dp, 300.dp)
-            isCompactWidth -> 84.dp
+            isCompactWidth -> bottomBarHeight + 4.dp
             handTrayOpen -> (maxHeight * 0.29f).coerceIn(112.dp, 260.dp)
             else -> 14.dp
         }
@@ -889,7 +890,7 @@ internal fun PlaymatCanvasOverlays(
         },
         modifier = Modifier.align(Alignment.BottomCenter).padding(
             bottom = if (isCompactWidth) {
-                if (selectedCardPlacement != null || (state.isGroupSelectionMode && state.selectedGroupMemberCount > 0)) 142.dp else 76.dp
+                if (selectedCardPlacement != null || (state.isGroupSelectionMode && state.selectedGroupMemberCount > 0)) bottomBarHeight + 62.dp else bottomBarHeight - 4.dp
             } else 0.dp
         )
     )
@@ -1098,7 +1099,7 @@ internal fun PlaymatCanvasOverlays(
         exit = if (options.quietEffects) ExitTransition.None else fadeOut() + slideOutVertically(targetOffsetY = { it }),
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .padding(bottom = 76.dp)
+            .padding(bottom = bottomBarHeight - 4.dp)
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -1155,7 +1156,7 @@ internal fun PlaymatCanvasOverlays(
 
     SnackbarHost(
         hostState = arrangementSnackbar,
-        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp)
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomBarHeight + 8.dp)
     )
     
     // Banner indicador de modo Regla
@@ -1165,7 +1166,7 @@ internal fun PlaymatCanvasOverlays(
         exit = if (options.quietEffects) ExitTransition.None else fadeOut() + slideOutVertically(targetOffsetY = { it }),
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .padding(bottom = 76.dp)
+            .padding(bottom = bottomBarHeight - 4.dp)
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),

@@ -100,6 +100,7 @@ private fun PlaymatCanvasContent(
     var canvasBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
     val canvasWidthDp = if (canvasBoundsInWindow.width > 0f) canvasBoundsInWindow.width / viewportDensity else configuration.screenWidthDp.toFloat()
     val canvasHeightDp = if (canvasBoundsInWindow.height > 0f) canvasBoundsInWindow.height / viewportDensity else configuration.screenHeightDp.toFloat()
+    val bottomBarHeight = playmatBottomBarHeight()
     val compactControlsVisible = !uiState.isZenMode && (canvasWidthDp < 600 || canvasHeightDp < 480)
     val baseDeviceProfile = "${if (configuration.smallestScreenWidthDp >= 600) "tablet" else "celular"}.${configuration.orientation}"
     val deviceProfile = baseDeviceProfile + if (activeSurface.deckFrame.enabled) ".bordes.centro" else ""
@@ -147,7 +148,7 @@ private fun PlaymatCanvasContent(
                 cameraY = canvasBoundsInWindow.height / 2f - camera.centerY * camera.zoom
             }
             if (savedCamera == null && activeSurface.deckFrame.enabled) {
-                val controlsHeight = if (compactControlsVisible) 88f * viewportDensity else 64f * viewportDensity
+                val controlsHeight = if (compactControlsVisible) (bottomBarHeight + 8.dp).value * viewportDensity else 64f * viewportDensity
                 val topControls = minOf(56f * viewportDensity, canvasBoundsInWindow.height / 4f)
                 initialFrameCamera(activeSurface, canvasBoundsInWindow.width, canvasBoundsInWindow.height - controlsHeight - topControls, viewportDensity)?.let { (x, y, zoom) ->
                     cameraX = x; cameraY = y + topControls; cameraZoom = zoom
@@ -188,7 +189,7 @@ private fun PlaymatCanvasContent(
             frame.zoom = cameraZoom
             frame.canvasBounds = canvasBoundsInWindow
             frame.safeBounds = canvasBoundsInWindow.copy(
-                bottom = (canvasBoundsInWindow.bottom - (if (compactControlsVisible) 88f else 0f) * dragDensity).coerceAtLeast(canvasBoundsInWindow.top)
+                bottom = (canvasBoundsInWindow.bottom - (if (compactControlsVisible) (bottomBarHeight + 8.dp).value else 0f) * dragDensity).coerceAtLeast(canvasBoundsInWindow.top)
             )
         }
     }
@@ -582,7 +583,7 @@ private fun PlaymatCanvasContent(
         LocalPlaymatOptionsUpdater provides updateInteractionOptions,
         LocalPlaymatGestureEpoch provides pieceGestureEpoch,
         LocalPlaymatGestureEnvironment provides PlaymatGestureEnvironment(Offset(cameraX, cameraY), cameraZoom,
-            canvasBoundsInWindow.copy(bottom = (canvasBoundsInWindow.bottom - with(androidx.compose.ui.platform.LocalDensity.current) { (if (compactControlsVisible) 88.dp else 0.dp).toPx() }).coerceAtLeast(canvasBoundsInWindow.top)),
+            canvasBoundsInWindow.copy(bottom = (canvasBoundsInWindow.bottom - with(androidx.compose.ui.platform.LocalDensity.current) { (if (compactControlsVisible) bottomBarHeight + 8.dp else 0.dp).toPx() }).coerceAtLeast(canvasBoundsInWindow.top)),
             panBy = { dx, dy -> cameraX += dx; cameraY += dy })) {
     Box(
         modifier = modifier
