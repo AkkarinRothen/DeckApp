@@ -841,6 +841,7 @@ internal fun PlaymatCanvasOverlays(
         draggedCardId = handCardDrag?.cardId,
         onHandCardDragChanged = events.onHandCardDragChanged,
         onTrayBoundsChanged = events.onHandTrayBoundsChanged,
+        compactHeight = maxHeight < 430.dp,
         onDropHandCard = { drag ->
             val pointer = drag.pointerInWindow
             val canvasBounds = state.canvasBoundsInWindow

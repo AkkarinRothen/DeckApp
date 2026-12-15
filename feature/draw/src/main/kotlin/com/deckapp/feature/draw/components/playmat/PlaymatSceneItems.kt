@@ -627,8 +627,8 @@ internal fun PlaymatStickyNoteItem(
         PlaymatGhostSilhouette(
             x = snappedX,
             y = snappedY,
-            width = 100.dp * zoom,
-            height = 100.dp * zoom,
+            width = (100.dp * zoom).coerceAtLeast(56.dp),
+            height = (100.dp * zoom).coerceAtLeast(56.dp),
             zoom = 1f,
             shape = RoundedCornerShape(4.dp),
             accentColor = Color(0xFFFFD54F)
@@ -643,7 +643,7 @@ internal fun PlaymatStickyNoteItem(
                     (localY * zoom).roundToInt()
                 )
             }
-            .size(100.dp * zoom, 100.dp * zoom)
+            .size((100.dp * zoom).coerceAtLeast(56.dp), (100.dp * zoom).coerceAtLeast(56.dp))
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -736,8 +736,8 @@ internal fun PlaymatTableChipItem(
         PlaymatGhostSilhouette(
             x = snappedX,
             y = snappedY,
-            width = 110.dp * zoom,
-            height = 36.dp * zoom,
+            width = (110.dp * zoom).coerceAtLeast(80.dp),
+            height = (36.dp * zoom).coerceAtLeast(48.dp),
             zoom = 1f,
             shape = RoundedCornerShape(12.dp),
             accentColor = MaterialTheme.colorScheme.tertiary
@@ -752,6 +752,7 @@ internal fun PlaymatTableChipItem(
                     (localY * zoom).roundToInt()
                 )
             }
+            .heightIn(min = 48.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
