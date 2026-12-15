@@ -207,7 +207,7 @@ internal fun PlaymatHandTray(
                                         onReveal = {},
                                         onRollTable = {},
                                         onRotate = { onRotateCard(card.id) },
-                                        modifier = dragModifier.width(76.dp)
+                                        modifier = dragModifier.width(84.dp)
                                     )
                                     FilledIconButton(
                                         onClick = { onPlaceOnPlaymat(card.id) },
@@ -244,7 +244,7 @@ internal fun PlaymatHandTray(
                                     Icon(
                                         imageVector = Icons.Default.VerticalAlignTop,
                                         contentDescription = null,
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
                                     Text("A la Mesa", style = MaterialTheme.typography.labelMedium)

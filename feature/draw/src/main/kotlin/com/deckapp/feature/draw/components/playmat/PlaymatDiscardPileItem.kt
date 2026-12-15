@@ -193,7 +193,7 @@ fun PlaymatDiscardPileItem(
                             )
                             Text(
                                 text = "Último descarte",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -209,7 +209,7 @@ fun PlaymatDiscardPileItem(
                         Text(
                             text = "Descarte (${piledCards.size})",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = (9 * zoom.coerceIn(0.75f, 1.25f)).sp,
+                                fontSize = (12 * zoom.coerceIn(1f, 1.25f)).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             color = Color.White,
@@ -222,9 +222,9 @@ fun PlaymatDiscardPileItem(
                     FilledTonalIconButton(
                         onClick = onReshuffleToDeck,
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(48.dp)
                             .align(Alignment.BottomEnd)
-                            .padding(4.dp),
+                            .padding(6.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer

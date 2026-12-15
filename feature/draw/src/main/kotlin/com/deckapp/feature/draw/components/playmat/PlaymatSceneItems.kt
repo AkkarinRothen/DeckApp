@@ -86,7 +86,7 @@ internal fun PlaymatGhostSilhouette(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = (9 * zoom.coerceIn(0.7f, 1.3f)).sp,
+                    fontSize = (12 * zoom.coerceIn(1f, 1.3f)).sp,
                     fontWeight = FontWeight.Bold
                 ),
                 color = accentColor,
@@ -409,7 +409,7 @@ internal fun PlaymatCardItem(
                         Text(
                             text = cueText,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = (9 * zoom.coerceIn(0.7f, 1.3f)).sp,
+                                fontSize = (12 * zoom.coerceIn(1f, 1.3f)).sp,
                                 fontWeight = FontWeight.SemiBold
                             ),
                             color = Color.White,
@@ -575,7 +575,7 @@ private fun TemplateSlot(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = if (isHighlighted) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.4f),
             fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
