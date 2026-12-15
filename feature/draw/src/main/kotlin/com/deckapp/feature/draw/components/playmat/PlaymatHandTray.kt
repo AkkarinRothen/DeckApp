@@ -57,6 +57,7 @@ internal fun PlaymatHandTray(
     onHandCardDragChanged: (PlaymatHandCardDrag?) -> Unit,
     onDropHandCard: (PlaymatHandCardDrag) -> Unit,
     onTrayBoundsChanged: (Rect) -> Unit,
+    compactHeight: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // Solo mostrar en la bandeja las cartas que aún no han sido bajadas a la mesa
@@ -76,6 +77,7 @@ internal fun PlaymatHandTray(
                 .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable { onToggleVisible() }
+                .heightIn(min = 48.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -137,7 +139,7 @@ internal fun PlaymatHandTray(
                     LazyRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = if (compactHeight) 6.dp else 12.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -188,7 +190,36 @@ internal fun PlaymatHandTray(
                                 )
                                 .graphicsLayer { alpha = if (draggedCardId == card.id) 0.42f else 1f }
 
-                            Column(
+                            if (compactHeight) {
+                                // Modo horizontal / ventana baja: carta mas chica y boton "A la Mesa"
+                                // como icono de 48 dp al costado para no tapar el tapete.
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    CardItem(
+                                        card = card,
+                                        aspectRatio = aspectRatio,
+                                        showTitle = true,
+                                        backImagePath = backImage,
+                                        onClick = { onCardClick(card.id) },
+                                        onDiscard = { onDiscardCard(card.id) },
+                                        onReveal = {},
+                                        onRollTable = {},
+                                        onRotate = { onRotateCard(card.id) },
+                                        modifier = dragModifier.width(76.dp)
+                                    )
+                                    FilledIconButton(
+                                        onClick = { onPlaceOnPlaymat(card.id) },
+                                        modifier = Modifier.size(48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.VerticalAlignTop,
+                                            contentDescription = "A la mesa"
+                                        )
+                                    }
+                                }
+                            } else Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {

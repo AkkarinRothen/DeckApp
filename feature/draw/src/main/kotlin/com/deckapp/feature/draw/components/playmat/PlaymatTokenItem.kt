@@ -77,7 +77,8 @@ fun PlaymatTokenItem(
     val view = LocalView.current
     val quietEffects = LocalPlaymatOptions.current.quietEffects
     var dragOrigin by remember(token.id) { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
-    val size = 64.dp * zoom
+    // Minimo 44 dp: con zoom alejado la ficha seguia siendo imposible de tocar con el dedo.
+    val size = (64.dp * zoom).coerceAtLeast(44.dp)
 
     var localX by remember(token.id, token.x) { mutableFloatStateOf(token.x) }
     var localY by remember(token.id, token.y) { mutableFloatStateOf(token.y) }
