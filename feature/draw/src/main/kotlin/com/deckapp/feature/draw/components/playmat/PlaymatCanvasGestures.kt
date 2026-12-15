@@ -33,6 +33,11 @@ internal fun Modifier.playmatCanvasGestures(
         var childOwnsGesture = false
         var accumulated = Offset.Zero
         var panning = false
+        // Con dos dedos, el zoom solo se activa tras superar el umbral de toque: asi un paneo
+        // a dos dedos no cambia la escala por el ruido natural de los dedos en pantallas chicas.
+        var zoomActive = false
+        var zoomMotion = 0f
+        var pinchBase = 1f
         try {
             while (true) {
                 val initial = awaitPointerEvent(PointerEventPass.Initial)
@@ -42,8 +47,22 @@ internal fun Modifier.playmatCanvasGestures(
                 }
                 if (multi) {
                     val pan = initial.calculatePan()
-                    val zoom = initial.calculateZoom()
+                    val rawZoom = initial.calculateZoom()
                     val center = initial.calculateCentroid(useCurrent = false)
+                    val fingers = initial.changes.count { it.pressed }
+                    var zoom = 1f
+                    if (fingers >= 2) {
+                        if (zoomActive) zoom = rawZoom
+                        else {
+                            pinchBase *= rawZoom
+                            val spread = initial.calculateCentroidSize(useCurrent = false)
+                            zoomMotion += kotlin.math.abs(1f - rawZoom) * spread
+                            if (kotlin.math.abs(1f - pinchBase) * spread > viewConfiguration.touchSlop || zoomMotion > viewConfiguration.touchSlop * 2f) {
+                                zoomActive = true
+                                zoom = pinchBase
+                            }
+                        }
+                    }
                     if (center != Offset.Unspecified) transform(pan, zoom, center)
                     initial.changes.forEach { it.consume() }
                 } else {
