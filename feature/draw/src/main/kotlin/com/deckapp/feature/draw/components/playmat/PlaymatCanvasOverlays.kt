@@ -264,6 +264,7 @@ internal fun PlaymatCanvasOverlays(
     if (showLayoutsDialog) PlaymatLayoutsDialog(
         surface = activeSurface,
         actions = actions,
+        sessionDeckIds = state.deckRefs.map { it.stackId },
         onDismiss = { showLayoutsDialog = false }
     )
     if (showCameraViewsDialog) PlaymatCameraViewsDialog(
