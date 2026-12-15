@@ -55,17 +55,26 @@ class SessionDeckDelegate(
     fun drawCardFromDeck(stackId: Long) {
         updateDeckState { it.copy(selectedDeckId = stackId) }
         scope.launch {
-            val deckRef = _uiState.value.deckRefs.find { it.stackId == stackId } ?: return@launch
-            val card = drawCardUseCase(
-                deckId = stackId,
-                sessionId = sessionId,
-                drawMode = deckRef.drawModeOverride ?: DrawMode.RANDOM
-            )
-            if (card == null) {
-                val deckName = _uiState.value.deckNames[stackId] ?: "Mazo"
-                _uiState.update { it.copy(snackbarMessage = "\"$deckName\" no tiene más cartas disponibles") }
-            }
+            drawCardResult(stackId)
         }
+    }
+
+    /** Draws and returns the card so callers can place it directly without racing the hand flow. */
+    suspend fun drawCardForPlaymat(stackId: Long): Card? = drawCardResult(stackId)
+
+    private suspend fun drawCardResult(stackId: Long): Card? {
+        updateDeckState { it.copy(selectedDeckId = stackId) }
+        val deckRef = _uiState.value.deckRefs.find { it.stackId == stackId } ?: return null
+        val card = drawCardUseCase(
+            deckId = stackId,
+            sessionId = sessionId,
+            drawMode = deckRef.drawModeOverride ?: DrawMode.RANDOM
+        )
+        if (card == null) {
+            val deckName = _uiState.value.deckNames[stackId] ?: "Mazo"
+            _uiState.update { it.copy(emptyDeckId = stackId) }
+        }
+        return card
     }
 
     /**
@@ -84,7 +93,7 @@ class SessionDeckDelegate(
             )
             if (card == null) {
                 val deckName = state.deckNames[deckId] ?: "Mazo"
-                _uiState.update { it.copy(snackbarMessage = "\"$deckName\" no tiene más cartas disponibles") }
+                _uiState.update { it.copy(emptyDeckId = deckId) }
             }
         }
     }
@@ -152,8 +161,9 @@ class SessionDeckDelegate(
     fun openDrawBySuit(stackId: Long) {
         updateDeckState { it.copy(selectedDeckId = stackId) }
         scope.launch {
+            val discardedIds = cardRepository.getPiledCards(sessionId).first().mapTo(hashSetOf()) { it.id }
             val suits = cardRepository.getCardsForStack(stackId).first()
-                .filter { !it.isDrawn }
+                .filter { !it.isDrawn && it.id !in discardedIds }
                 .mapNotNull { it.suit }
                 .distinct()
                 .sorted()
@@ -199,6 +209,29 @@ class SessionDeckDelegate(
             updateCardStateUseCase(cardId, UpdateCardStateUseCase.CardStateUpdate(isDrawn = false))
         }
     }
+
+    /** Await each update so the playmat removes only cards whose return succeeded. */
+    suspend fun returnCardForNextTurn(cardId: Long) {
+        updateCardStateUseCase(cardId, UpdateCardStateUseCase.CardStateUpdate(isDrawn = false))
+        sessionRepository.logEvent(DrawEvent(sessionId = sessionId, cardId = cardId, action = DrawAction.SHUFFLE_BACK,
+            metadata = "Preparar próximo turno"))
+    }
+
+    suspend fun shuffleForNextTurn(deckId: Long) {
+        shuffleDeckUseCase(deckId, onlyAvailable = true)
+    }
+
+    suspend fun capturePlaymatCards(): List<PlaymatCardState> {
+        val discarded = cardRepository.getPiledCards(sessionId).first().mapTo(hashSetOf()) { it.id }
+        return _uiState.value.deckRefs.flatMap { cardRepository.getCardsForStack(it.stackId).first() }
+            .distinctBy { it.id }.map { card -> PlaymatCardState(card.id, card.stackId, card.isDrawn,
+                card.id in discarded, card.sortOrder, card.currentRotation, card.currentFaceIndex,
+                card.isReversed, card.isRevealed, card.lastDrawnAt) }
+    }
+
+    suspend fun restorePlaymatCards(states: List<PlaymatCardState>) = cardRepository.restorePlaymatCards(sessionId, states)
+
+    suspend fun discardForPlaymat(cardId: Long) = discardCardUseCase(sessionId, cardId)
 
     /** Resetea todos los mazos de la sesión. */
     fun resetDeck() {

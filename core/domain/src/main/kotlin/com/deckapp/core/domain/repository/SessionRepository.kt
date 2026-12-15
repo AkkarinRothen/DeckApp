@@ -19,6 +19,7 @@ interface SessionRepository {
     suspend fun deleteSession(sessionId: Long)
     suspend fun renameSession(sessionId: Long, newName: String)
     suspend fun updateDmNotes(sessionId: Long, notes: String)
+    suspend fun updateSessionSummary(sessionId: Long, summary: String)
 
     /** Cambia el ajuste de visibilidad de títulos de cartas en la sesión. */
     suspend fun toggleCardTitles(sessionId: Long, show: Boolean)

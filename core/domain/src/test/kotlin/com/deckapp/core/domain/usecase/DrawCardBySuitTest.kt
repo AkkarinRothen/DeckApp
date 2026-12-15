@@ -11,12 +11,39 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.Before
 
 class DrawCardBySuitTest {
     private val cards = mockk<CardRepository>(relaxed = true)
     private val sessions = mockk<SessionRepository>(relaxed = true)
     private val draw = DrawCardUseCase(cards, sessions, UpdateCardStateUseCase(cards))
     private val face = CardFace(name = "Frente")
+
+    @Before fun setUp() {
+        every { cards.getPiledCards(any()) } returns flowOf(emptyList())
+    }
+
+    @Test
+    fun `discarded cards stay out of the deck until explicitly recovered`() = runTest {
+        val discarded = Card(id = 1, stackId = 7, originDeckId = 7, title = "Descarte", faces = listOf(face), sortOrder = 0)
+        val available = discarded.copy(id = 2, title = "Disponible", sortOrder = 1)
+        every { cards.getCardsForStack(7) } returns flowOf(listOf(discarded, available))
+        every { cards.getDeckById(7) } returns flowOf(CardStack(id = 7, name = "Mazo", type = StackType.DECK))
+        every { cards.getPiledCards(3) } returns flowOf(listOf(discarded))
+        assertEquals(2L, draw(sessionId = 3, deckId = 7, drawMode = DrawMode.TOP)?.id)
+        every { cards.getPiledCards(3) } returns flowOf(emptyList())
+        assertEquals(1L, draw(sessionId = 3, deckId = 7, drawMode = DrawMode.TOP)?.id)
+    }
+
+    @Test
+    fun `a deck containing only discards cannot draw`() = runTest {
+        val discarded = Card(id = 1, stackId = 7, originDeckId = 7, title = "Descarte", faces = listOf(face))
+        every { cards.getCardsForStack(7) } returns flowOf(listOf(discarded))
+        every { cards.getPiledCards(3) } returns flowOf(listOf(discarded))
+        assertNull(draw(sessionId = 3, deckId = 7, drawMode = DrawMode.RANDOM))
+        coVerify(exactly = 0) { cards.updateCardDrawnState(any(), any(), any()) }
+        coVerify(exactly = 0) { sessions.logEvent(any()) }
+    }
 
     @Test
     fun `draw by suit only selects an available matching card and logs the suit`() = runTest {

@@ -46,6 +46,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -76,14 +78,31 @@ fun DeckDetailScreen(
     onBack: () -> Unit,
     onCardClick: (Long) -> Unit,
     onAddCard: (Long) -> Unit,
+    onEditCard: (Long) -> Unit = onCardClick,
     onDeckDuplicated: (Long) -> Unit = {},
     viewModel: DeckDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
+    val screenConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+    val useDetailPane = screenConfiguration.screenWidthDp >= 840 && screenConfiguration.screenHeightDp >= 480
+    var previewCardId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Long?>(null) }
+    val gridState = rememberLazyGridState()
     val snackbarHostState = remember { SnackbarHostState() }
     val haptic = LocalHapticFeedback.current
     
     var confirmDeleteCard by remember { mutableStateOf<Card?>(null) }
+    var actionCardId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Long?>(null) }
+    uiState.cards.firstOrNull { it.id == actionCardId }?.let { card ->
+        ModalBottomSheet(onDismissRequest = { actionCardId = null }) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                Text(card.title, style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = { actionCardId = null; onCardClick(card.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Ver carta completa") }
+                TextButton(onClick = { actionCardId = null; onEditCard(card.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Editar") }
+                TextButton(onClick = { actionCardId = null; confirmDeleteCard = card }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+            }
+        }
+    }
     var showAddTagDialog by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
 
@@ -300,16 +319,31 @@ fun DeckDetailScreen(
         )
     }
 
+    // En pantallas angostas exportar y configurar quedan en el menú, para que entre el título.
+    val compactTopBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.deck?.name ?: "") },
+                title = {
+                    Text(
+                        uiState.deck?.name ?: "",
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = if (compactTopBar) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
+                    IconButton(onClick = viewModel::toggleFavorite, modifier = Modifier.size(48.dp)) {
+                        Icon(if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = if (isFavorite) "Quitar de favoritos" else "Guardar mazo en favoritos",
+                            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     // Botón reordenar / listo — solo visible si hay ≥2 cartas y el mazo no está archivado
                     if ((uiState.deck?.isArchived != true) && uiState.cards.size >= 2) {
                         if (uiState.isReorderMode) {
@@ -336,7 +370,7 @@ fun DeckDetailScreen(
                             }
                         }
                     }
-                    IconButton(
+                    if (!compactTopBar) IconButton(
                         onClick = { viewModel.showExportDialog(true) },
                         enabled = !uiState.isExporting
                     ) {
@@ -346,7 +380,7 @@ fun DeckDetailScreen(
                             Icon(Icons.Default.Share, contentDescription = "Exportar mazo")
                         }
                     }
-                    IconButton(
+                    if (!compactTopBar) IconButton(
                         onClick = { viewModel.showConfigSheet(true) },
                         enabled = uiState.deck?.isArchived != true
                     ) {
@@ -360,6 +394,15 @@ fun DeckDetailScreen(
                             expanded = showOverflow,
                             onDismissRequest = { showOverflow = false }
                         ) {
+                            if (compactTopBar) DropdownMenuItem(
+                                text = { Text("Configuración") },
+                                onClick = {
+                                    showOverflow = false
+                                    viewModel.showConfigSheet(true)
+                                },
+                                enabled = uiState.deck?.isArchived != true
+                            )
+
                             DropdownMenuItem(
                                 text = {
                                     if (uiState.isDuplicating) {
@@ -579,7 +622,7 @@ fun DeckDetailScreen(
                             )
                         }
                     } else {
-                        val gridState = rememberLazyGridState()
+
                         val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
                             localCards.add(to.index, localCards.removeAt(from.index))
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -594,13 +637,14 @@ fun DeckDetailScreen(
                             }
                         }
 
+                        Row(Modifier.fillMaxSize()) {
                         LazyVerticalGrid(
                             state = gridState,
                             columns = GridCells.Adaptive(minSize = 100.dp),
                             contentPadding = PaddingValues(16.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         ) {
                             items(localCards, key = { it.id }) { card ->
                                 val currentIndex = localCards.indexOf(card)
@@ -617,8 +661,9 @@ fun DeckDetailScreen(
                                                 Modifier // No draggable aquí para evitar activación accidental
                                             } else {
                                                 Modifier.combinedClickable(
-                                                    onClick = { onCardClick(card.id) },
-                                                    onLongClick = { confirmDeleteCard = card }
+                                                    onClick = { if (useDetailPane) previewCardId = card.id else onCardClick(card.id) },
+                                                    onLongClick = { actionCardId = card.id },
+                                                    onLongClickLabel = "Opciones de la carta"
                                                 )
                                             },
                                             height = 120.dp,
@@ -628,6 +673,14 @@ fun DeckDetailScreen(
                                             showModeBadge = true
                                         )
 
+                                        if (!uiState.isReorderMode) {
+                                            Surface(modifier = Modifier.align(Alignment.TopEnd), shape = CircleShape,
+                                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)) {
+                                                IconButton(onClick = { actionCardId = card.id }, modifier = Modifier.size(48.dp)) {
+                                                    Icon(Icons.Default.MoreVert, "Opciones de ${card.title}")
+                                                }
+                                            }
+                                        }
                                         if (uiState.isReorderMode) {
                                             // Handle de Arrastre (Área específica)
                                             Surface(
@@ -694,6 +747,17 @@ fun DeckDetailScreen(
                                     }
                                 }
                             }
+                        }
+                        if (useDetailPane && !uiState.isReorderMode) {
+                            uiState.cards.firstOrNull { it.id == previewCardId }?.let { card ->
+                                DeckCardDetailPane(
+                                    card = card,
+                                    aspectRatio = uiState.deck?.aspectRatio ?: com.deckapp.core.model.CardAspectRatio.STANDARD,
+                                    onOpen = { onCardClick(card.id) },
+                                    onClose = { previewCardId = null }
+                                )
+                            }
+                        }
                         }
                 }
             }
@@ -986,7 +1050,7 @@ private fun MergeDeckDialog(
                         modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(decks) { deck ->
+                        items(decks, key = { it.id }) { deck ->
                             DeckCard(
                                 onClick = { onConfirm(deck.id) },
                                 modifier = Modifier.fillMaxWidth(),

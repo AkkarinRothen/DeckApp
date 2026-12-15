@@ -112,7 +112,7 @@ fun SceneFramingDialog(
                         )
                     }
 
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                         Icon(imageVector = Icons.Default.Close, contentDescription = "Cerrar", tint = Color.LightGray)
                     }
                 }

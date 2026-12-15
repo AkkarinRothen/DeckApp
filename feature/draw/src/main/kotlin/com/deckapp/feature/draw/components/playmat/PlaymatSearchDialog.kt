@@ -241,7 +241,8 @@ internal fun PlaymatSearchDialog(
     cardsById: Map<Long, Card>,
     deckNames: Map<Long, String>,
     onDismiss: () -> Unit,
-    onFocus: (PlaymatSearchResult) -> Unit
+    onFocus: (PlaymatSearchResult) -> Unit,
+    onBringHere: ((PlaymatSearchResult) -> Unit)? = null
 ) {
     var query by rememberSaveable(surface.id) { mutableStateOf("") }
     var selectedKind by remember(surface.id) { mutableStateOf(PlaymatSearchKind.ALL) }
@@ -282,15 +283,23 @@ internal fun PlaymatSearchDialog(
                     ) {
                         items(filteredResults, key = { it.id }) { result ->
                             val hidden = result.hiddenGroupIds.isNotEmpty()
+                            val canBring = onBringHere != null && result.kind in setOf(PlaymatSearchKind.CARD, PlaymatSearchKind.DECK, PlaymatSearchKind.DISCARD, PlaymatSearchKind.NOTE, PlaymatSearchKind.RESULT, PlaymatSearchKind.TOKEN, PlaymatSearchKind.CLOCK)
                             ListItem(
                                 headlineContent = { Text(result.title, maxLines = 1) },
                                 supportingContent = {
                                     Column {
                                         Text("${result.kind.itemLabel} · ${result.context}", maxLines = 2)
-                                        if (hidden) Text("Pertenece a un grupo oculto", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
+                                        if (hidden) Text("Pertenece a un grupo oculto", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium)
                                     }
                                 },
-                                trailingContent = if (hidden) {
+                                trailingContent = if (canBring) {
+                                    {
+                                        Column {
+                                            TextButton(onClick = { onFocus(result) }) { Text(if (hidden) "Mostrar y enfocar" else "Enfocar") }
+                                            TextButton(onClick = { onBringHere?.invoke(result) }) { Text("Traer aquí") }
+                                        }
+                                    }
+                                } else if (hidden) {
                                     {
                                         TextButton(onClick = { onFocus(result) }, enabled = result.position != null || result.focusGroupId != null) {
                                             Text("Mostrar y enfocar")

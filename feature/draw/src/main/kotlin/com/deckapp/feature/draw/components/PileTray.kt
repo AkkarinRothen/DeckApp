@@ -52,7 +52,7 @@ fun PileTray(
                         style = MaterialTheme.typography.titleSmall
                     )
                     Spacer(Modifier.width(8.dp))
-                    IconButton(onClick = onShuffle, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = onShuffle, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Refresh, "Barajar", tint = MaterialTheme.colorScheme.primary)
                     }
                 }

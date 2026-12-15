@@ -7,6 +7,24 @@ import org.junit.Test
 
 class BoardMemoryCodecTest {
     @Test
+    fun `edge shelves and saved layouts survive reopening`() {
+        val frame = PlaymatDeckFrame(enabled = true, order = listOf(7, 3), edges = mapOf(7L to PlaymatDeckEdge.LEFT, 3L to PlaymatDeckEdge.BOTTOM))
+        val surface = PlaymatSurface(deckFrame = frame, savedLayouts = listOf(PlaymatSavedLayout(name = "Combate", deckFrame = frame)))
+        val memory = BoardSessionMemory(playmatSurfaces = listOf(surface))
+        assertEquals(memory, BoardMemoryCodec.decode(BoardMemoryCodec.encode(memory)))
+    }
+    @Test
+    fun `recovery keeps hidden cards discard state and deck order after reopening`() {
+        val surface = PlaymatSurface(id = "mesa", cards = listOf(PlaymatCardPlacement(42, 30f, 90f, isFaceUp = false)),
+            zones = listOf(PlaymatZone(id = "area", name = "Escena", x = 0f, y = 0f, memberIds = setOf("card:42"))))
+        val point = PlaymatRecoveryPoint(label = "Antes del turno", surfaces = listOf(surface), activeSurfaceId = surface.id,
+            cardStates = listOf(PlaymatCardState(42, 7, true, false, 12, 180, 1, true, false, 100L),
+                PlaymatCardState(43, 7, false, true, 3, 0, 0, false, true, null)))
+        val memory = BoardSessionMemory(playmatSurfaces = listOf(surface), playmatRecoveryPoints = listOf(point))
+        assertEquals(memory, BoardMemoryCodec.decode(BoardMemoryCodec.encode(memory)))
+        assertTrue(BoardMemoryCodec.decode("{}").playmatRecoveryPoints.isEmpty())
+    }
+    @Test
     fun `old board memory decodes with new board fields defaulted`() {
         val memory = BoardMemoryCodec.decode("{\"focusedSceneId\":123}")
         assertEquals(123L, memory.focusedSceneId)
@@ -76,5 +94,32 @@ class BoardMemoryCodecTest {
         val legacySurface = BoardMemoryCodec.decode("""{"playmatSurfaces":[{"id":"legacy","name":"Mesa antigua"}]}""")
             .playmatSurfaces.single()
         assertTrue(legacySurface.groups.isEmpty())
+    }
+
+    @Test
+    fun `playmat zone members and saved layout memberships survive round trip`() {
+        val zone = PlaymatZone(
+            id = "zone-1",
+            name = "Exploración",
+            x = 10f,
+            y = 20f,
+            moveContentsWithZone = true,
+            memberIds = setOf("card:9", "deck:4")
+        )
+        val layout = PlaymatSavedLayout(
+            id = "layout-1",
+            name = "Combate",
+            zoneMemberships = mapOf(zone.id to zone.memberIds)
+        )
+        val surface = PlaymatSurface(zones = listOf(zone), savedLayouts = listOf(layout))
+        val memory = BoardSessionMemory(playmatSurfaces = listOf(surface), activePlaymatSurfaceId = surface.id)
+
+        assertEquals(memory, BoardMemoryCodec.decode(BoardMemoryCodec.encode(memory)))
+
+        val legacyZone = BoardMemoryCodec.decode(
+            """{"playmatSurfaces":[{"id":"legacy","name":"Mesa","zones":[{"id":"old-zone","name":"Zona","x":0,"y":0}]}]}"""
+        ).playmatSurfaces.single().zones.single()
+        assertTrue(legacyZone.memberIds.isEmpty())
+        assertTrue(!legacyZone.moveContentsWithZone)
     }
 }

@@ -8,6 +8,9 @@ import com.deckapp.core.model.AppearancePreset
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
+    fun getFavoriteDeckIds(): Set<Long>
+    fun observeFavoriteDeckIds(): Flow<Set<Long>>
+    fun setFavoriteDeckIds(ids: Set<Long>)
     fun getGeneralPreferences(): GeneralPreferences
     fun setGeneralPreferences(preferences: GeneralPreferences)
     fun observeGeneralPreferences(): Flow<GeneralPreferences>

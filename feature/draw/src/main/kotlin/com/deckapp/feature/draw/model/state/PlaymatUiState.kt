@@ -10,5 +10,6 @@ data class PlaymatUiState(
     val isRulerActive: Boolean = false,
     val isZenMode: Boolean = false,
     val isSessionDrawerOpen: Boolean = false,
-    val sessionDrawerTab: Int = 0 // 0: Bitácora en vivo, 1: Notas rápidas
+    val sessionDrawerTab: Int = 0, // 0: Bitácora en vivo, 1: Notas rápidas
+    val isPreparingTurn: Boolean = false
 )

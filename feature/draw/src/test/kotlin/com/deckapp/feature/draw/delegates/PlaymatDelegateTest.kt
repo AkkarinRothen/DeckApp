@@ -5,14 +5,96 @@ import com.deckapp.feature.draw.SessionUiState
 import com.deckapp.feature.draw.model.state.toActions
 import io.mockk.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaymatDelegateTest {
+    @Test
+    fun edgeOrderKeepsWorldPositionsAndRestoresWithLayoutsAndUndo() {
+        delegate.ensureInitialSurface()
+        delegate.addDeckToPlaymat(1, 300f, 400f)
+        delegate.addDeckToPlaymat(2, 500f, 600f)
+        delegate.placeCardOnPlaymat(1001, 200f, 240f)
+        val before = uiState.value.activePlaymatSurface
+        val frame = PlaymatDeckFrame(order = listOf(2, 1), edges = mapOf(1L to PlaymatDeckEdge.LEFT, 2L to PlaymatDeckEdge.BOTTOM))
+        delegate.setDeckFrame(frame)
+        assertEquals(before.cards, uiState.value.activePlaymatSurface.cards)
+        assertEquals(before.decks, uiState.value.activePlaymatSurface.decks)
+        delegate.undoPlaymatChange()
+        assertEquals(before.deckFrame, uiState.value.activePlaymatSurface.deckFrame)
+        delegate.redoPlaymatChange()
+        assertEquals(frame, uiState.value.activePlaymatSurface.deckFrame)
+        delegate.savePlaymatLayout("Bordes")
+        val layout = uiState.value.activePlaymatSurface.savedLayouts.single()
+        delegate.setDeckFrame(PlaymatDeckFrame(enabled = false))
+        delegate.applyPlaymatLayout(layout.id)
+        assertEquals(frame, uiState.value.activePlaymatSurface.deckFrame)
+    }
+
+    @Test
+    fun applyingPreviewUsesItsPositionsAndStillRespectsPinnedCards() {
+        delegate.ensureInitialSurface()
+        delegate.placeCardOnPlaymat(1001, 200f, 240f)
+        delegate.placeCardOnPlaymat(1002, 400f, 240f)
+        currentMemory = currentMemory.copy(playmatSurfaces = currentMemory.playmatSurfaces.map { surface ->
+            surface.copy(cards = surface.cards.map { if (it.cardId == 1002L) it.copy(isPinned = true) else it })
+        })
+        uiState.value = uiState.value.copy(boardMemory = currentMemory)
+        val request = com.deckapp.feature.draw.model.state.PlaymatArrangementRequest(
+            deckIds = emptyList(), cardIds = listOf(1001, 1002), mode = com.deckapp.feature.draw.model.state.PlaymatArrangement.GRID,
+            preserveProtected = true, centerX = 0f, centerY = 0f, deckColumns = 1, cardColumns = 2,
+            previewPlan = com.deckapp.feature.draw.model.state.PlaymatArrangementPlan(cards = mapOf(1001L to (900f to 700f), 1002L to (1200f to 700f))))
+        delegate.arrangePlaymat(request)
+        assertEquals(900f, uiState.value.activePlaymatSurface.cards.first { it.cardId == 1001L }.x, 0.01f)
+        assertEquals(400f, uiState.value.activePlaymatSurface.cards.first { it.cardId == 1002L }.x, 0.01f)
+    }
+    @Test
+    fun preparationSavesRecoveryBeforeReturningCardsAndRestoresPlacement() = runTest {
+        delegate = PlaymatDelegate(42, uiState, this, { transform ->
+            currentMemory = transform(currentMemory)
+            uiState.value = uiState.value.copy(boardMemory = currentMemory)
+        }, deckDelegate)
+        val savedCards = listOf(PlaymatCardState(1001, 1, true, false, 3, 90, 0, false, true, 10L))
+        coEvery { deckDelegate.capturePlaymatCards() } returns savedCards
+        delegate.ensureInitialSurface()
+        delegate.placeCardOnPlaymat(1001, 180f, 240f)
+        val before = uiState.value.activePlaymatSurface
+        delegate.prepareNextTurn(com.deckapp.feature.draw.model.state.PlaymatTurnRequest(before.id, setOf(1001), emptySet(), emptySet()))
+        advanceUntilIdle()
+        assertTrue(uiState.value.activePlaymatSurface.cards.isEmpty())
+        val point = currentMemory.playmatRecoveryPoints.single()
+        assertEquals(savedCards, point.cardStates)
+        assertEquals(before, point.surfaces.single())
+        delegate.restoreRecoveryPoint(point.id)
+        advanceUntilIdle()
+        assertEquals(before, uiState.value.activePlaymatSurface)
+        coVerify(exactly = 1) { deckDelegate.restorePlaymatCards(savedCards) }
+        assertEquals(2, currentMemory.playmatRecoveryPoints.size)
+    }
+
+    @Test
+    fun failedRecoveryCaptureDoesNotReturnCards() = runTest {
+        delegate = PlaymatDelegate(42, uiState, this, { transform ->
+            currentMemory = transform(currentMemory)
+            uiState.value = uiState.value.copy(boardMemory = currentMemory)
+        }, deckDelegate)
+        coEvery { deckDelegate.capturePlaymatCards() } throws IllegalStateException("storage unavailable")
+        delegate.ensureInitialSurface()
+        delegate.placeCardOnPlaymat(1001, 50f, 60f)
+        delegate.returnCardToDeck(1001)
+        advanceUntilIdle()
+        assertEquals(1001L, uiState.value.activePlaymatSurface.cards.single().cardId)
+        coVerify(exactly = 0) { deckDelegate.returnCardForNextTurn(any()) }
+        assertTrue(currentMemory.playmatRecoveryPoints.isEmpty())
+        assertFalse(uiState.value.playmat.isPreparingTurn)
+    }
 
     private val deckDelegate = mockk<SessionDeckDelegate>(relaxed = true)
     private lateinit var uiState: MutableStateFlow<SessionUiState>
@@ -40,7 +122,7 @@ class PlaymatDelegateTest {
         delegate = PlaymatDelegate(
             sessionId = 42,
             _uiState = uiState,
-            scope = mockk(relaxed = true),
+            scope = CoroutineScope(UnconfinedTestDispatcher()),
             updateBoardMemory = { transform ->
                 currentMemory = transform(currentMemory)
                 uiState.value = uiState.value.copy(boardMemory = currentMemory)
@@ -78,6 +160,61 @@ class PlaymatDelegateTest {
     }
 
     @Test
+    fun zonesTrackDroppedPiecesAndMoveTheirContents() {
+        delegate.ensureInitialSurface()
+        delegate.createPlaymatZone("Escena", 0f, 0f)
+        delegate.placeCardOnPlaymat(1001, 20f, 20f)
+
+        var zone = uiState.value.activePlaymatSurface.zones.single()
+        assertTrue("card:1001" in zone.memberIds)
+
+        delegate.movePlaymatZone(zone.id, 100f, 100f)
+        val surfaceAfterMove = uiState.value.activePlaymatSurface
+        assertEquals(120f, surfaceAfterMove.cards.single().x, 0.01f)
+        assertEquals(120f, surfaceAfterMove.cards.single().y, 0.01f)
+        assertTrue("card:1001" in surfaceAfterMove.zones.single().memberIds)
+
+        delegate.moveCard(1001, 800f, 700f)
+        zone = uiState.value.activePlaymatSurface.zones.single()
+        assertFalse("card:1001" in zone.memberIds)
+    }
+
+    @Test
+    fun overlappingZonesAssignPieceToTopmostZoneAndSavedLayoutRestoresMembership() {
+        delegate.ensureInitialSurface()
+        delegate.createPlaymatZone("Fondo", 0f, 0f)
+        delegate.createPlaymatZone("Superior", 0f, 0f)
+        delegate.placeCardOnPlaymat(1001, 20f, 20f)
+        val surface = uiState.value.activePlaymatSurface
+        val topZone = surface.zones.last()
+        assertTrue("card:1001" in topZone.memberIds)
+        assertFalse("card:1001" in surface.zones.first().memberIds)
+
+        delegate.savePlaymatLayout("Escena")
+        delegate.moveCard(1001, 800f, 700f)
+        delegate.applyPlaymatLayout(uiState.value.activePlaymatSurface.savedLayouts.single().id)
+
+        assertTrue("card:1001" in uiState.value.activePlaymatSurface.zones.last().memberIds)
+    }
+
+    @Test
+    fun ensureInitialSurfaceMigratesExistingGeometricZoneContents() {
+        val legacySurface = PlaymatSurface(
+            id = "legacy",
+            zones = listOf(PlaymatZone(name = "Zona antigua", x = 0f, y = 0f, moveContentsWithZone = true)),
+            cards = listOf(PlaymatCardPlacement(cardId = 1001, x = 20f, y = 20f))
+        )
+        currentMemory = BoardSessionMemory(
+            playmatSurfaces = listOf(legacySurface),
+            activePlaymatSurfaceId = legacySurface.id
+        )
+        uiState.value = uiState.value.copy(boardMemory = currentMemory)
+
+        val loaded = delegate.ensureInitialSurface()
+        assertTrue("card:1001" in loaded.zones.single().memberIds)
+    }
+
+    @Test
     fun rotateAndFlipCard_updatesState() {
         delegate.ensureInitialSurface()
         delegate.placeCardOnPlaymat(cardId = 1001, x = 100f, y = 100f, rotationDegrees = 0)
@@ -112,7 +249,7 @@ class PlaymatDelegateTest {
 
         delegate.discardCard(1002)
         assertEquals(0, uiState.value.activePlaymatSurface.cards.size)
-        verify { deckDelegate.discardCard(1002) }
+        coVerify { deckDelegate.discardForPlaymat(1002) }
     }
 
     @Test
@@ -168,7 +305,7 @@ class PlaymatDelegateTest {
 
         // Re-barajar
         delegate.reshuffleDeck(stackId = 1L)
-        verify { deckDelegate.shufflePileBack(1L) }
+        coVerify { deckDelegate.shuffleForNextTurn(1L) }
     }
 
     @Test

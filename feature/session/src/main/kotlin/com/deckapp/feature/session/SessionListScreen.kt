@@ -5,6 +5,8 @@ import com.deckapp.core.ui.components.DeckButton
 import com.deckapp.core.ui.components.DeckTextButton
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -13,6 +15,8 @@ import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +34,10 @@ fun SessionListScreen(
     onPlannerClick: (Long) -> Unit,
     onAnalyticsClick: () -> Unit,
     onNewSession: () -> Unit,
+    onBrowseDecks: () -> Unit = {},
+    onImportContent: () -> Unit = {},
+    onFavoriteOpen: (com.deckapp.core.domain.usecase.HomeFavorite) -> Unit = {},
+    onFavoriteUse: (com.deckapp.core.domain.usecase.HomeFavorite, Long) -> Unit = { _, _ -> },
     viewModel: SessionListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,7 +82,7 @@ fun SessionListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Sesiones") },
+                title = { Text("Jugar") },
                 actions = {
                     IconButton(onClick = onAnalyticsClick) {
                         Icon(Icons.Default.TrendingUp, contentDescription = "Analíticas Globales")
@@ -93,8 +101,10 @@ fun SessionListScreen(
                 CircularProgressIndicator()
             }
 
-            uiState.activeSessions.isEmpty() && uiState.pastSessions.isEmpty() ->
-                EmptySessionsState(onNewSession = onNewSession)
+            uiState.activeSessions.isEmpty() && uiState.pastSessions.isEmpty() && uiState.plannedSessions.isEmpty() ->
+                EmptySessionsState(onNewSession = onNewSession, onBrowseDecks = onBrowseDecks, onImportContent = onImportContent) {
+                    HomeFavorites(uiState.favorites, null, onFavoriteOpen, onFavoriteUse)
+                }
 
             else -> LazyColumn(
                 modifier = Modifier
@@ -103,6 +113,39 @@ fun SessionListScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item(key = "play_home") {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        uiState.resumeSession?.let { session ->
+                            ElevatedCard(Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("Continuar partida", style = MaterialTheme.typography.titleLarge)
+                                    Text(session.name, style = MaterialTheme.typography.titleMedium)
+                                    Text(session.gameSystems.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                    Button(onClick = { onSessionClick(session.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                                        Icon(Icons.Default.PlayArrow, null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Continuar")
+                                    }
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onBrowseDecks, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                Icon(Icons.Default.Style, null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Ver mazos")
+                            }
+                            OutlinedButton(onClick = onImportContent, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                Icon(Icons.Default.FileDownload, null)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Importar")
+                            }
+                        }
+                    }
+                }
+                item(key = "home_favorites") {
+                    HomeFavorites(uiState.favorites, uiState.resumeSession, onFavoriteOpen, onFavoriteUse)
+                }
                 if (uiState.plannedSessions.isNotEmpty()) {
                     item {
                         Text(
@@ -135,7 +178,7 @@ fun SessionListScreen(
                     item { Spacer(Modifier.height(8.dp)) }
                 }
 
-                if (uiState.activeSessions.isNotEmpty()) {
+                if (uiState.activeSessions.any { it.id != uiState.resumeSession?.id }) {
                     item {
                         Text(
                             "Activas",
@@ -144,7 +187,7 @@ fun SessionListScreen(
                             modifier = Modifier.padding(bottom = 4.dp)
                         )
                     }
-                    items(uiState.activeSessions, key = { it.id }) { session ->
+                    items(uiState.activeSessions.filterNot { it.id == uiState.resumeSession?.id }, key = { it.id }) { session ->
                         SessionCard(
                             session = session,
                             statusText = "En curso",
@@ -299,10 +342,11 @@ private fun RenameSessionDialog(
 }
 
 @Composable
-private fun EmptySessionsState(onNewSession: () -> Unit) {
+private fun EmptySessionsState(onNewSession: () -> Unit, onBrowseDecks: () -> Unit, onImportContent: () -> Unit, favoritesContent: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -320,5 +364,9 @@ private fun EmptySessionsState(onNewSession: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Text("Nueva sesión")
         }
+        TextButton(onClick = onBrowseDecks, modifier = Modifier.heightIn(min = 48.dp)) { Text("Explorar mazos") }
+        TextButton(onClick = onImportContent, modifier = Modifier.heightIn(min = 48.dp)) { Text("Importar contenido") }
+        Spacer(Modifier.height(20.dp))
+        favoritesContent()
     }
 }

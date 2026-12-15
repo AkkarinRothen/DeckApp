@@ -79,7 +79,7 @@ fun DiceBlockContent(
             FilledIconButton(
                 onClick = { triggerRoll("1d20") },
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = meta.color),
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Text(
                     text = "d20",

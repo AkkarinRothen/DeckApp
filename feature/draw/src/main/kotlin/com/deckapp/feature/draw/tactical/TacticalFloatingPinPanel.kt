@@ -107,7 +107,7 @@ fun TacticalFloatingPinPanel(
                 )
                 IconButton(
                     onClick = onToggleMinimized,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldMore,
@@ -117,7 +117,7 @@ fun TacticalFloatingPinPanel(
                 }
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -195,7 +195,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Candado (Bloquear movimiento)
                 IconButton(
                     onClick = onToggleLocked,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -208,7 +208,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Chincheta (Sticky Note)
                 IconButton(
                     onClick = onToggleSticky,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.PushPin,
@@ -221,7 +221,7 @@ fun TacticalFloatingPinPanel(
                 // Botón Minimizar a píldora
                 IconButton(
                     onClick = onToggleMinimized,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldLess,
@@ -232,7 +232,7 @@ fun TacticalFloatingPinPanel(
 
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -276,7 +276,7 @@ fun TacticalFloatingPinPanel(
                             FilterChip(
                                 selected = false,
                                 onClick = { onRollInlineFormula(formula, pin.title) },
-                                label = { Text(formula, fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                                label = { Text(formula, fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Casino,
@@ -396,7 +396,7 @@ fun TacticalFloatingPinPanel(
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             "$labelPrefix${currentTable?.name ?: "Tabla #${link.tableId}"}",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -423,7 +423,7 @@ fun TacticalFloatingPinPanel(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(if (pin.isSecret) "Hacer público" else "Hacer secreto", fontSize = 11.sp)
+                        Text(if (pin.isSecret) "Hacer público" else "Hacer secreto", fontSize = 12.sp)
                     }
 
                     TextButton(
@@ -432,7 +432,7 @@ fun TacticalFloatingPinPanel(
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Editar", fontSize = 11.sp)
+                        Text("Editar", fontSize = 12.sp)
                     }
                 }
             }

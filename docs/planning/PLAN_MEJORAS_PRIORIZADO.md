@@ -1,7 +1,7 @@
 # Plan priorizado de mejoras para DeckApp
 
-**Fecha:** 21 de octubre de 2026  
-**Estado:** propuesta de implementación  
+**Fecha:** 28 de noviembre de 2026
+**Estado:** validación automatizada y prueba manual en teléfono completas; tablet pendiente. Mejoras siguientes implementadas en debug y compiladas; falta recorrido táctil.
 **Base:** auditoría UX de la mesa del 17/10/2026, roadmap y DEVLOG del proyecto.
 
 ## Objetivo
@@ -14,6 +14,46 @@ Reducir la fricción al dirigir una partida desde el teléfono, asegurar que cad
 - **P1 — Importante:** reduce pasos, inconsistencias o errores de uso.
 - **P2 — Expansión:** aporta valor en casos específicos después de estabilizar los flujos principales.
 - **XS/S/M/L:** esfuerzo orientativo por entrega; debe confirmarse al dividir tareas técnicas.
+
+## Revisión del estado actual — 28 de noviembre de 2026
+
+El plan original quedó desfasado. El `DEVLOG.md` llega al 27/10/2026 y registra trabajo posterior a la auditoría, mientras el checkout contiene una tanda amplia de cambios locales que todavía no debe contarse como versión entregada.
+
+### Trabajo reciente registrado
+
+- Playmat: mejoras de interacción para móvil/tablet, mazos en los bordes, descarte y recuperación, cámaras y puntos de recuperación.
+- Áreas del playmat: reglas de capacidad y revelado por etapas; recetas que combinan robos de mazos y tiradas de tablas.
+- Consulta: nuevos lectores para tablas y referencias, panel de detalle de cartas, ayuda contextual y accesos rápidos/favoritos.
+- Contenido: ampliaciones de packs de inicio, incluido Choir of Flesh y un generador sandbox.
+
+**Validación automatizada ejecutada el 28/11/2026:** `:app:assembleDebug` completó correctamente. Pasaron 91 casos de `:core:domain`, 19 de `:core:data` y 170 de `:feature:draw`. Se corrigieron la selección parcial de tablas ajenas a Choir y la expectativa obsoleta del diálogo de mazo agotado.
+
+**Validación manual en Motorola One Fusion:** se comprobaron los estados vacíos y el acceso a iniciar combate en vertical y horizontal, la lectura y selección de tablas, favoritos y persistencia de la bitácora. Se generó el backup desde Ajustes, se inspeccionó el ZIP y se restauró en el paquete aislado `.debug`; el manifiesto reportó `appVersion: 0.1.6-DEV`, `dbVersion: 49`, 61 tablas y una sesión. La sesión de prueba y su bitácora se conservaron tras restaurar. La instalación estable no se modificó y la orientación automática original quedó restaurada. No se probó una tablet física.
+
+El APK debug quedó generado en `app/build/outputs/apk/debug/app-debug.apk`. La evidencia y los detalles están en `DEVLOG.md`.
+
+### Tanda siguiente — 29 de noviembre de 2026
+
+- Resumen editable y exportable a Markdown al cerrar la sesión, guardado en `Session.summary` sin cambiar la bitácora original.
+- Búsqueda y filtros temporales para eventos, notas, tablas, tiradas y combate en el historial.
+- Plantillas PDF locales con parámetros de layout y rango; errores con indicaciones de recuperación.
+
+`:app:compileDebugKotlin` y `:app:assembleDebug` completaron. La revisión de dispositivo queda pendiente porque ADB no reportó un teléfono conectado en esta tanda.
+
+### Cierre recomendado de la tanda actual
+
+1. Revisar el diff completo y agrupar los cambios por entrega: navegación/ayuda, lectores y búsqueda, favoritos, playmat, datos y packs.
+2. Pasada manual en teléfono vertical y horizontal: navegación, lectores, arrastre/descarte/deshacer y persistencia al reabrir.
+3. Exportar y restaurar una campaña de prueba; registrar el resultado.
+4. Actualizar el roadmap con esa evidencia y separar lo entregado de lo que siga en curso.
+
+**Criterio de cierre:** build reproducible; suites relevantes sin fallos nuevos ni fallos conocidos sin dueño; flujos de mesa comprobados en los tamaños objetivo; datos recuperables desde un backup probado.
+
+### Próxima mejora de producto, después del cierre
+
+**Continuidad entre sesiones — P1, esfuerzo M.** Crear un resumen consultable y exportable al cerrar una sesión a partir de la actividad ya registrada, las notas y los recursos usados. Empezar con una vista previa editable y exportación Markdown; no generar texto con IA en la primera entrega.
+
+**Aceptación:** el resumen identifica sesión y fecha, conserva enlaces/nombres de recursos, excluye eventos repetidos, puede editarse antes de exportar y no altera el historial original.
 
 ## Fase 0 — Alinear el plan con el estado actual
 

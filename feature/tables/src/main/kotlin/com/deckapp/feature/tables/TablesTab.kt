@@ -137,9 +137,10 @@ fun TablesTab(
             lastResult = uiState.lastResult?.takeIf { it.tableId == activeTable.id }
                 ?: uiState.sessionRollLog.firstOrNull { it.tableId == activeTable.id },
             recentResults = uiState.recentResults,
+            batchResults = uiState.lastBatchResults.filter { it.tableId == activeTable.id },
             isRolling = uiState.isRolling,
             autoRollOnOpen = uiState.autoRollOnOpen,
-            onRoll = { viewModel.rollTable(activeTable.id, sessionId) },
+            onRoll = { count -> viewModel.rollTable(activeTable.id, sessionId, count) },
             onSelectEntry = if (sessionId != null) {
                 { index: Int, die: Int? ->
                     viewModel.selectTableEntry(activeTable.id, index, sessionId, die)
@@ -149,6 +150,13 @@ fun TablesTab(
             onEdit = {
                 viewModel.closeTable()
                 onEditTable(activeTable.id)
+            },
+            onSendToNotes = if (sessionId != null) {
+                { tableName, text -> viewModel.logRollToNotes(tableName, text) }
+            } else null,
+            allTables = uiState.tables,
+            onSwitchTable = { targetTableId ->
+                viewModel.openTableForRoll(targetTableId)
             },
             onDismiss = { viewModel.closeTable() }
         )
@@ -511,7 +519,7 @@ private fun FeaturedTableCard(
             }
             IconButton(
                 onClick = { onQuickRoll(table.id) },
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     Icons.Default.Refresh,
@@ -557,10 +565,10 @@ private fun RollLogPanel(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onClear, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.DeleteSweep, contentDescription = "Limpiar historial", modifier = Modifier.size(16.dp))
                 }
-                IconButton(onClick = onToggleExpanded, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onToggleExpanded, modifier = Modifier.size(48.dp)) {
                     Icon(
                         if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null,
@@ -776,7 +784,7 @@ private fun TableListItem(
             }
             if (!isSelectionMode) {
                 if (quickRollResult != null) {
-                    IconButton(onClick = onDismissResult, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onDismissResult, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Close, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {

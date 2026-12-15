@@ -125,6 +125,7 @@ fun TableEditorScreen(
             }
         } else {
             LazyColumn(
+                modifier = Modifier.imePadding(),
                 contentPadding = PaddingValues(
                     start = 16.dp, end = 16.dp,
                     top = padding.calculateTopPadding() + 8.dp,
@@ -315,6 +316,25 @@ fun TableEditorScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp)
                         )
+                    }
+                    if (uiState.rollMode == TableRollMode.RANGE || uiState.rollMode == TableRollMode.WEIGHTED) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Evitar repetir resultados", style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    "Evita repetir entradas de las últimas cinco tiradas de esta sesión.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.isNoRepeat,
+                                onCheckedChange = viewModel::setNoRepeat
+                            )
+                        }
                     }
                 }
 

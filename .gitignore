@@ -102,3 +102,7 @@ lint/tmp/
 # Local offline Git safety backups
 .backups/
 *.bundle
+
+# Capturas y respaldos de pruebas en el telefono
+scratch/
+playmat_check.png

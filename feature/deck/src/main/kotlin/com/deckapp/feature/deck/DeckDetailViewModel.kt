@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -46,16 +47,24 @@ data class DeckDetailUiState(
 @HiltViewModel
 class DeckDetailViewModel @Inject constructor(
     private val cardRepository: CardRepository,
+    private val settingsRepository: com.deckapp.core.domain.repository.SettingsRepository,
     private val duplicateDeckUseCase: DuplicateDeckUseCase,
     private val mergeDecksUseCase: MergeDecksUseCase,
     private val exportDeckToZipUseCase: ExportDeckToZipUseCase,
     private val exportDeckToJsonUseCase: com.deckapp.core.domain.usecase.ExportDeckToJsonUseCase,
     private val getOrCreateTagUseCase: com.deckapp.core.domain.usecase.GetOrCreateTagUseCase,
-    savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val deckId: Long = checkNotNull(savedStateHandle["deckId"])
-    private val _extras = MutableStateFlow(DeckDetailExtras())
+    val isFavorite = settingsRepository.observeFavoriteDeckIds().map { deckId in it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), deckId in settingsRepository.getFavoriteDeckIds())
+
+    fun toggleFavorite() {
+        val ids = settingsRepository.getFavoriteDeckIds()
+        settingsRepository.setFavoriteDeckIds(if (deckId in ids) ids - deckId else ids + deckId)
+    }
+    private val _extras = MutableStateFlow(DeckDetailExtras(suitFilter = savedStateHandle["suitFilter"]))
 
     private data class DeckDetailExtras(
         val duplicatedDeckId: Long? = null,
@@ -266,6 +275,7 @@ class DeckDetailViewModel @Inject constructor(
     }
 
     fun setSuitFilter(suit: String?) {
+        savedStateHandle["suitFilter"] = suit
         _extras.update { it.copy(suitFilter = suit) }
     }
 

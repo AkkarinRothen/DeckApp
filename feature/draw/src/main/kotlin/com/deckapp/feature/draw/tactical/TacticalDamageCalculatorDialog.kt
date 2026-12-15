@@ -125,7 +125,7 @@ fun TacticalDamageCalculatorDialog(
                         }
                     }
 
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Close, contentDescription = "Cerrar")
                     }
                 }
@@ -264,7 +264,7 @@ fun TacticalDamageCalculatorDialog(
                                 .weight(1f)
                                 .height(32.dp)
                         ) {
-                            Text(dice, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(dice, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

@@ -1,12 +1,16 @@
 package com.deckapp.feature.draw.components.playmat
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -16,11 +20,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import com.deckapp.core.model.PlaymatDeckPlacement
 import com.deckapp.core.model.PlaymatElementGroup
 import com.deckapp.core.model.SessionDeckRef
+import com.deckapp.core.model.PlaymatZone
+import com.deckapp.feature.draw.model.state.PlaymatArrangement
+import com.deckapp.feature.draw.model.state.PlaymatArrangementScope
+import com.deckapp.feature.draw.model.state.PlaymatArrangementOrder
 
 internal enum class DeckManagerWindowClass { COMPACT, MEDIUM, EXPANDED }
 
@@ -32,13 +47,18 @@ internal fun PlaymatDeckManagerDialog(
     deckNames: Map<Long, String>,
     deckCardCounts: Map<Long, Int>,
     placements: List<PlaymatDeckPlacement>,
+    placedCardCount: Int,
     favoriteDeckIds: Set<Long>,
     groups: List<PlaymatElementGroup>,
+    zones: List<PlaymatZone>,
+    selectedMemberIds: Set<String>,
+    openArrangementOnLaunch: Boolean = false,
     resources: List<PlaymatSearchResult>,
     windowClass: DeckManagerWindowClass,
     onSetVisible: (Long, Boolean) -> Unit,
     onSetFavorite: (Long, Boolean) -> Unit,
     onReorderDecks: (List<Long>) -> Unit,
+    onArrangePlaymat: (PlaymatArrangementScope, String?, PlaymatArrangement, PlaymatArrangementOrder, Boolean) -> Unit,
     onFocusResource: (PlaymatSearchResult) -> Unit,
     onQuickAction: (PlaymatSearchResult) -> Unit,
     onCreateGroupForDeck: (String, Long) -> Unit,
@@ -61,9 +81,28 @@ internal fun PlaymatDeckManagerDialog(
                 shadowElevation = 8.dp
             ) {
                 DeckLibraryContent(
-                    deckRefs, deckNames, deckCardCounts, placements, favoriteDeckIds, groups, resources,
-                    onSetVisible, onSetFavorite, onReorderDecks, onFocusResource, onQuickAction, onCreateGroupForDeck, onAssignDeckToGroup,
-                    onManageGroups, onDismiss, Modifier.fillMaxSize()
+                    deckRefs = deckRefs,
+                    deckNames = deckNames,
+                    deckCardCounts = deckCardCounts,
+                    placements = placements,
+                    placedCardCount = placedCardCount,
+                    favoriteDeckIds = favoriteDeckIds,
+                    groups = groups,
+                    zones = zones,
+                    selectedMemberIds = selectedMemberIds,
+                    openArrangementOnLaunch = openArrangementOnLaunch,
+                    resources = resources,
+                    onSetVisible = onSetVisible,
+                    onSetFavorite = onSetFavorite,
+                    onReorderDecks = onReorderDecks,
+                    onArrangePlaymat = onArrangePlaymat,
+                    onFocusResource = onFocusResource,
+                    onQuickAction = onQuickAction,
+                    onCreateGroupForDeck = onCreateGroupForDeck,
+                    onAssignDeckToGroup = onAssignDeckToGroup,
+                    onManageGroups = onManageGroups,
+                    onDismiss = onDismiss,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -75,10 +114,28 @@ internal fun PlaymatDeckManagerDialog(
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             DeckLibraryContent(
-                deckRefs, deckNames, deckCardCounts, placements, favoriteDeckIds, groups, resources,
-                onSetVisible, onSetFavorite, onReorderDecks, onFocusResource, onQuickAction, onCreateGroupForDeck, onAssignDeckToGroup,
-                onManageGroups, onDismiss,
-                Modifier.fillMaxWidth().heightIn(max = 620.dp).padding(bottom = 12.dp)
+                deckRefs = deckRefs,
+                deckNames = deckNames,
+                deckCardCounts = deckCardCounts,
+                placements = placements,
+                placedCardCount = placedCardCount,
+                favoriteDeckIds = favoriteDeckIds,
+                groups = groups,
+                zones = zones,
+                selectedMemberIds = selectedMemberIds,
+                openArrangementOnLaunch = openArrangementOnLaunch,
+                resources = resources,
+                onSetVisible = onSetVisible,
+                onSetFavorite = onSetFavorite,
+                onReorderDecks = onReorderDecks,
+                onArrangePlaymat = onArrangePlaymat,
+                onFocusResource = onFocusResource,
+                onQuickAction = onQuickAction,
+                onCreateGroupForDeck = onCreateGroupForDeck,
+                onAssignDeckToGroup = onAssignDeckToGroup,
+                onManageGroups = onManageGroups,
+                onDismiss = onDismiss,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp).padding(bottom = 12.dp)
             )
         }
     }
@@ -90,12 +147,17 @@ private fun DeckLibraryContent(
     deckNames: Map<Long, String>,
     deckCardCounts: Map<Long, Int>,
     placements: List<PlaymatDeckPlacement>,
+    placedCardCount: Int,
     favoriteDeckIds: Set<Long>,
     groups: List<PlaymatElementGroup>,
+    zones: List<PlaymatZone>,
+    selectedMemberIds: Set<String>,
+    openArrangementOnLaunch: Boolean,
     resources: List<PlaymatSearchResult>,
     onSetVisible: (Long, Boolean) -> Unit,
     onSetFavorite: (Long, Boolean) -> Unit,
     onReorderDecks: (List<Long>) -> Unit,
+    onArrangePlaymat: (PlaymatArrangementScope, String?, PlaymatArrangement, PlaymatArrangementOrder, Boolean) -> Unit,
     onFocusResource: (PlaymatSearchResult) -> Unit,
     onQuickAction: (PlaymatSearchResult) -> Unit,
     onCreateGroupForDeck: (String, Long) -> Unit,
@@ -105,9 +167,17 @@ private fun DeckLibraryContent(
     modifier: Modifier = Modifier
 ) {
     var query by remember { mutableStateOf("") }
+    val deckFrame = LocalPlaymatDeckFrame.current
     var selectedGroupId by remember(groups) { mutableStateOf<String?>(null) }
     var favoritesOnly by remember { mutableStateOf(false) }
     var showResources by remember { mutableStateOf(false) }
+    var showArrangeDialog by remember { mutableStateOf(openArrangementOnLaunch) }
+    var preserveProtected by remember { mutableStateOf(true) }
+    var arrangement by remember { mutableStateOf(PlaymatArrangement.GRID) }
+    var arrangementScope by remember { mutableStateOf(PlaymatArrangementScope.ALL) }
+    var arrangementOrder by remember { mutableStateOf(PlaymatArrangementOrder.MANUAL) }
+    var selectedZoneId by remember(zones) { mutableStateOf(zones.firstOrNull()?.id) }
+    var zoneMenuExpanded by remember { mutableStateOf(false) }
     var selectedResourceKind by remember { mutableStateOf(PlaymatSearchKind.ALL) }
     var collapsedGroupIds by remember(groups.map { it.id }) { mutableStateOf(emptySet<String>()) }
     var deckOrder by remember(deckRefs, deckNames) {
@@ -165,6 +235,29 @@ private fun DeckLibraryContent(
     val filteredResources = remember(resources, query, selectedResourceKind) {
         filterPlaymatSearchResults(resources, query, selectedResourceKind)
     }
+    val hiddenGroupIds = remember(groups) { groups.filter { it.isHidden }.mapTo(hashSetOf()) { it.id } }
+    val arrangeableDeckIds = remember(sortedDecks, placementByDeck, groupIdsByDeck, hiddenGroupIds, deckFrame?.enabled) {
+        sortedDecks.map { it.stackId }.filter { stackId ->
+            placementByDeck[stackId]?.let { it.isVisibleOnPlaymat } == true &&
+                groupIdsByDeck[stackId].orEmpty().none { it in hiddenGroupIds }
+        }.takeUnless { deckFrame?.enabled == true }.orEmpty()
+    }
+    val arrangeableCardIds = remember(resources) {
+        resources.filter { it.kind == PlaymatSearchKind.CARD && it.position != null }
+            .mapNotNull { it.id.substringAfter(':').toLongOrNull() }.toSet()
+    }
+    val selectionHasArrangeablePieces = remember(selectedMemberIds, arrangeableDeckIds, arrangeableCardIds) {
+        selectedMemberIds.any { memberId ->
+            (memberId.startsWith("deck:") && memberId.substringAfter(':').toLongOrNull()?.let { it in arrangeableDeckIds } == true) ||
+                (memberId.startsWith("card:") && memberId.substringAfter(':').toLongOrNull()?.let { it in arrangeableCardIds } == true)
+        }
+    }
+    val arrangeableZones = remember(zones, arrangeableDeckIds, arrangeableCardIds) {
+        zones.filter { zone -> zone.memberIds.any { memberId ->
+            (memberId.startsWith("deck:") && memberId.substringAfter(':').toLongOrNull()?.let { it in arrangeableDeckIds } == true) ||
+                (memberId.startsWith("card:") && memberId.substringAfter(':').toLongOrNull()?.let { it in arrangeableCardIds } == true)
+        } }
+    }
 
     if (createGroupDeckId != null) {
         AlertDialog(
@@ -193,6 +286,101 @@ private fun DeckLibraryContent(
         )
     }
 
+    if (showArrangeDialog) {
+        val selectedZone = arrangeableZones.firstOrNull { it.id == selectedZoneId }
+        val canArrange = when (arrangementScope) {
+            PlaymatArrangementScope.ALL -> arrangeableDeckIds.isNotEmpty() || arrangeableCardIds.isNotEmpty()
+            PlaymatArrangementScope.DECKS -> arrangeableDeckIds.isNotEmpty()
+            PlaymatArrangementScope.CARDS -> arrangeableCardIds.isNotEmpty()
+            PlaymatArrangementScope.SELECTION -> selectionHasArrangeablePieces
+            PlaymatArrangementScope.ZONE -> selectedZone != null
+        }
+        AlertDialog(
+            onDismissRequest = { showArrangeDialog = false },
+            title = { Text("Ordenar mesa") },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (deckFrame != null) OutlinedButton(onClick = { onDismiss(); deckFrame.configure() }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Dashboard, null)
+                        Text("Organizar mazos en los bordes", Modifier.padding(start = 8.dp))
+                    }
+                    Text("Elegí qué piezas acomodar. Las que no entren en el alcance conservan su posición y sirven de obstáculo.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ArrangementScopeOption("Toda la mesa", "Mazos y cartas", arrangementScope == PlaymatArrangementScope.ALL,
+                        arrangeableDeckIds.isNotEmpty() || arrangeableCardIds.isNotEmpty()) { arrangementScope = PlaymatArrangementScope.ALL }
+                    ArrangementScopeOption("Solo mazos", "Con sus descartes", arrangementScope == PlaymatArrangementScope.DECKS,
+                        arrangeableDeckIds.isNotEmpty()) { arrangementScope = PlaymatArrangementScope.DECKS }
+                    ArrangementScopeOption("Solo cartas", "$placedCardCount cartas desplegadas", arrangementScope == PlaymatArrangementScope.CARDS,
+                        arrangeableCardIds.isNotEmpty()) { arrangementScope = PlaymatArrangementScope.CARDS }
+                    ArrangementScopeOption("Selección actual", "Cartas y mazos seleccionados", arrangementScope == PlaymatArrangementScope.SELECTION,
+                        selectionHasArrangeablePieces) { arrangementScope = PlaymatArrangementScope.SELECTION }
+                    ArrangementScopeOption("Contenido de un área", "Acomodar dentro de sus límites", arrangementScope == PlaymatArrangementScope.ZONE,
+                        arrangeableZones.isNotEmpty()) { arrangementScope = PlaymatArrangementScope.ZONE }
+                    if (arrangementScope == PlaymatArrangementScope.ZONE) {
+                        Box {
+                            OutlinedButton(onClick = { zoneMenuExpanded = true }, enabled = arrangeableZones.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.CropFree, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(selectedZone?.let { "${it.name} · ${it.memberIds.size}" } ?: "Elegir área", Modifier.weight(1f), maxLines = 1)
+                                Icon(Icons.Default.ArrowDropDown, null)
+                            }
+                            DropdownMenu(expanded = zoneMenuExpanded, onDismissRequest = { zoneMenuExpanded = false }) {
+                                arrangeableZones.forEach { zone ->
+                                    DropdownMenuItem(
+                                        text = { Text("${zone.name} · ${zone.memberIds.size}") },
+                                        onClick = { selectedZoneId = zone.id; zoneMenuExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    Text("Distribución", style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        arrangementOptions(arrangementScope).forEach { mode ->
+                            ArrangementModeOption(mode, arrangement == mode) { arrangement = mode }
+                        }
+                    }
+                    Text("Orden dentro de cada grupo", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ArrangementOrderOption("Manual", arrangementOrder == PlaymatArrangementOrder.MANUAL) { arrangementOrder = PlaymatArrangementOrder.MANUAL }
+                        ArrangementOrderOption("Nombre", arrangementOrder == PlaymatArrangementOrder.NAME) { arrangementOrder = PlaymatArrangementOrder.NAME }
+                        ArrangementOrderOption("Tipo", arrangementOrder == PlaymatArrangementOrder.TYPE) { arrangementOrder = PlaymatArrangementOrder.TYPE }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = preserveProtected, onCheckedChange = { preserveProtected = it })
+                        Column {
+                            Text("Respetar elementos protegidos")
+                            Text("Mazos bloqueados, cartas fijadas y grupos bloqueados.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = canArrange,
+                    onClick = {
+                        onArrangePlaymat(
+                            arrangementScope,
+                            selectedZoneId,
+                            arrangement,
+                            arrangementOrder,
+                            preserveProtected
+                        )
+                        showArrangeDialog = false
+                    }
+                ) { Text("Ordenar") }
+            },
+            dismissButton = { TextButton(onClick = { showArrangeDialog = false }) { Text("Cancelar") } }
+        )
+    }
+
     Column(modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -206,6 +394,10 @@ private fun DeckLibraryContent(
             IconButton(onClick = onDismiss) {
                 Icon(Icons.Default.Close, contentDescription = "Cerrar biblioteca")
             }
+        }
+        if (deckFrame != null) OutlinedButton(onClick = { onDismiss(); deckFrame.configure() }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Dashboard, null)
+            Text("Organizar mazos en los bordes", Modifier.padding(start = 8.dp))
         }
         OutlinedTextField(
             value = query,
@@ -275,10 +467,18 @@ private fun DeckLibraryContent(
                 TextButton(onClick = { filteredDecks.forEach { onSetVisible(it.stackId, true) } }) { Text("Mostrar") }
                 TextButton(onClick = { filteredDecks.forEach { onSetVisible(it.stackId, false) } }) { Text("Ocultar") }
             }
-            if (!canReorder) {
-                Text("Arrastra el asa para ordenar mazos dentro de cada grupo. Limpia la búsqueda para reordenar.",
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(
+                onClick = { showArrangeDialog = true },
+                enabled = arrangeableDeckIds.isNotEmpty() || placedCardCount > 0,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.GridView, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Ordenar mesa")
             }
+            Text(if (deckFrame?.enabled == true) "El asa ordena esta lista. Organizar mazos en los bordes cambia el borde y el orden de las bandejas."
+                else "El asa cambia el orden de esta lista; no mueve los mazos en la mesa. Para cambiar su posición, pulsa Enfocar y arrastra la esquina del mazo. Limpia la búsqueda para reordenar la lista.",
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 deckSections.forEach { section ->
                     item(key = "deck-section:${section.id}") {
@@ -322,7 +522,7 @@ private fun DeckLibraryContent(
                                 Icons.Default.DragIndicator,
                                 contentDescription = if (canReorder) "Arrastrar para reordenar" else "Reordena desde Todos",
                                 tint = if (canReorder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(40.dp).pointerInput(ref.stackId, section.id, canReorder) {
+                                modifier = Modifier.size(48.dp).pointerInput(ref.stackId, section.id, canReorder) {
                                     if (canReorder) detectDragGesturesAfterLongPress(
                                         onDragStart = { draggingDeckId = ref.stackId; dragRemainderPx = 0f },
                                         onDragEnd = {
@@ -366,7 +566,7 @@ private fun DeckLibraryContent(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(deckNames[ref.stackId] ?: "Mazo", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                                Text("$groupLabel · $count cartas", style = MaterialTheme.typography.labelSmall,
+                                Text("$groupLabel · $count cartas", style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                             IconButton(onClick = { onSetFavorite(ref.stackId, ref.stackId !in favoriteDeckIds) }) {
@@ -453,7 +653,7 @@ private fun DeckLibraryContent(
                                     Text(group.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                                     Text(
                                         (if (totalGroupResources == 0) "Vacío · 0 recursos" else "${groupResources.size}/$totalGroupResources recursos") + if (group.isHidden) " · oculto" else "",
-                                        style = MaterialTheme.typography.labelSmall
+                                        style = MaterialTheme.typography.labelMedium
                                     )
                                 }
                                 if (groupSearchResult != null) {
@@ -501,6 +701,102 @@ private fun DeckLibraryContent(
     }
 }
 
+@Composable
+private fun ArrangementScopeOption(
+    title: String,
+    detail: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onClick, enabled = enabled)
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))
+            Text(detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ArrangementModeOption(mode: PlaymatArrangement, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    val selectedInk = MaterialTheme.colorScheme.primary
+    val normalInk = MaterialTheme.colorScheme.onSurfaceVariant
+    val selectedBackground = MaterialTheme.colorScheme.secondaryContainer
+    val normalBackground = MaterialTheme.colorScheme.surfaceContainerLow
+    val selectedOutline = MaterialTheme.colorScheme.primary
+    val normalOutline = MaterialTheme.colorScheme.outlineVariant
+    Column(
+        Modifier.width(88.dp)
+            .clip(shape)
+            .background(if (selected) selectedBackground else normalBackground)
+            .border(1.dp, if (selected) selectedOutline else normalOutline, shape)
+            .clickable(onClick = onClick)
+            .padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(38.dp)) {
+            val color = if (selected) selectedInk else normalInk
+            val stroke = Stroke(width = 2.dp.toPx())
+            fun card(x: Float, y: Float, width: Float, height: Float, angle: Float = 0f) {
+                rotate(angle, pivot = Offset(x + width / 2f, y + height / 2f)) {
+                    drawRoundRect(color, Offset(x, y), Size(width, height), CornerRadius(3.dp.toPx()), style = stroke)
+                }
+            }
+            when (mode) {
+                PlaymatArrangement.ROW -> {
+                    val w = size.width * 0.2f; val h = size.height * 0.78f
+                    repeat(3) { card(size.width * (0.04f + it * 0.31f), (size.height - h) / 2f, w, h) }
+                }
+                PlaymatArrangement.COLUMN -> {
+                    val w = size.width * 0.32f; val h = size.height * 0.32f
+                    repeat(3) { card((size.width - w) / 2f, size.height * (0.02f + it * 0.32f), w, h) }
+                }
+                PlaymatArrangement.FAN -> {
+                    val w = size.width * 0.28f; val h = size.height * 0.7f
+                    listOf(-22f, 0f, 22f).forEachIndexed { i, angle -> card(size.width * (0.18f + i * 0.2f), size.height * 0.15f, w, h, angle) }
+                }
+                PlaymatArrangement.DECK_WITH_DISCARD -> {
+                    val w = size.width * 0.3f; val h = size.height * 0.7f
+                    card(size.width * 0.16f, size.height * 0.15f, w, h)
+                    card(size.width * 0.54f, size.height * 0.15f, w, h)
+                }
+                PlaymatArrangement.GRID -> {
+                    val w = size.width * 0.2f; val h = size.height * 0.34f
+                    repeat(6) { card(size.width * (0.07f + (it % 3) * 0.31f), size.height * (0.08f + (it / 3) * 0.48f), w, h) }
+                }
+            }
+        }
+        Text(
+            when (mode) {
+                PlaymatArrangement.GRID -> "Ajustar al espacio"
+                PlaymatArrangement.ROW -> "En filas"
+                PlaymatArrangement.COLUMN -> "En columnas"
+                PlaymatArrangement.FAN -> "Cartas abiertas"
+                PlaymatArrangement.DECK_WITH_DISCARD -> "Mazos + descarte"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 2,
+            minLines = 2
+        )
+    }
+}
+
+@Composable
+private fun ArrangementOrderOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+}
+
+private fun arrangementOptions(scope: PlaymatArrangementScope): List<PlaymatArrangement> = when (scope) {
+    PlaymatArrangementScope.DECKS -> listOf(PlaymatArrangement.GRID, PlaymatArrangement.ROW, PlaymatArrangement.COLUMN, PlaymatArrangement.DECK_WITH_DISCARD)
+    PlaymatArrangementScope.CARDS -> listOf(PlaymatArrangement.GRID, PlaymatArrangement.ROW, PlaymatArrangement.COLUMN, PlaymatArrangement.FAN)
+    else -> listOf(PlaymatArrangement.GRID, PlaymatArrangement.ROW, PlaymatArrangement.COLUMN, PlaymatArrangement.FAN, PlaymatArrangement.DECK_WITH_DISCARD)
+}
+
 private const val UNGROUPED_FILTER = "__ungrouped__"
 private const val FAVORITES_SECTION = "__favorites__"
 
@@ -534,13 +830,14 @@ private fun PlaymatResourceRow(
                 Text(result.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                 Text(
                     "${result.kind.itemLabel} · ${result.context}" + if (hidden) " · En grupo oculto" else "",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = if (hidden) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
                 )
             }
             TextButton(onClick = { onFocusResource(result) }, enabled = canFocus) {
-                Text(if (hidden) "Mostrar y enfocar" else "Enfocar", maxLines = 1)
+                val inFrame = LocalPlaymatDeckFrame.current?.enabled == true && result.kind in setOf(PlaymatSearchKind.DECK, PlaymatSearchKind.DISCARD)
+                Text(if (inFrame) "Ver borde" else if (hidden) "Mostrar y enfocar" else "Enfocar", maxLines = 1)
             }
             if (!hidden && canFocus && result.kind in setOf(PlaymatSearchKind.CARD, PlaymatSearchKind.DECK, PlaymatSearchKind.DISCARD)) {
                 IconButton(onClick = { onQuickAction(result) }) {

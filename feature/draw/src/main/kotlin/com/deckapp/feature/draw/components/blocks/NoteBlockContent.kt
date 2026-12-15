@@ -199,7 +199,7 @@ fun NoteBlockContent(
                 // Confirmar / Salir
                 FilledIconButton(
                     onClick = { isEditingInline = false },
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(48.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = meta.color)
                 ) {
                     Icon(
@@ -222,7 +222,7 @@ fun NoteBlockContent(
                 ) {
                     AssistChip(
                         onClick = { isEditingInline = true },
-                        label = { Text("Escribir", fontSize = 11.sp) },
+                        label = { Text("Escribir", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(12.dp)) },
                         modifier = Modifier.height(28.dp)
                     )
@@ -237,7 +237,7 @@ fun NoteBlockContent(
                             label = { Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(DeckIcons.Oracle, null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("+ ${lastMythicResult.answerLabel}", fontSize = 11.sp)
+                                Text("+ ${lastMythicResult.answerLabel}", fontSize = 12.sp)
                             } },
                             modifier = Modifier.height(28.dp)
                         )
@@ -253,7 +253,7 @@ fun NoteBlockContent(
                             label = { Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(DeckIcons.Dice, null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("+ ${lastDiceResult.total}", fontSize = 11.sp)
+                                Text("+ ${lastDiceResult.total}", fontSize = 12.sp)
                             } },
                             modifier = Modifier.height(28.dp)
                         )
@@ -270,7 +270,7 @@ fun NoteBlockContent(
                             val updated = if (notesContent.isBlank()) snippet else "$notesContent\n\n$snippet"
                             onUpdateNotes(updated)
                         },
-                        label = { Text("+ ⚡ Chispa", fontSize = 11.sp) },
+                        label = { Text("+ ⚡ Chispa", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                 }

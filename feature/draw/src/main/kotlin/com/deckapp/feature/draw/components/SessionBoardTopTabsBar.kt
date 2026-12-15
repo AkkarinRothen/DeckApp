@@ -154,7 +154,7 @@ internal fun SessionBoardTopTabsBar(
                                     Box {
                                         IconButton(
                                             onClick = { activeTabMenu = true },
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(48.dp)
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.MoreVert,
@@ -224,6 +224,72 @@ internal fun SessionBoardTopTabsBar(
                                                         showTemplatesMenu = false
                                                         activeTabMenu = false
                                                         onApplyBoardTemplate(SessionBoardTemplatePreset.COMBAT)
+                                                    }
+                                                )
+                                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                                DropdownMenuItem(
+                                                    text = { Text("Choir · Exploración") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.CHOIR_EXPLORATION)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Choir · Incursión") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.CHOIR_INCURSION)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Choir · Combate") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.CHOIR_COMBAT)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Choir · Asentamiento") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.CHOIR_SETTLEMENT)
+                                                    }
+                                                )
+                                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                                DropdownMenuItem(
+                                                    text = { Text("Sandbox · Hexágonos y Región") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.SANDBOX_HEX_CRAWL)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Sandbox · Asentamientos y Ciudad") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.SANDBOX_URBAN)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Sandbox · Mazmorras y Guaridas") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.SANDBOX_DUNGEON)
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Sandbox · Facciones y Magia") },
+                                                    onClick = {
+                                                        showTemplatesMenu = false
+                                                        activeTabMenu = false
+                                                        onApplyBoardTemplate(SessionBoardTemplatePreset.SANDBOX_FACTIONS_WIZARDRY)
                                                     }
                                                 )
                                             }

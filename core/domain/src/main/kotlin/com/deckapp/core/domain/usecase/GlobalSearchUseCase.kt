@@ -5,6 +5,7 @@ import com.deckapp.core.model.*
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 
+@kotlinx.serialization.Serializable
 data class SearchResult(
     val id: Long,
     val title: String,
@@ -14,14 +15,16 @@ data class SearchResult(
     val parentId: Long? = null
 )
 
-enum class GlobalSearchResultType { CARD, TABLE, RULE, MANUAL, NPC, WIKI }
+@kotlinx.serialization.Serializable
+enum class GlobalSearchResultType { CARD, TABLE, RANDOM_TABLE, RULE, MANUAL, NPC, WIKI }
 
 class GlobalSearchUseCase @Inject constructor(
     private val referenceRepository: ReferenceRepository,
     private val manualRepository: ManualRepository,
     private val npcRepository: NpcRepository,
     private val wikiRepository: WikiRepository,
-    private val cardRepository: CardRepository
+    private val cardRepository: CardRepository,
+    private val tableRepository: TableRepository
 ) {
     operator fun invoke(query: String): Flow<List<SearchResult>> {
         if (query.isBlank()) return flowOf(emptyList())
@@ -37,16 +40,20 @@ class GlobalSearchUseCase @Inject constructor(
             list.filter { it.name.contains(query, ignoreCase = true) } 
         }
         val wikiFlow = wikiRepository.searchEntries(query)
+        // TableRepository appends the last wildcard; the remaining tokens already have safe prefixes.
+        val randomTablesFlow = if (ftsQuery.isBlank()) flowOf(emptyList())
+            else tableRepository.searchTables(ftsQuery.removeSuffix("*"))
 
         val indexedFlow = combine(cardsFlow, tablesFlow, rulesFlow) { cards, tables, rules ->
             Triple(cards, tables, rules)
         }
-        return combine(indexedFlow, manualsFlow, npcsFlow, wikiFlow) { indexed, manuals, npcs, wikiEntries ->
+        return combine(indexedFlow, manualsFlow, npcsFlow, wikiFlow, randomTablesFlow) { indexed, manuals, npcs, wikiEntries, randomTables ->
             val (cards, tables, rules) = indexed
             val results = mutableListOf<SearchResult>()
             
             cards.forEach { results.add(SearchResult(it.id, it.title, GlobalSearchResultType.CARD, "Carta", parentId = it.stackId)) }
             tables.forEach { results.add(SearchResult(it.id, it.name, GlobalSearchResultType.TABLE, it.gameSystem)) }
+            randomTables.forEach { results.add(SearchResult(it.id, it.name, GlobalSearchResultType.RANDOM_TABLE, it.category)) }
             rules.forEach { results.add(SearchResult(it.id, it.title, GlobalSearchResultType.RULE, it.gameSystem)) }
             manuals.forEach { results.add(SearchResult(it.id, it.title, GlobalSearchResultType.MANUAL, it.gameSystem)) }
             npcs.forEach { results.add(SearchResult(it.id, it.name, GlobalSearchResultType.NPC, it.description.take(50))) }

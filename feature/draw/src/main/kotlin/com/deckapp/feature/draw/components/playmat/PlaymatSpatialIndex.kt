@@ -15,7 +15,7 @@ internal class PlaymatSpatialIndex(surface: PlaymatSurface) {
         val order: Int
     )
 
-    private val entries: List<Entry> = buildList {
+    val entries: List<Entry> = buildList {
         surface.cards.forEachIndexed { index, card ->
             val radians = Math.toRadians(card.rotationDegrees.toDouble())
             val halfWidth = (120f * kotlin.math.abs(kotlin.math.cos(radians)).toFloat() + 180f * kotlin.math.abs(kotlin.math.sin(radians)).toFloat()) / 2f

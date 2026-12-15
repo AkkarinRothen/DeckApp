@@ -95,7 +95,7 @@ val BoardCentralTool = SessionCentralConnector(
             onNpcClick = context.onNpcClick,
             onWikiClick = context.onWikiClick,
             onUpdateWikiEntry = viewModel::updateWikiEntry,
-            isEditing = isBoardEditMode,
+            isEditing = isBoardEditMode && !context.isCleanMode,
             onToggleEditing = { isBoardEditMode = !isBoardEditMode },
             onAddBlock = { type, resourceId, targetGroupId ->
                 viewModel.addBoardBlock(type = type, resourceId = resourceId, targetGroupId = targetGroupId)
@@ -105,7 +105,11 @@ val BoardCentralTool = SessionCentralConnector(
             onUpdateClockDescriptionAndProgress = viewModel::updateClockDescriptionAndProgress,
             onOpenBlock = { item ->
                 when (item.type) {
-                    SessionBoardItemType.TABLE -> viewModel.toggleLeftSidebar(SidebarTool.TABLES)
+                    SessionBoardItemType.TABLE -> {
+                        item.resourceId?.let { tableId ->
+                            context.onOpenTableDetail?.invoke(tableId)
+                        } ?: viewModel.toggleLeftSidebar(SidebarTool.TABLES)
+                    }
                     SessionBoardItemType.COMBAT -> viewModel.toggleLeftSidebar(SidebarTool.COMBAT)
                     SessionBoardItemType.NOTES -> viewModel.toggleRightSidebar(SidebarTool.NOTES)
                     SessionBoardItemType.NPCS -> viewModel.toggleRightSidebar(SidebarTool.NPCS)
@@ -195,6 +199,7 @@ val BoardCentralTool = SessionCentralConnector(
             piledByDeck = uiState.pile.groupBy { it.stackId }.mapValues { it.value.size },
             sessionId = uiState.session?.id ?: 0L,
             isSidebarOpen = context.isSidebarOpen,
+            isCleanMode = context.isCleanMode,
             boardMythicChaos = uiState.boardMythicChaos,
             boardMythicProbability = uiState.boardMythicProbability,
             boardMythicLastResult = uiState.boardMythicLastResult,

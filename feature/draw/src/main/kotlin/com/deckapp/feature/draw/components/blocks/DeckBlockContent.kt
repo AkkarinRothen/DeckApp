@@ -277,7 +277,7 @@ fun DeckBlockContent(
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 cards.filter { !it.isRevealed }.forEach { onRevealCard(it.id) }
                             },
-                            modifier = Modifier.size(38.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Visibility,
@@ -290,7 +290,7 @@ fun DeckBlockContent(
 
                     IconButton(
                         onClick = { showDiscardHandConfirm = true },
-                        modifier = Modifier.size(38.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,

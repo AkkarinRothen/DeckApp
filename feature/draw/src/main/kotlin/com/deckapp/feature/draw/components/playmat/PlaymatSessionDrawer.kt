@@ -59,8 +59,13 @@ fun PlaymatSessionDrawer(
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
 
-    var manualLogInput by remember { mutableStateOf("") }
-    var notesText by remember(notesMarkdown) { mutableStateOf(notesMarkdown) }
+    var manualLogInput by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var notesText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(notesMarkdown) }
+    var previousExternalText by remember { mutableStateOf(notesMarkdown) }
+    LaunchedEffect(notesMarkdown) {
+        if (notesText == previousExternalText) notesText = notesMarkdown
+        previousExternalText = notesMarkdown
+    }
     var isSavingNotes by remember { mutableStateOf(false) }
     var showClearConfirmDialog by remember { mutableStateOf(false) }
 
@@ -83,11 +88,24 @@ fun PlaymatSessionDrawer(
             }
         }
     }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val latestSave by rememberUpdatedState(onSaveNotes)
+    val latestNotes by rememberUpdatedState(notesText)
+    val externalNotes by rememberUpdatedState(notesMarkdown)
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE && latestNotes != externalNotes) latestSave(latestNotes)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Box(
         modifier = modifier
+            .imePadding()
+            .navigationBarsPadding()
             .fillMaxHeight()
-            .width(360.dp)
+            .width(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(420.dp))
             .background(Color(0xFF14151B).copy(alpha = 0.96f))
             .border(
                 width = 1.dp,
@@ -126,14 +144,14 @@ fun PlaymatSessionDrawer(
                         if (isSavingNotes) {
                             Text(
                                 text = "Guardando...",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         } else {
                             Text(
                                 text = "Guardado ✓",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF4CAF50)
                             )
@@ -144,7 +162,7 @@ fun PlaymatSessionDrawer(
                                 keyboardController?.hide()
                                 focusManager.clearFocus()
                             },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 Icons.Default.KeyboardHide,
@@ -233,7 +251,7 @@ fun PlaymatSessionDrawer(
 
                         IconButton(
                             onClick = { showClearConfirmDialog = true },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteSweep,
@@ -341,7 +359,7 @@ fun PlaymatSessionDrawer(
                                 notesText = "$notesText\n- [ ] "
                                 onSaveNotes(notesText)
                             },
-                            label = { Text("[ ] Tarea", fontSize = 11.sp) },
+                            label = { Text("[ ] Tarea", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.CheckCircleOutline, null, modifier = Modifier.size(12.dp)) }
                         )
 
@@ -351,7 +369,7 @@ fun PlaymatSessionDrawer(
                                 notesText = "$notesText\n**[$time]** "
                                 onSaveNotes(notesText)
                             },
-                            label = { Text("⏰ Hora", fontSize = 11.sp) },
+                            label = { Text("⏰ Hora", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.AccessTime, null, modifier = Modifier.size(12.dp)) }
                         )
 
@@ -362,7 +380,7 @@ fun PlaymatSessionDrawer(
                                 clipboard.setPrimaryClip(clip)
                                 Toast.makeText(context, "Notas copiadas al portapapeles", Toast.LENGTH_SHORT).show()
                             },
-                            label = { Text("Copiar", fontSize = 11.sp) },
+                            label = { Text("Copiar", fontSize = 12.sp) },
                             icon = { Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(12.dp)) }
                         )
                     }
@@ -491,9 +509,9 @@ private fun LogEntryCard(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = timeFormatter.format(Date(entry.timestamp)),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.4f),
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
 

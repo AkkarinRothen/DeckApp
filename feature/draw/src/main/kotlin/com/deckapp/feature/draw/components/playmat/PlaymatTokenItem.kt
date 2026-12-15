@@ -2,6 +2,8 @@ package com.deckapp.feature.draw.components.playmat
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -73,7 +75,10 @@ fun PlaymatTokenItem(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
-    val size = 64.dp * zoom
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
+    var dragOrigin by remember(token.id) { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+    // Minimo 44 dp: con zoom alejado la ficha seguia siendo imposible de tocar con el dedo.
+    val size = (64.dp * zoom).coerceAtLeast(44.dp)
 
     var localX by remember(token.id, token.x) { mutableFloatStateOf(token.x) }
     var localY by remember(token.id, token.y) { mutableFloatStateOf(token.y) }
@@ -87,13 +92,14 @@ fun PlaymatTokenItem(
     }
 
     val elevation by animateDpAsState(
-        targetValue = if (isDragging) 18.dp else if (isSelected) 10.dp else 4.dp,
+        targetValue = if (isDragging && !quietEffects) 18.dp else if (isSelected) 10.dp else 4.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "tokenElevation"
     )
 
     val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.08f else 1.0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        targetValue = if (isDragging && !quietEffects) 1.08f else 1.0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "tokenScale"
     )
 
@@ -151,60 +157,21 @@ fun PlaymatTokenItem(
                         scaleX = scale
                         scaleY = scale
                     }
-                    .pointerInput(token.id, zoom, isMovementEnabled, snapToGrid, gridType, cellSizeDp) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            var dragDetected = false
-                            val drag = awaitTouchSlopOrCancellation(down.id) { change, over ->
-                                change.consume()
-                                if (isMovementEnabled) {
-                                    localX += over.x / zoom
-                                    localY += over.y / zoom
-                                }
-                                dragDetected = true
-                            }
-
-                            if (drag != null || dragDetected) {
-                                isDragging = true
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                val startOffset = androidx.compose.ui.geometry.Offset(localX + 32f, localY + 32f)
-                                onDragProgress(startOffset, androidx.compose.ui.geometry.Offset(localX + 32f, localY + 32f))
-                                val currentPointerId = down.id
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val dragChange = event.changes.firstOrNull { it.id == currentPointerId }
-                                    if (dragChange == null || !dragChange.pressed) break
-                                    val delta = dragChange.position - dragChange.previousPosition
-                                    if (isMovementEnabled) {
-                                        localX += delta.x / zoom
-                                        localY += delta.y / zoom
-                                    }
-                                    dragChange.consume()
-                                    onDragProgress(startOffset, androidx.compose.ui.geometry.Offset(localX + 32f, localY + 32f))
-                                }
-                                isDragging = false
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onDragProgress(null, null)
-                                if (isMovementEnabled) {
-                                    val finalX = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                        round(localX / cellSizeDp) * cellSizeDp
-                                    } else localX
-                                    val finalY = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                        round(localY / cellSizeDp) * cellSizeDp
-                                    } else localY
-                                    localX = finalX
-                                    localY = finalY
-                                    onMove(token.id, finalX, finalY)
-                                } else {
-                                    localX = token.x
-                                    localY = token.y
-                                }
-                            } else {
-                                // Toque limpio
-                                onTokenClick()
-                            }
-                        }
-                    }
+                    .playmatPieceDrag(
+                id = "token:${token.id}", x = token.x, y = token.y, enabled = isMovementEnabled,
+                onDragging = { dragging -> isDragging = dragging; if (!dragging) { dragOrigin = null; onDragProgress(null, null) } },
+                onPreview = { x, y -> localX = x; localY = y },
+                onTap = { onTokenClick() },
+                onStarted = { dragOrigin = it; onDragProgress(it, it) },
+                onPointer = { _, position -> onDragProgress(dragOrigin, androidx.compose.ui.geometry.Offset(position.x + 32f, position.y + 32f)) },
+                onCommit = { x, y ->
+                    val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                    val finalX = if (snap) round(x / cellSizeDp) * cellSizeDp else x
+                    val finalY = if (snap) round(y / cellSizeDp) * cellSizeDp else y
+                    localX = finalX; localY = finalY
+                    onMove(token.id, finalX, finalY)
+                }
+            )
                     .shadow(
                         elevation = elevation,
                         shape = CircleShape
@@ -278,14 +245,14 @@ fun PlaymatTokenItem(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Text(
                         text = "${token.currentHp}/${token.maxHp}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = hpBarColor,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -353,7 +320,7 @@ private fun TokenActionButton(
 ) {
     FilledTonalIconButton(
         onClick = onClick,
-        modifier = Modifier.size(32.dp),
+        modifier = Modifier.size(48.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (isDestructive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
             contentColor = if (isDestructive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer

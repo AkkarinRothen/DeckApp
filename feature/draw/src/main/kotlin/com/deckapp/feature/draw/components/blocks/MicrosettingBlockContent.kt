@@ -121,10 +121,10 @@ fun MicrosettingBlockContent(
                     modifier = Modifier.weight(1f)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onGenerate, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onGenerate, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Casino, contentDescription = "Redibujar todo", modifier = Modifier.size(16.dp))
                     }
-                    IconButton(onClick = onOpenBuilder, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onOpenBuilder, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.OpenInNew, contentDescription = "Abrir creador", modifier = Modifier.size(16.dp))
                     }
                 }
@@ -186,7 +186,7 @@ fun MicrosettingBlockContent(
 
                 IconButton(
                     onClick = onOpenBuilder,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(Icons.Default.Explore, contentDescription = "Modo brújula", modifier = Modifier.size(18.dp))
                 }
@@ -260,7 +260,7 @@ private fun MicrosettingCardBlockItem(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = slotColor,
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                     )
                 }
@@ -269,7 +269,7 @@ private fun MicrosettingCardBlockItem(
                     IconButton(
                         onClick = onRotate,
                         enabled = item.optionCount > 1,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
@@ -281,7 +281,7 @@ private fun MicrosettingCardBlockItem(
 
                     IconButton(
                         onClick = onRedraw,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Casino,
@@ -324,7 +324,7 @@ private fun MicrosettingCardBlockItem(
                         Text(
                             text = orientationLabel.first().toString(),
                             color = Color.White,
-                            fontSize = 8.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
@@ -345,7 +345,7 @@ private fun MicrosettingCardBlockItem(
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                             color = slotColor,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )

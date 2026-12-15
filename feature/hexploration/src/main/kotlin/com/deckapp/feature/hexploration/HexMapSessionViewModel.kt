@@ -467,10 +467,10 @@ class HexMapSessionViewModel @Inject constructor(
                     )
                     hexRepository.upsertHexPoi(poi)
                 }
-                GlobalSearchResultType.TABLE -> {
+                GlobalSearchResultType.RANDOM_TABLE -> {
                     autoRoll(result.id, "Tabla en hex ($q,$r)")
                 }
-                GlobalSearchResultType.CARD, GlobalSearchResultType.MANUAL, GlobalSearchResultType.RULE, GlobalSearchResultType.WIKI -> {
+                GlobalSearchResultType.CARD, GlobalSearchResultType.TABLE, GlobalSearchResultType.MANUAL, GlobalSearchResultType.RULE, GlobalSearchResultType.WIKI -> {
                     // Crear un POI Landmark que sirva de acceso directo
                     val poi = HexPoi(
                         mapId = mapId,
@@ -479,7 +479,7 @@ class HexMapSessionViewModel @Inject constructor(
                         name = result.title,
                         type = PoiType.LANDMARK,
                         description = "Referencia: ${result.subtitle}. Haz clic para abrir.",
-                        tableId = if (result.type == GlobalSearchResultType.TABLE) result.id else null
+                        tableId = null
                         // Nota: En el futuro, podríamos guardar el 'referenciaId' en el POI 
                         // para abrir el visor directamente.
                     )

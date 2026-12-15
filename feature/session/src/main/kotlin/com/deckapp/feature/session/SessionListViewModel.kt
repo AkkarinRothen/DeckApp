@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -15,6 +16,8 @@ import javax.inject.Inject
 import com.deckapp.core.model.SessionStatus
 
 data class SessionListUiState(
+    val favorites: List<com.deckapp.core.domain.usecase.HomeFavorite> = emptyList(),
+    val resumeSession: Session? = null,
     val plannedSessions: List<Session> = emptyList(),
     val activeSessions: List<Session> = emptyList(),
     val pastSessions: List<Session> = emptyList(),
@@ -23,14 +26,18 @@ data class SessionListUiState(
 
 @HiltViewModel
 class SessionListViewModel @Inject constructor(
-    private val sessionRepository: SessionRepository
+    private val sessionRepository: SessionRepository,
+    observeHomeFavorites: com.deckapp.core.domain.usecase.ObserveHomeFavoritesUseCase,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) : ViewModel() {
 
-    val uiState = sessionRepository.getAllSessions()
-        .map { sessions ->
+    val uiState = kotlinx.coroutines.flow.combine(sessionRepository.getAllSessions(), SessionLaunchHistory.observe(context), observeHomeFavorites().onStart { emit(emptyList()) }) { sessions, lastOpened, favorites ->
             SessionListUiState(
+                favorites = favorites,
+                resumeSession = sessions.firstOrNull { it.id == lastOpened && it.status == SessionStatus.ACTIVE }
+                    ?: sessions.filter { it.status == SessionStatus.ACTIVE }.maxByOrNull { it.createdAt },
                 plannedSessions = sessions.filter { it.status == SessionStatus.PLANNED },
-                activeSessions = sessions.filter { it.status == SessionStatus.ACTIVE },
+                activeSessions = sessions.filter { it.status == SessionStatus.ACTIVE }.sortedByDescending { it.createdAt },
                 pastSessions = sessions.filter { it.status == SessionStatus.COMPLETED },
                 isLoading = false
             )

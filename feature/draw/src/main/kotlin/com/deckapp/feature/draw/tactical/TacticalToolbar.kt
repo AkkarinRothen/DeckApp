@@ -129,7 +129,7 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = isFogEnabled,
                         onClick = onToggleFog,
-                        label = { Text(if (isFogEnabled) "Niebla ACTIVA" else "Niebla INACTIVA", fontSize = 11.sp) },
+                        label = { Text(if (isFogEnabled) "Niebla ACTIVA" else "Niebla INACTIVA", fontSize = 12.sp) },
                         leadingIcon = {
                             Icon(
                                 if (isFogEnabled) Icons.Default.Cloud else Icons.Default.CloudOff,
@@ -145,13 +145,13 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = fogBrushMode == FogBrushMode.REVEAL,
                         onClick = { onFogBrushModeSelected(FogBrushMode.REVEAL) },
-                        label = { Text("Revelar", fontSize = 11.sp) },
+                        label = { Text("Revelar", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Highlight, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = fogBrushMode == FogBrushMode.HIDE,
                         onClick = { onFogBrushModeSelected(FogBrushMode.HIDE) },
-                        label = { Text("Ocultar", fontSize = 11.sp) },
+                        label = { Text("Ocultar", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
 
@@ -161,7 +161,7 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = isFogDmView,
                         onClick = onToggleFogDmView,
-                        label = { Text(if (isFogDmView) "Vista DM (70%)" else "Vista Jugador", fontSize = 11.sp) }
+                        label = { Text(if (isFogDmView) "Vista DM (70%)" else "Vista Jugador", fontSize = 12.sp) }
                     )
 
                     VerticalDivider(modifier = Modifier.height(20.dp).padding(horizontal = 2.dp))
@@ -172,7 +172,7 @@ fun TacticalToolbar(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
-                        Text("Revelar Todo", fontSize = 11.sp)
+                        Text("Revelar Todo", fontSize = 12.sp)
                     }
 
                     OutlinedButton(
@@ -180,7 +180,7 @@ fun TacticalToolbar(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
-                        Text("Cubrir Todo", fontSize = 11.sp)
+                        Text("Cubrir Todo", fontSize = 12.sp)
                     }
                 }
             }
@@ -209,25 +209,25 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = activeAoeShape == TacticalMeasureShape.CIRCLE,
                         onClick = { onAoeShapeSelected(TacticalMeasureShape.CIRCLE) },
-                        label = { Text("Círculo", fontSize = 11.sp) },
+                        label = { Text("Círculo", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Circle, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeAoeShape == TacticalMeasureShape.CONE,
                         onClick = { onAoeShapeSelected(TacticalMeasureShape.CONE) },
-                        label = { Text("Cono", fontSize = 11.sp) },
+                        label = { Text("Cono", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.ChangeHistory, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeAoeShape == TacticalMeasureShape.LINE,
                         onClick = { onAoeShapeSelected(TacticalMeasureShape.LINE) },
-                        label = { Text("Línea", fontSize = 11.sp) },
+                        label = { Text("Línea", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.HorizontalRule, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeAoeShape == TacticalMeasureShape.BOX,
                         onClick = { onAoeShapeSelected(TacticalMeasureShape.BOX) },
-                        label = { Text("Cubo", fontSize = 11.sp) },
+                        label = { Text("Cubo", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Square, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
 
@@ -238,7 +238,7 @@ fun TacticalToolbar(
                         FilterChip(
                             selected = aoeRadiusFt == size,
                             onClick = { onAoeRadiusSelected(size) },
-                            label = { Text("${size}ft", fontSize = 11.sp) }
+                            label = { Text("${size}ft", fontSize = 12.sp) }
                         )
                     }
 
@@ -252,7 +252,7 @@ fun TacticalToolbar(
                     ) {
                         Icon(Icons.Default.PushPin, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Fijar", fontSize = 11.sp)
+                        Text("Fijar", fontSize = 12.sp)
                     }
                 }
             }
@@ -285,7 +285,7 @@ fun TacticalToolbar(
                             label = {
                                 Text(
                                     if (preset == TacticalPinPreset.ROOM_AUTO) "Sala #$nextRoomNumber" else preset.label,
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 )
                             },
                             leadingIcon = {
@@ -309,7 +309,7 @@ fun TacticalToolbar(
                     if (activePinPreset == TacticalPinPreset.ROOM_AUTO && nextRoomNumber > 1) {
                         FilledTonalIconButton(
                             onClick = onResetRoomNumber,
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(Icons.Default.RestartAlt, contentDescription = "Reiniciar a Sala 1", modifier = Modifier.size(14.dp))
                         }
@@ -321,7 +321,7 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = showSecretPins,
                         onClick = onToggleShowSecretPins,
-                        label = { Text(if (showSecretPins) "Secretos Visibles" else "Secretos Ocultos", fontSize = 11.sp) },
+                        label = { Text(if (showSecretPins) "Secretos Visibles" else "Secretos Ocultos", fontSize = 12.sp) },
                         leadingIcon = {
                             Icon(
                                 if (showSecretPins) Icons.Default.Visibility else Icons.Default.VisibilityOff,
@@ -341,7 +341,7 @@ fun TacticalToolbar(
                     ) {
                         Icon(Icons.Default.FormatListNumbered, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Índice de Salas", fontSize = 11.sp)
+                        Text("Índice de Salas", fontSize = 12.sp)
                     }
                 }
             }
@@ -369,25 +369,25 @@ fun TacticalToolbar(
                     FilterChip(
                         selected = activeTerrainBrush == TacticalTerrainType.DIFFICULT,
                         onClick = { onTerrainBrushSelected(TacticalTerrainType.DIFFICULT) },
-                        label = { Text("Difícil (x2 coste)", fontSize = 11.sp) },
+                        label = { Text("Difícil (x2 coste)", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Terrain, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeTerrainBrush == TacticalTerrainType.WALL,
                         onClick = { onTerrainBrushSelected(TacticalTerrainType.WALL) },
-                        label = { Text("Muro", fontSize = 11.sp) },
+                        label = { Text("Muro", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Block, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeTerrainBrush == TacticalTerrainType.HAZARD,
                         onClick = { onTerrainBrushSelected(TacticalTerrainType.HAZARD) },
-                        label = { Text("Peligro", fontSize = 11.sp) },
+                        label = { Text("Peligro", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
                     FilterChip(
                         selected = activeTerrainBrush == TacticalTerrainType.NORMAL,
                         onClick = { onTerrainBrushSelected(TacticalTerrainType.NORMAL) },
-                        label = { Text("Borrar", fontSize = 11.sp) },
+                        label = { Text("Borrar", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(12.dp)) }
                     )
 
@@ -398,7 +398,7 @@ fun TacticalToolbar(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
-                        Text("Limpiar Terreno", fontSize = 11.sp)
+                        Text("Limpiar Terreno", fontSize = 12.sp)
                     }
                 }
             }
@@ -445,7 +445,7 @@ fun TacticalToolbar(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Deshacer", fontSize = 11.sp)
+                        Text("Deshacer", fontSize = 12.sp)
                     }
 
                     FilledTonalButton(
@@ -456,7 +456,7 @@ fun TacticalToolbar(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Mover Token", fontSize = 11.sp)
+                        Text("Mover Token", fontSize = 12.sp)
                     }
 
                     TextButton(
@@ -464,7 +464,7 @@ fun TacticalToolbar(
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
-                        Text("Cancelar", fontSize = 11.sp)
+                        Text("Cancelar", fontSize = 12.sp)
                     }
                 }
             }

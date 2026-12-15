@@ -529,7 +529,7 @@ private fun ChoirActionRow(
             Spacer(Modifier.width(8.dp))
             FilledTonalIconButton(
                 onClick = onRoll,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     Icons.Default.Casino,
@@ -584,7 +584,7 @@ private fun InteractiveAttrBadge(
             }
             .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
-        Text(name, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("$score ($modStr)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$score ($modStr)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     }
 }

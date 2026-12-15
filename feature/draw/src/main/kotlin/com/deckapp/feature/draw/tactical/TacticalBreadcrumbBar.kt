@@ -56,7 +56,7 @@ fun TacticalBreadcrumbBar(
                 // Botón rápido de volver al mapa padre inmediato
                 IconButton(
                     onClick = onNavigateBack,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,

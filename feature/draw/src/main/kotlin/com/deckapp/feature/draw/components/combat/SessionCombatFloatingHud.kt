@@ -139,14 +139,14 @@ fun SessionCombatFloatingHud(
                             style = MaterialTheme.typography.labelSmall,
                             color = hpColor,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     } else if (isPlayerTurn) {
                         Text(
                             text = "Turno de Jugador",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFF4FC3F7),
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -198,7 +198,8 @@ fun SessionCombatFloatingHud(
                 shadowElevation = 12.dp,
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .width(340.dp)
+                    .fillMaxWidth(0.94f)
+                    .widthIn(max = 340.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -244,12 +245,12 @@ fun SessionCombatFloatingHud(
                             ) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Turno", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Turno", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
 
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -309,7 +310,7 @@ fun SessionCombatFloatingHud(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Copiar Asalto", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Copiar Asalto", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
 
                         TextButton(
@@ -319,7 +320,7 @@ fun SessionCombatFloatingHud(
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Concluir", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Concluir", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -411,7 +412,7 @@ private fun CombatParticipantItemRow(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
                                         color = Color(0xFFFFB300),
-                                        fontSize = 9.sp,
+                                        fontSize = 12.sp,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                     )
                                 }
@@ -422,7 +423,7 @@ private fun CombatParticipantItemRow(
                             text = if (isCreature) "Init ${participant.initiative} · CA ${participant.ac}" else "PJ · Init ${participant.initiative}",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White.copy(alpha = 0.5f),
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -445,7 +446,7 @@ private fun CombatParticipantItemRow(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = hpColor,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
 
                         // Botones de daño/curación rápida
@@ -457,7 +458,7 @@ private fun CombatParticipantItemRow(
                         Box {
                             IconButton(
                                 onClick = { showConditionMenu = true },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.MedicalServices,
@@ -515,7 +516,7 @@ private fun CombatParticipantItemRow(
                                 text = condition.label,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFFFB300),
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                             )
                         }
@@ -541,7 +542,7 @@ private fun QuickDamagePill(label: String, color: Color, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = color,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
         )
     }

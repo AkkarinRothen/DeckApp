@@ -44,7 +44,8 @@ fun SessionDialogsHost(
     quickViewNpc: Npc?,
     onDismissNpcPreview: () -> Unit,
     peekingTable: RandomTable?,
-    onDismissTablePreview: () -> Unit
+    onDismissTablePreview: () -> Unit,
+    onSwitchTablePreview: ((Long) -> Unit)? = null
 ) {
     if (uiState.showChoirGuide) {
         ChoirProcedureGuide(uiState, viewModel.choirGuideDelegate, onOpenIncursionFromGuide)
@@ -66,9 +67,14 @@ fun SessionDialogsHost(
                 lastResult = uiState.recentTableRolls.firstOrNull { it.tableId == id },
                 recentResults = uiState.recentTableRolls.filter { it.tableId == id },
                 isRolling = false,
-                onRoll = { viewModel.rollActiveTable(id) },
+                onRoll = { count -> viewModel.rollActiveTable(id, count) },
                 onSelectEntry = { index, die -> viewModel.selectTableEntry(id, index, die) },
                 onExport = {},
+                onSendToNotes = { tableName, text ->
+                    viewModel.appendToNotes("### [$tableName]\n$text")
+                },
+                allTables = (uiState.tablesInSession + uiState.allTables).distinctBy { it.id },
+                onSwitchTable = { targetId -> viewModel.choirGuideDelegate.openTableById(targetId) },
                 onDismiss = viewModel.choirGuideDelegate::closeTable
             )
         } else {
@@ -140,12 +146,14 @@ fun SessionDialogsHost(
             lastResult = lastResult,
             recentResults = recentResults,
             isRolling = false,
-            onRoll = { viewModel.rollActiveTable(table.id) },
+            onRoll = { count -> viewModel.rollActiveTable(table.id, count) },
             onSelectEntry = { index, die -> viewModel.selectTableEntry(table.id, index, die) },
             onExport = {},
             onSendToNotes = { tableName, text ->
                 viewModel.appendToNotes("### [$tableName]\n$text")
             },
+            allTables = (uiState.tablesInSession + uiState.allTables).distinctBy { it.id },
+            onSwitchTable = onSwitchTablePreview,
             onDismiss = onDismissTablePreview
         )
     }

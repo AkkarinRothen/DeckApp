@@ -164,7 +164,7 @@ fun DeckClusterItem(
 
                 IconButton(
                     onClick = onToggleCollapse,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = if (isCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,

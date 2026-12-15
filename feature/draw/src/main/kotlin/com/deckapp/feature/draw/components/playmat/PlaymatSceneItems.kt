@@ -2,6 +2,8 @@ package com.deckapp.feature.draw.components.playmat
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.*
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -11,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +29,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.deckapp.core.model.*
 import com.deckapp.core.ui.util.toCoilModel
@@ -101,12 +106,22 @@ internal fun PlaymatCardItem(
     isConnectingSource: Boolean = false,
     isMovementEnabled: Boolean = true,
     zoom: Float,
+    cameraX: Float,
+    cameraY: Float,
+    viewportWidthPx: Float,
+    viewportHeightPx: Float,
+    onCameraPanBy: (Float, Float) -> Unit,
+    onCardDragPreviewChanged: (PlaymatCardDragPreview?) -> Unit,
     templateSlots: List<TemplateSlotDef>,
     snapToGrid: Boolean = false,
     gridType: PlaymatGridType = PlaymatGridType.NONE,
     cellSizeDp: Float = 48f,
     decks: List<PlaymatDeckPlacement> = emptyList(),
+    dropSurface: PlaymatSurface = PlaymatSurface(decks = decks),
+    onDropConfirmed: (String) -> Unit = {},
     onCardClick: () -> Unit,
+    onCardDoubleTap: () -> Unit = {},
+    onCardLongPress: () -> Unit = onCardClick,
     onMove: (cardId: Long, finalX: Float, finalY: Float, slotTag: String?) -> Unit,
     onHoverSlotChanged: (String?) -> Unit,
     onReturnToDeck: (Long) -> Unit = {},
@@ -114,12 +129,19 @@ internal fun PlaymatCardItem(
     onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> }
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
+    val gestureEnvironment = LocalPlaymatGestureEnvironment.current
+    val deckFrame = LocalPlaymatDeckFrame.current
+    var lastTapUptime by remember(placement.cardId) { mutableLongStateOf(0L) }
+    val doubleTapTimeout = androidx.compose.ui.platform.LocalViewConfiguration.current.doubleTapTimeoutMillis
     val width = 120.dp * zoom
     val height = 180.dp * zoom
 
     var localX by remember(placement.cardId, placement.x) { mutableFloatStateOf(placement.x) }
     var localY by remember(placement.cardId, placement.y) { mutableFloatStateOf(placement.y) }
     var isDragging by remember { mutableStateOf(false) }
+    var dragCoordinates by remember(placement.cardId) { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestDragCoordinates = rememberUpdatedState(dragCoordinates)
 
     // Física de inclinación dinámica ("tilt") proporcional a la velocidad del arrastre
     var tiltZ by remember { mutableFloatStateOf(0f) }
@@ -127,18 +149,18 @@ internal fun PlaymatCardItem(
     var tiltX by remember { mutableFloatStateOf(0f) }
 
     val animatedTiltZ by animateFloatAsState(
-        targetValue = if (isDragging) tiltZ else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDragging && !quietEffects) tiltZ else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "cardTiltZ"
     )
     val animatedTiltY by animateFloatAsState(
-        targetValue = if (isDragging) tiltY else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDragging && !quietEffects) tiltY else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "cardTiltY"
     )
     val animatedTiltX by animateFloatAsState(
-        targetValue = if (isDragging) tiltX else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDragging && !quietEffects) tiltX else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "cardTiltX"
     )
 
@@ -151,13 +173,13 @@ internal fun PlaymatCardItem(
 
     val animatedRotation by animateFloatAsState(
         targetValue = placement.rotationDegrees.toFloat(),
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardRotation"
     )
 
     val animatedFlipRotation by animateFloatAsState(
         targetValue = if (placement.isFaceUp) 0f else 180f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardFlipRotation"
     )
 
@@ -185,19 +207,10 @@ internal fun PlaymatCardItem(
     val cardCenterX = localX + 60f
     val cardCenterY = localY + 90f
 
-    val isOverDeck = remember(isDragging, originDeck, cardCenterX, cardCenterY) {
-        if (!isDragging || originDeck == null) false
-        else hypot((originDeck.x + 60f) - cardCenterX, (originDeck.y + 90f) - cardCenterY) <= 85f
-    }
-
-    val discardPileX = originDeck?.let { it.discardX ?: (it.x + 150f) } ?: 0f
-    val discardPileY = originDeck?.let { it.discardY ?: it.y } ?: 0f
-
-    val isOverDiscard = remember(isDragging, originDeck, cardCenterX, cardCenterY, discardPileX, discardPileY) {
-        if (!isDragging || originDeck == null) false
-        else hypot((discardPileX + 60f) - cardCenterX, (discardPileY + 90f) - cardCenterY) <= 85f
-    }
-
+    val intent = if (isDragging) deckFrame?.hover?.takeIf { deckFrame.hoverCardId == card.id }
+        ?: resolvePlaymatDrop(dropSurface, card, cardCenterX, cardCenterY) else null
+    val isOverDeck = intent?.kind == PlaymatDropKind.DECK
+    val isOverDiscard = intent?.kind == PlaymatDropKind.DISCARD
     LaunchedEffect(isOverDeck, isOverDiscard, originStackId) {
         if (isDragging) {
             onDropTargetHoverChanged(
@@ -220,13 +233,14 @@ internal fun PlaymatCardItem(
     }
 
     val elevation by animateDpAsState(
-        targetValue = if (isDragging) 24.dp else if (isSelected) 14.dp else 6.dp,
+        targetValue = if (isDragging && !quietEffects) 24.dp else if (isSelected) 14.dp else 6.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "cardElevation"
     )
 
     val scale by animateFloatAsState(
         targetValue = if (isOverDeck || isOverDiscard) 0.96f else if (isDragging) 1.05f else 1.0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardScale"
     )
 
@@ -260,6 +274,7 @@ internal fun PlaymatCardItem(
                 )
             }
             .size(width, height)
+            .zIndex(if (isDragging) 1_000_000f else placement.zIndex.toFloat())
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -268,89 +283,53 @@ internal fun PlaymatCardItem(
                 rotationX = animatedTiltX
                 cameraDistance = 14f * density.density
             }
-            .pointerInput(placement.cardId, zoom, templateSlots, isMovementEnabled, snapToGrid, gridType, cellSizeDp, decks) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var dragDetected = false
-                    val drag = awaitTouchSlopOrCancellation(down.id) { change, over ->
-                        change.consume()
-                        if (isMovementEnabled) {
-                            localX += over.x / zoom
-                            localY += over.y / zoom
-                            tiltZ = (over.x * 0.40f).coerceIn(-10f, 10f)
-                            tiltY = (over.x * 0.35f).coerceIn(-12f, 12f)
-                            tiltX = (-over.y * 0.35f).coerceIn(-12f, 12f)
-                        }
-                        dragDetected = true
-                    }
-
-                    if (drag != null || dragDetected) {
-                        isDragging = true
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        val currentPointerId = down.id
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val dragChange = event.changes.firstOrNull { it.id == currentPointerId }
-                            if (dragChange == null || !dragChange.pressed) break
-                            val delta = dragChange.position - dragChange.previousPosition
-                            if (isMovementEnabled) {
-                                localX += delta.x / zoom
-                                localY += delta.y / zoom
-                                tiltZ = (delta.x * 0.40f).coerceIn(-10f, 10f)
-                                tiltY = (delta.x * 0.35f).coerceIn(-12f, 12f)
-                                tiltX = (-delta.y * 0.35f).coerceIn(-12f, 12f)
-                            }
-                            dragChange.consume()
-                        }
-
-                        isDragging = false
-                        tiltZ = 0f
-                        tiltY = 0f
-                        tiltX = 0f
-                        onHoverSlotChanged(null)
+            .onGloballyPositioned { dragCoordinates = it }
+            .playmatPieceDrag(
+                id = "card:${placement.cardId}", x = placement.x, y = placement.y,
+                enabled = isMovementEnabled && !placement.isPinned,
+                onDragging = { dragging ->
+                    isDragging = dragging
+                    if (!dragging) {
+                        deckFrame?.clearHover()
+                        tiltX = 0f; tiltY = 0f; tiltZ = 0f
+                        onCardDragPreviewChanged(null)
                         onDropTargetHoverChanged(null, false)
-
-                        if (!isMovementEnabled) {
-                            localX = placement.x
-                            localY = placement.y
-                        } else {
-                            val curCenterCardX = localX + 60f
-                            val curCenterCardY = localY + 90f
-                            val overOriginDeck = originDeck != null && hypot((originDeck.x + 60f) - curCenterCardX, (originDeck.y + 90f) - curCenterCardY) <= 85f
-                            val curDiscardX = originDeck?.let { it.discardX ?: (it.x + 150f) } ?: 0f
-                            val curDiscardY = originDeck?.let { it.discardY ?: it.y } ?: 0f
-                            val overDiscard = originDeck != null && hypot((curDiscardX + 60f) - curCenterCardX, (curDiscardY + 90f) - curCenterCardY) <= 85f
-
-                            if (overOriginDeck) {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onReturnToDeck(placement.cardId)
-                            } else if (overDiscard) {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onDiscardCard(placement.cardId)
-                            } else {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                val snapThreshold = 60f
-                                val nearest = templateSlots.find { slot ->
-                                    hypot(slot.x - localX, slot.y - localY) <= snapThreshold
-                                }
-                                val finalX = nearest?.x ?: if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                    round(localX / cellSizeDp) * cellSizeDp
-                                } else localX
-                                val finalY = nearest?.y ?: if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                    round(localY / cellSizeDp) * cellSizeDp
-                                } else localY
-
-                                localX = finalX
-                                localY = finalY
-                                onMove(placement.cardId, finalX, finalY, nearest?.tag)
-                            }
-                        }
-                    } else {
-                        // Fue un toque limpio (tap sin superar touch slop)
-                        onCardClick()
+                        onHoverSlotChanged(null)
                     }
-                }
-            }
+                },
+                onPreview = { x, y -> localX = x; localY = y },
+                onPointer = { pointer, position ->
+                    deckFrame?.updateHover(card, pointer)
+                    onCardDragPreviewChanged(PlaymatCardDragPreview(placement.cardId,
+                        pointer.x - gestureEnvironment.bounds.left, pointer.y - gestureEnvironment.bounds.top,
+                        position.x + 60f, position.y + 90f))
+                },
+                onCommit = { x, y ->
+                    val intent = deckFrame?.hover?.takeIf { deckFrame.hoverCardId == card.id }
+                        ?: resolvePlaymatDrop(dropSurface, card, x + 60f, y + 90f)
+                    when (intent.kind) {
+                        PlaymatDropKind.DECK -> onReturnToDeck(placement.cardId)
+                        PlaymatDropKind.DISCARD -> onDiscardCard(placement.cardId)
+                        PlaymatDropKind.TABLE -> {
+                            val nearest = templateSlots.minByOrNull { hypot(it.x - x, it.y - y) }
+                                ?.takeIf { hypot(it.x - x, it.y - y) <= 60f }
+                            val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                            val finalX = nearest?.x ?: if (snap) round(x / cellSizeDp) * cellSizeDp else x
+                            val finalY = nearest?.y ?: if (snap) round(y / cellSizeDp) * cellSizeDp else y
+                            localX = finalX; localY = finalY
+                            onMove(placement.cardId, finalX, finalY, nearest?.tag)
+                        }
+                    }
+                    onDropConfirmed(intent.label)
+                },
+                onTap = {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (lastTapUptime > 0 && now - lastTapUptime <= doubleTapTimeout) {
+                        lastTapUptime = 0L; onCardDoubleTap()
+                    } else { lastTapUptime = now; onCardClick() }
+                },
+                onLongPress = onCardLongPress
+            )
             .shadow(
                 elevation = elevation,
                 shape = RoundedCornerShape(8.dp)
@@ -382,7 +361,12 @@ internal fun PlaymatCardItem(
                     }
                 }
         ) {
-            if (!isShowingBack) {
+            if (zoom < 0.28f) {
+                Box(Modifier.fillMaxSize().background(if (isShowingBack) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+                    Icon(if (isShowingBack) Icons.Default.Style else Icons.Default.CropPortrait,
+                        if (isShowingBack) "Carta boca abajo" else card.title, tint = MaterialTheme.colorScheme.primary)
+                }
+            } else if (!isShowingBack) {
                 // Frente de la carta
                 val frontImage = card.faces.firstOrNull()?.imagePath ?: card.faces.firstOrNull()?.reversedImagePath
                 if (frontImage != null) {
@@ -612,6 +596,7 @@ internal fun PlaymatStickyNoteItem(
     onMove: (Float, Float) -> Unit
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
     var localX by remember(note.id, note.x) { mutableFloatStateOf(note.x) }
     var localY by remember(note.id, note.y) { mutableFloatStateOf(note.y) }
     var isDragging by remember { mutableStateOf(false) }
@@ -624,12 +609,14 @@ internal fun PlaymatStickyNoteItem(
     }
 
     val elevation by animateDpAsState(
-        targetValue = if (isDragging) 14.dp else 4.dp,
+        targetValue = if (isDragging && !quietEffects) 14.dp else 4.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "noteElevation"
     )
 
     val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.04f else 1.0f,
+        targetValue = if (isDragging && !quietEffects) 1.04f else 1.0f,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "noteScale"
     )
 
@@ -640,8 +627,8 @@ internal fun PlaymatStickyNoteItem(
         PlaymatGhostSilhouette(
             x = snappedX,
             y = snappedY,
-            width = 100.dp * zoom,
-            height = 100.dp * zoom,
+            width = (100.dp * zoom).coerceAtLeast(56.dp),
+            height = (100.dp * zoom).coerceAtLeast(56.dp),
             zoom = 1f,
             shape = RoundedCornerShape(4.dp),
             accentColor = Color(0xFFFFD54F)
@@ -656,42 +643,24 @@ internal fun PlaymatStickyNoteItem(
                     (localY * zoom).roundToInt()
                 )
             }
-            .size(100.dp * zoom, 100.dp * zoom)
+            .size((100.dp * zoom).coerceAtLeast(56.dp), (100.dp * zoom).coerceAtLeast(56.dp))
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .pointerInput(note.id, zoom, isMovementEnabled, snapToGrid, gridType, cellSizeDp) {
-                if (isMovementEnabled) detectDragGestures(
-                    onDragStart = {
-                        isDragging = true
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        val finalX = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localX / cellSizeDp) * cellSizeDp
-                        } else localX
-                        val finalY = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localY / cellSizeDp) * cellSizeDp
-                        } else localY
-                        localX = finalX
-                        localY = finalY
-                        onMove(finalX, finalY)
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                        localX = note.x
-                        localY = note.y
-                    },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        localX += dragAmount.x / zoom
-                        localY += dragAmount.y / zoom
-                    }
-                )
-            }
+            .playmatPieceDrag(
+                id = "note:${note.id}", x = note.x, y = note.y, enabled = isMovementEnabled,
+                onDragging = { dragging -> isDragging = dragging;  },
+                onPreview = { x, y -> localX = x; localY = y },
+
+                onCommit = { x, y ->
+                    val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                    val finalX = if (snap) round(x / cellSizeDp) * cellSizeDp else x
+                    val finalY = if (snap) round(y / cellSizeDp) * cellSizeDp else y
+                    localX = finalX; localY = finalY
+                    onMove(finalX, finalY)
+                }
+            )
             .shadow(elevation, RoundedCornerShape(4.dp)),
         color = Color(0xFFFFF59D),
         shape = RoundedCornerShape(4.dp)
@@ -739,6 +708,7 @@ internal fun PlaymatTableChipItem(
     onMove: (Float, Float) -> Unit = { _, _ -> }
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
     var localX by remember(chip.id, chip.x) { mutableFloatStateOf(chip.x) }
     var localY by remember(chip.id, chip.y) { mutableFloatStateOf(chip.y) }
     var isDragging by remember(chip.id) { mutableStateOf(false) }
@@ -748,12 +718,14 @@ internal fun PlaymatTableChipItem(
     }
 
     val elevation by animateDpAsState(
-        targetValue = if (isDragging) 10.dp else 3.dp,
+        targetValue = if (isDragging && !quietEffects) 10.dp else 3.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "chipElevation"
     )
 
     val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.05f else 1.0f,
+        targetValue = if (isDragging && !quietEffects) 1.05f else 1.0f,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "chipScale"
     )
 
@@ -764,8 +736,8 @@ internal fun PlaymatTableChipItem(
         PlaymatGhostSilhouette(
             x = snappedX,
             y = snappedY,
-            width = 110.dp * zoom,
-            height = 36.dp * zoom,
+            width = (110.dp * zoom).coerceAtLeast(80.dp),
+            height = (36.dp * zoom).coerceAtLeast(48.dp),
             zoom = 1f,
             shape = RoundedCornerShape(12.dp),
             accentColor = MaterialTheme.colorScheme.tertiary
@@ -780,37 +752,24 @@ internal fun PlaymatTableChipItem(
                     (localY * zoom).roundToInt()
                 )
             }
+            .heightIn(min = 48.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-            .pointerInput(chip.id, zoom, isMovementEnabled, snapToGrid, gridType, cellSizeDp) {
-                if (isMovementEnabled) detectDragGestures(
-                    onDragStart = {
-                        isDragging = true
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        val finalX = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localX / cellSizeDp) * cellSizeDp
-                        } else localX
-                        val finalY = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localY / cellSizeDp) * cellSizeDp
-                        } else localY
-                        localX = finalX
-                        localY = finalY
-                        onMove(finalX, finalY)
-                    },
-                    onDragCancel = { isDragging = false; localX = chip.x; localY = chip.y },
-                    onDrag = { change, amount ->
-                        change.consume()
-                        localX += amount.x / zoom
-                        localY += amount.y / zoom
-                    }
-                )
-            }
+            .playmatPieceDrag(
+                id = "chip:${chip.id}", x = chip.x, y = chip.y, enabled = isMovementEnabled,
+                onDragging = { dragging -> isDragging = dragging;  },
+                onPreview = { x, y -> localX = x; localY = y },
+
+                onCommit = { x, y ->
+                    val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                    val finalX = if (snap) round(x / cellSizeDp) * cellSizeDp else x
+                    val finalY = if (snap) round(y / cellSizeDp) * cellSizeDp else y
+                    localX = finalX; localY = finalY
+                    onMove(finalX, finalY)
+                }
+            )
             .shadow(elevation, RoundedCornerShape(12.dp)),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         shape = RoundedCornerShape(12.dp)

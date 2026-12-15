@@ -113,7 +113,7 @@ fun SessionHotbarDock(
                             ) {
                                 Text(
                                     text = "${actions.size}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp)
                                 )
                             }
                         }
@@ -125,7 +125,7 @@ fun SessionHotbarDock(
                             // Botón Añadir Atajo
                             IconButton(
                                 onClick = onAddAction,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
@@ -137,7 +137,7 @@ fun SessionHotbarDock(
                             // Botón Colapsar Barra
                             IconButton(
                                 onClick = onToggleExpanded,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowDown,
@@ -307,7 +307,7 @@ private fun HotbarActionChip(
                     text = action.label,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     ),
                     color = Color.White,
                     maxLines = 1,
@@ -317,7 +317,7 @@ private fun HotbarActionChip(
                     Text(
                         text = formatPayloadSubtext(action),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.70f)
                         ),
                         maxLines = 1,

@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -74,46 +76,172 @@ fun PlaymatCanvasView(
     actions: com.deckapp.feature.draw.model.state.PlaymatActions,
     modifier: Modifier = Modifier
 ) {
+    PlaymatFramedCanvas(uiState, actions, modifier) {
+        PlaymatCanvasContent(uiState, actions)
+    }
+}
+
+@Composable
+private fun PlaymatCanvasContent(
+    uiState: SessionUiState,
+    actions: com.deckapp.feature.draw.model.state.PlaymatActions,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activeSurface = uiState.activePlaymatSurface
+    val (interactionOptions, updateInteractionOptions) = rememberPlaymatInteractionOptions()
+    var pieceGestureEpoch by remember { mutableIntStateOf(0) }
+    var lifecycleGestureEpoch by remember { mutableIntStateOf(0) }
+    var interactive by remember { mutableStateOf(true) }
     val allSurfaces = uiState.boardMemory.playmatSurfaces.ifEmpty { listOf(activeSurface) }
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val viewportDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    var canvasBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
+    val canvasWidthDp = if (canvasBoundsInWindow.width > 0f) canvasBoundsInWindow.width / viewportDensity else configuration.screenWidthDp.toFloat()
+    val canvasHeightDp = if (canvasBoundsInWindow.height > 0f) canvasBoundsInWindow.height / viewportDensity else configuration.screenHeightDp.toFloat()
+    val bottomBarHeight = playmatBottomBarHeight()
+    val compactControlsVisible = !uiState.isZenMode && (canvasWidthDp < 600 || canvasHeightDp < 480)
+    val baseDeviceProfile = "${if (configuration.smallestScreenWidthDp >= 600) "tablet" else "celular"}.${configuration.orientation}"
+    val deviceProfile = baseDeviceProfile + if (activeSurface.deckFrame.enabled) ".bordes.centro" else ""
+    val devicePreferences = remember(uiState.sessionId, activeSurface.id, deviceProfile) {
+        PlaymatDevicePreferences(context, "${uiState.sessionId}.${activeSurface.id}.$deviceProfile")
+    }
+    val panelPreferences = remember(uiState.sessionId, activeSurface.id, baseDeviceProfile) {
+        PlaymatDevicePreferences(context, "${uiState.sessionId}.${activeSurface.id}.$baseDeviceProfile")
+    }
+    var restoredDeviceView by remember(devicePreferences) { mutableStateOf(false) }
 
     var cameraX by remember(activeSurface.id) { mutableFloatStateOf(activeSurface.cameraX) }
     var cameraY by remember(activeSurface.id) { mutableFloatStateOf(activeSurface.cameraY) }
-    var cameraZoom by remember(activeSurface.id) { mutableFloatStateOf(activeSurface.cameraZoom.coerceIn(0.4f, 2.5f)) }
+    var cameraZoom by remember(activeSurface.id) { mutableFloatStateOf(activeSurface.cameraZoom.coerceIn(0.1f, 2.5f)) }
 
-    LaunchedEffect(activeSurface.id, cameraX, cameraY, cameraZoom) {
-        if (cameraX != activeSurface.cameraX || cameraY != activeSurface.cameraY || cameraZoom != activeSurface.cameraZoom) {
-            delay(300)
-            actions.onUpdateCamera(cameraX, cameraY, cameraZoom)
-        }
-    }
-
-    var showQuickDrawDialog by remember { mutableStateOf(false) }
-    var isGroupSelectionMode by remember(activeSurface.id) { mutableStateOf(false) }
-    var selectedGroupMemberIds by remember(activeSurface.id) { mutableStateOf(emptySet<String>()) }
-    var showStickyNoteDialog by remember { mutableStateOf(false) }
+    var showQuickDrawDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var isGroupSelectionMode by androidx.compose.runtime.saveable.rememberSaveable(activeSurface.id) { mutableStateOf(false) }
+    var selectedGroupMemberIds by androidx.compose.runtime.saveable.rememberSaveable(activeSurface.id) { mutableStateOf(emptySet<String>()) }
+    var selectionDragOffset by remember(activeSurface.id) { mutableStateOf<Offset?>(null) }
+    var showStickyNoteDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showSendToTacticalDialog by remember { mutableStateOf(false) }
-    var showDiceOverlay by remember { mutableStateOf(false) }
-    var showTokenPickerDialog by remember { mutableStateOf(false) }
-    var showClockCreationDialog by remember { mutableStateOf(false) }
-    var showTacticalSettingsDialog by remember { mutableStateOf(false) }
+    var showDiceOverlay by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var showTokenPickerDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var showClockCreationDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var showTacticalSettingsDialog by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var isRulerActive by remember { mutableStateOf(false) }
     var rulerStartPos by remember { mutableStateOf<Offset?>(null) }
     var rulerCurrentPos by remember { mutableStateOf<Offset?>(null) }
     var tokenDragStartPos by remember { mutableStateOf<Offset?>(null) }
     var tokenDragCurrentPos by remember { mutableStateOf<Offset?>(null) }
     var editingHpToken by remember { mutableStateOf<PlaymatTokenPlacement?>(null) }
-    var selectedTokenId by remember { mutableStateOf<String?>(null) }
-    var selectedClockId by remember { mutableStateOf<String?>(null) }
-    var stickyNoteText by remember { mutableStateOf("") }
+    var selectedTokenId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedClockId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var stickyNoteText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var hoveredSlotTag by remember { mutableStateOf<String?>(null) }
     var connectingSourceEndpointId by remember { mutableStateOf<String?>(null) }
     var editingConnection by remember { mutableStateOf<PlaymatConnection?>(null) }
-    var canvasBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
+    var previousViewport by remember(devicePreferences) { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
+    LaunchedEffect(devicePreferences, canvasBoundsInWindow.width, canvasBoundsInWindow.height) {
+        if (!restoredDeviceView && canvasBoundsInWindow.width > 0f && canvasBoundsInWindow.height > 0f) {
+            val savedCamera = devicePreferences.camera()
+            savedCamera?.let { camera ->
+                cameraZoom = camera.zoom
+                cameraX = canvasBoundsInWindow.width / 2f - camera.centerX * camera.zoom
+                cameraY = canvasBoundsInWindow.height / 2f - camera.centerY * camera.zoom
+            }
+            if (savedCamera == null && activeSurface.deckFrame.enabled) {
+                val controlsHeight = if (compactControlsVisible) (bottomBarHeight + 8.dp).value * viewportDensity else 64f * viewportDensity
+                val topControls = minOf(56f * viewportDensity, canvasBoundsInWindow.height / 4f)
+                initialFrameCamera(activeSurface, canvasBoundsInWindow.width, canvasBoundsInWindow.height - controlsHeight - topControls, viewportDensity)?.let { (x, y, zoom) ->
+                    cameraX = x; cameraY = y + topControls; cameraZoom = zoom
+                }
+            }
+            actions.onSetHandTrayVisible(panelPreferences.handVisible(false))
+            actions.onSetSessionDrawerVisible(panelPreferences.drawerVisible(uiState.isSessionDrawerOpen))
+            actions.onSetSessionDrawerTab(panelPreferences.drawerTab(uiState.sessionDrawerTab))
+            restoredDeviceView = true
+        } else if (restoredDeviceView && previousViewport.width > 0f && previousViewport.height > 0f) {
+            cameraX += (canvasBoundsInWindow.width - previousViewport.width) / 2f
+            cameraY += (canvasBoundsInWindow.height - previousViewport.height) / 2f
+        }
+        previousViewport = canvasBoundsInWindow.size
+    }
+    LaunchedEffect(devicePreferences, restoredDeviceView, cameraX, cameraY, cameraZoom, canvasBoundsInWindow.width, canvasBoundsInWindow.height) {
+        if (restoredDeviceView && canvasBoundsInWindow.width > 0 && canvasBoundsInWindow.height > 0) {
+            delay(150)
+            devicePreferences.saveCamera((canvasBoundsInWindow.width / 2f - cameraX) / cameraZoom,
+                (canvasBoundsInWindow.height / 2f - cameraY) / cameraZoom, cameraZoom)
+            actions.onUpdateCamera(cameraX, cameraY, cameraZoom)
+        }
+    }
+    LaunchedEffect(devicePreferences, restoredDeviceView, uiState.showPlaymatHandTray, uiState.isSessionDrawerOpen, uiState.sessionDrawerTab) {
+        if (restoredDeviceView) panelPreferences.savePanels(uiState.showPlaymatHandTray, uiState.isSessionDrawerOpen, uiState.sessionDrawerTab)
+    }
     var handTrayBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
     var handCardDrag by remember { mutableStateOf<PlaymatHandCardDrag?>(null) }
+    val currentHandDrag by rememberUpdatedState(handCardDrag)
+    val currentCanvasBounds by rememberUpdatedState(canvasBoundsInWindow)
+    val currentTrayBounds by rememberUpdatedState(handTrayBoundsInWindow)
+    val currentOptions by rememberUpdatedState(interactionOptions)
+    val dragDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    val deckFrameRuntime = LocalPlaymatDeckFrame.current
+    SideEffect {
+        deckFrameRuntime?.let { frame ->
+            frame.camera = Offset(cameraX, cameraY)
+            frame.zoom = cameraZoom
+            frame.canvasBounds = canvasBoundsInWindow
+            frame.safeBounds = canvasBoundsInWindow.copy(
+                bottom = (canvasBoundsInWindow.bottom - (if (compactControlsVisible) (bottomBarHeight + 8.dp).value else 0f) * dragDensity).coerceAtLeast(canvasBoundsInWindow.top)
+            )
+        }
+    }
+    LaunchedEffect(handCardDrag?.cardId) {
+        while (currentHandDrag != null) {
+            val drag = currentHandDrag ?: break
+            val bounds = currentCanvasBounds
+            if (!currentTrayBounds.contains(drag.pointerInWindow) && bounds.contains(drag.pointerInWindow)) {
+                val band = 56f * dragDensity
+                val interval = if (currentOptions.batterySaver) 33L else 16L
+                fun pan(value: Float, extent: Float) = when {
+                    value < band -> ((band - value) / band).coerceIn(0f, 1f)
+                    value > extent - band -> -((value - extent + band) / band).coerceIn(0f, 1f)
+                    else -> 0f
+                } * 420f * dragDensity * interval / 1000f
+                cameraX += pan(drag.pointerInWindow.x - bounds.left, bounds.width)
+                cameraY += pan(drag.pointerInWindow.y - bounds.top, bounds.height - 88f * dragDensity)
+            }
+            delay(if (currentOptions.batterySaver) 33 else 16)
+        }
+    }
+    var cardDragPreview by remember { mutableStateOf<PlaymatCardDragPreview?>(null) }
+    var dropFeedback by remember { mutableStateOf<String?>(null) }
+    var dropSequence by remember { mutableIntStateOf(0) }
+    LaunchedEffect(dropSequence) {
+        if (dropFeedback != null) { delay(1100); dropFeedback = null }
+    }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, devicePreferences) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                if (canvasBoundsInWindow.width > 0f && canvasBoundsInWindow.height > 0f) {
+                    devicePreferences.saveCamera((canvasBoundsInWindow.width / 2f - cameraX) / cameraZoom,
+                        (canvasBoundsInWindow.height / 2f - cameraY) / cameraZoom, cameraZoom)
+                }
+                interactive = false
+                lifecycleGestureEpoch++; pieceGestureEpoch++
+                handCardDrag = null; cardDragPreview = null; selectionDragOffset = null
+                hoveredSlotTag = null; tokenDragStartPos = null; tokenDragCurrentPos = null
+            } else if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                interactive = true
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    var showCardDetailsPreview by androidx.compose.runtime.saveable.rememberSaveable(activeSurface.id) { mutableStateOf(false) }
+    var rememberedCardId by androidx.compose.runtime.saveable.rememberSaveable(activeSurface.id) { mutableStateOf(uiState.selectedPlaymatCardId) }
+    LaunchedEffect(activeSurface.id) {
+        if (uiState.selectedPlaymatCardId == null && rememberedCardId != null) actions.onSelectCard(rememberedCardId)
+    }
+    LaunchedEffect(uiState.selectedPlaymatCardId) { rememberedCardId = uiState.selectedPlaymatCardId }
 
     val cardsById = remember(uiState.hand, uiState.pile) {
         (uiState.hand + uiState.pile).associateBy { it.id }
@@ -122,6 +250,9 @@ fun PlaymatCanvasView(
     val renderSurface = remember(activeSurface) {
         val hidden = activeSurface.groups.filter { it.isHidden }.map { it.id }.toSet()
         activeSurface.copy(
+            zones = if (activeSurface.deckFrame.enabled) activeSurface.zones.map { zone ->
+                zone.copy(memberIds = zone.memberIds.filterNot { it.startsWith("deck:") || it.startsWith("discard:") }.toSet())
+            } else activeSurface.zones,
             cards = activeSurface.cards.filterNot { it.clusterId in hidden },
             stickyNotes = activeSurface.stickyNotes.filterNot { it.groupId in hidden },
             tableChips = activeSurface.tableChips.filterNot { it.groupId in hidden },
@@ -129,9 +260,9 @@ fun PlaymatCanvasView(
             clocks = activeSurface.clocks.filterNot { it.groupId in hidden },
             decks = activeSurface.decks.filterNot { it.groupId in hidden || it.discardGroupId in hidden }
                 .filter { it.isVisibleOnPlaymat }
+                .takeUnless { activeSurface.deckFrame.enabled }.orEmpty()
         )
     }
-    val playmatSpatialIndex = remember(renderSurface) { PlaymatSpatialIndex(renderSurface) }
     val visibleMemberIds = remember(renderSurface) {
         buildSet {
             renderSurface.cards.forEach { add("card:${it.cardId}") }
@@ -141,21 +272,49 @@ fun PlaymatCanvasView(
             renderSurface.tableChips.forEach { add("chip:${it.id}") }
             renderSurface.decks.forEach {
                 add("deck:${it.stackId}")
-                if (it.discardX != null || it.discardY != null) add("discard:${it.stackId}")
+                add("discard:${it.stackId}")
             }
         }
     }
     val visibleSelectedGroupMemberIds = selectedGroupMemberIds intersect visibleMemberIds
+    val lockedSelectionGroups = remember(renderSurface.groups) { renderSurface.groups.filter { it.isLocked }.mapTo(hashSetOf()) { it.id } }
+    val movableSelectedGroupMemberIds = remember(renderSurface, visibleSelectedGroupMemberIds, lockedSelectionGroups) {
+        visibleSelectedGroupMemberIds.filterTo(linkedSetOf()) { memberId ->
+            when {
+                memberId.startsWith("card:") -> renderSurface.cards.firstOrNull { "card:${it.cardId}" == memberId }
+                    ?.let { !it.isPinned && it.clusterId !in lockedSelectionGroups } == true
+                memberId.startsWith("note:") -> renderSurface.stickyNotes.firstOrNull { "note:${it.id}" == memberId }
+                    ?.let { it.groupId !in lockedSelectionGroups } == true
+                memberId.startsWith("chip:") -> renderSurface.tableChips.firstOrNull { "chip:${it.id}" == memberId }
+                    ?.let { it.groupId !in lockedSelectionGroups } == true
+                memberId.startsWith("token:") -> renderSurface.tokens.firstOrNull { "token:${it.id}" == memberId }
+                    ?.let { it.groupId !in lockedSelectionGroups } == true
+                memberId.startsWith("clock:") -> renderSurface.clocks.firstOrNull { "clock:${it.id}" == memberId }
+                    ?.let { it.groupId !in lockedSelectionGroups } == true
+                memberId.startsWith("deck:") -> renderSurface.decks.firstOrNull { "deck:${it.stackId}" == memberId }
+                    ?.let { !it.isLocked && it.groupId !in lockedSelectionGroups } == true
+                memberId.startsWith("discard:") -> renderSurface.decks.firstOrNull { "discard:${it.stackId}" == memberId }
+                    ?.let { it.discardGroupId !in lockedSelectionGroups } == true
+                else -> false
+            }
+        }
+    }
+    val selectionPreviewSurface = remember(renderSurface, movableSelectedGroupMemberIds, selectionDragOffset) {
+        val offset = selectionDragOffset
+        if (offset == null || offset == Offset.Zero) renderSurface
+        else translatePlaymatMembers(renderSurface, movableSelectedGroupMemberIds, offset.x, offset.y)
+    }
+    val playmatSpatialIndex = remember(selectionPreviewSurface) { PlaymatSpatialIndex(selectionPreviewSurface) }
 
-    val endpointPositions = remember(renderSurface.cards, renderSurface.tokens, renderSurface.clocks) {
+    val endpointPositions = remember(selectionPreviewSurface.cards, selectionPreviewSurface.tokens, selectionPreviewSurface.clocks) {
         val map = mutableMapOf<String, Offset>()
-        renderSurface.cards.forEach { card ->
+        selectionPreviewSurface.cards.forEach { card ->
             map["card_${card.cardId}"] = Offset(card.x + 60f, card.y + 18f)
         }
-        renderSurface.tokens.forEach { token ->
+        selectionPreviewSurface.tokens.forEach { token ->
             map["token_${token.id}"] = Offset(token.x + 32f, token.y + 32f)
         }
-        renderSurface.clocks.forEach { clock ->
+        selectionPreviewSurface.clocks.forEach { clock ->
             map["clock_${clock.id}"] = Offset(clock.x + 38f, clock.y + 38f)
         }
         map
@@ -173,8 +332,8 @@ fun PlaymatCanvasView(
         getTemplateSlots(activeSurface.template)
     }
 
-    val selectedCardPlacement = remember(renderSurface.cards, uiState.selectedPlaymatCardId) {
-        renderSurface.cards.find { it.cardId == uiState.selectedPlaymatCardId }
+    val selectedCardPlacement = remember(selectionPreviewSurface.cards, uiState.selectedPlaymatCardId) {
+        selectionPreviewSurface.cards.find { it.cardId == uiState.selectedPlaymatCardId }
     }
     val selectedCard = remember(selectedCardPlacement, cardsById) {
         selectedCardPlacement?.let { cardsById[it.cardId] }
@@ -188,7 +347,7 @@ fun PlaymatCanvasView(
         cameraY = canvasBoundsInWindow.height / 2f - y * cameraZoom
     }
     val centerGroup: (String) -> Unit = { groupId ->
-        findPlaymatGroupCenter(activeSurface, groupId)?.let { centerAtWorld(it.first, it.second) }
+        findPlaymatGroupCenter(renderSurface, groupId)?.let { centerAtWorld(it.first, it.second) }
     }
 
     val canvasEvents = remember(activeSurface, canvasBoundsInWindow, actions, context, graphicsLayer, coroutineScope) {
@@ -221,6 +380,16 @@ fun PlaymatCanvasView(
                 cameraY = 0f
                 cameraZoom = 1f
             },
+            onSetCameraTransform = { x, y, zoom ->
+                cameraX = x
+                cameraY = y
+                cameraZoom = zoom.coerceIn(0.1f, 2.5f)
+                actions.onUpdateCamera(x, y, zoom.coerceIn(0.1f, 2.5f))
+            },
+            onCameraPanBy = { dx, dy ->
+                cameraX += dx
+                cameraY += dy
+            },
             onExportSnapshot = {
                 coroutineScope.launch {
                     try {
@@ -241,20 +410,24 @@ fun PlaymatCanvasView(
             onGroupSelectionFinished = {
                 isGroupSelectionMode = false
                 selectedGroupMemberIds = emptySet()
-            }
+            },
+            onShowCardDetailsPreviewChanged = { showCardDetailsPreview = it },
+            onCardDragPreviewChanged = { cardDragPreview = it },
+            onDropConfirmed = { dropFeedback = it; dropSequence++ },
+            onSelectAreaMembers = { ids -> selectedGroupMemberIds = ids; isGroupSelectionMode = true }
         )
     }
 
     // Reuse each slice while its layer-specific inputs stay equal so unrelated UI changes can skip it.
     val sceneState = remember(
-        renderSurface, cameraX, cameraY, cameraZoom,
+        selectionPreviewSurface, cameraX, cameraY, cameraZoom,
         uiState.deckNames, uiState.deckCardCounts, uiState.deckBackImages,
         uiState.selectedPlaymatCardId, selectedTokenId, selectedClockId,
         hoveredSlotTag, connectingSourceEndpointId, cardsById, endpointPositions,
-        piledCardsByDeck, currentTemplateSlots, actions
+        piledCardsByDeck, cardDragPreview, currentTemplateSlots, actions
     ) {
         PlaymatSceneState(
-            activeSurface = renderSurface,
+            activeSurface = selectionPreviewSurface,
             cameraX = cameraX,
             cameraY = cameraY,
             cameraZoom = cameraZoom,
@@ -269,6 +442,7 @@ fun PlaymatCanvasView(
             cardsById = cardsById,
             endpointPositions = endpointPositions,
             piledCardsByDeck = piledCardsByDeck,
+            cardDragPreview = cardDragPreview,
             currentTemplateSlots = currentTemplateSlots,
             actions = actions
         )
@@ -280,19 +454,20 @@ fun PlaymatCanvasView(
     val overlayState = remember(
         activeSurface, allSurfaces, cameraX, cameraY, cameraZoom,
         uiState.isZenMode, showDiceOverlay, uiState.isSessionDrawerOpen,
-        uiState.sessionDrawerTab, uiState.hand, uiState.showPlaymatHandTray,
+        uiState.sessionDrawerTab, uiState.hand, uiState.pile, uiState.playmat.isPreparingTurn, dropFeedback, uiState.showPlaymatHandTray,
         uiState.deckRefs, uiState.deckNames, uiState.deckCardCounts, uiState.deckAspectRatios, uiState.deckBackImages,
-        uiState.sessionId, uiState.sessionLog.logs, uiState.sessionLog.noteDraftMarkdown,
+        uiState.sessionId, uiState.sessionLog.logs, uiState.sessionLog.noteDraftMarkdown, uiState.boardMemory.playmatRecoveryPoints,
         uiState.sessionLog.isFilterCurrentScene, currentSceneTitle,
         isRulerActive, rulerStartPos, rulerCurrentPos, tokenDragStartPos,
         tokenDragCurrentPos, selectedTokenId, selectedClockId,
         connectingSourceEndpointId, cardsById, placedCardIds, currentTemplateSlots,
         selectedCardPlacement, selectedCard, canvasBoundsInWindow,
-        handTrayBoundsInWindow, handCardDrag, isGroupSelectionMode, visibleSelectedGroupMemberIds, actions,
+        handTrayBoundsInWindow, handCardDrag, cardDragPreview, showCardDetailsPreview, isGroupSelectionMode, visibleSelectedGroupMemberIds, actions,
         centerGroup, centerAtWorld
     ) {
         PlaymatOverlayState(
-            activeSurface = activeSurface,
+            activeSurface = activeSurface.copy(zones = renderSurface.zones),
+            recoveryPoints = uiState.boardMemory.playmatRecoveryPoints,
             allSurfaces = allSurfaces,
             cameraX = cameraX,
             cameraY = cameraY,
@@ -300,11 +475,15 @@ fun PlaymatCanvasView(
             canvasBoundsInWindow = canvasBoundsInWindow,
             handTrayBoundsInWindow = handTrayBoundsInWindow,
             handCardDrag = handCardDrag,
+            cardDragPreview = cardDragPreview,
             isZenMode = uiState.isZenMode,
             showDiceOverlay = showDiceOverlay,
             isSessionDrawerOpen = uiState.isSessionDrawerOpen,
             sessionDrawerTab = uiState.sessionDrawerTab,
             hand = uiState.hand,
+            pile = uiState.pile,
+            isPreparingTurn = uiState.playmat.isPreparingTurn,
+            dropFeedback = dropFeedback,
             showPlaymatHandTray = uiState.showPlaymatHandTray,
             deckRefs = uiState.deckRefs,
             deckNames = uiState.deckNames,
@@ -329,6 +508,7 @@ fun PlaymatCanvasView(
             currentTemplateSlots = currentTemplateSlots,
             selectedCardPlacement = selectedCardPlacement,
             selectedCard = selectedCard,
+            isCardDetailsPreviewVisible = showCardDetailsPreview,
             isGroupSelectionMode = isGroupSelectionMode,
             selectedGroupMemberIds = visibleSelectedGroupMemberIds,
             selectedGroupMemberCount = visibleSelectedGroupMemberIds.size,
@@ -368,9 +548,47 @@ fun PlaymatCanvasView(
         )
     }
 
+    val qol = remember(activeSurface.id) { PlaymatQolRuntime() }
+    LaunchedEffect(uiState.playmat.isPreparingTurn) {
+        if (uiState.playmat.isPreparingTurn) {
+            pieceGestureEpoch++
+            handCardDrag = null; cardDragPreview = null; selectionDragOffset = null
+        }
+    }
+    qol.entries = playmatSpatialIndex.entries
+    qol.groupedMembers = remember(renderSurface.groups) { buildMap {
+        renderSurface.groups.forEach { group -> group.memberIds.forEach { put(it, group.memberIds) } }
+    } }
+    qol.interceptTap = { id, point ->
+        when {
+            id.startsWith("group:") -> {
+                val group = renderSurface.groups.firstOrNull { it.id == id.substringAfter(':') && it.isCollapsed }
+                if (group != null) {
+                    qol.overlappingIds = renderSurface.cards.filter { "card:${it.cardId}" in group.memberIds }.sortedByDescending { it.zIndex }.map { it.cardId }
+                    true
+                } else false
+            }
+            id.startsWith("card:") && connectingSourceEndpointId == null && !isGroupSelectionMode -> {
+                val hits = qol.cardBounds.filterValues { it.contains(point) }.keys.mapNotNull { it.substringAfter(':').toLongOrNull() }
+                val ids = (hits + listOfNotNull(id.substringAfter(':').toLongOrNull())).distinct()
+                if (ids.size > 1) {
+                    qol.overlappingIds = renderSurface.cards.filter { it.cardId in ids }.sortedByDescending { it.zIndex }.map { it.cardId }
+                    true
+                } else false
+            }
+            else -> false
+        }
+    }
+    CompositionLocalProvider(LocalPlaymatQol provides qol, LocalPlaymatOptions provides interactionOptions,
+        LocalPlaymatOptionsUpdater provides updateInteractionOptions,
+        LocalPlaymatGestureEpoch provides pieceGestureEpoch,
+        LocalPlaymatGestureEnvironment provides PlaymatGestureEnvironment(Offset(cameraX, cameraY), cameraZoom,
+            canvasBoundsInWindow.copy(bottom = (canvasBoundsInWindow.bottom - with(androidx.compose.ui.platform.LocalDensity.current) { (if (compactControlsVisible) bottomBarHeight + 8.dp else 0.dp).toPx() }).coerceAtLeast(canvasBoundsInWindow.top)),
+            panBy = { dx, dy -> cameraX += dx; cameraY += dy })) {
     Box(
         modifier = modifier
             .fillMaxSize()
+            .imePadding()
             .onGloballyPositioned { coordinates ->
                 canvasBoundsInWindow = Rect(coordinates.positionInWindow(), coordinates.size.toSize())
             }
@@ -383,10 +601,28 @@ fun PlaymatCanvasView(
                 rulerStartPos = rulerStartPos,
                 connectingSourceEndpointId = connectingSourceEndpointId,
                 onRulerPositionsChanged = canvasEvents.onRulerPositionsChanged,
-                onTransform = { pan, zoom ->
-                    cameraZoom = (cameraZoom * zoom).coerceIn(0.4f, 2.5f)
-                    cameraX += pan.x
-                    cameraY += pan.y
+                onTransform = { pan, zoom, center ->
+                    val nextZoom = (cameraZoom * zoom).coerceIn(0.1f, 2.5f)
+                    val ratio = nextZoom / cameraZoom
+                    cameraX = (cameraX - center.x) * ratio + center.x + pan.x
+                    cameraY = (cameraY - center.y) * ratio + center.y + pan.y
+                    cameraZoom = nextZoom
+                },
+                onMultiTouch = {
+                    pieceGestureEpoch++
+                    handCardDrag = null; cardDragPreview = null; selectionDragOffset = null
+                    hoveredSlotTag = null
+                },
+                gestureEpoch = lifecycleGestureEpoch,
+                interactive = interactive,
+                allowTransformAt = { point ->
+                    val onNavigation = compactControlsVisible && point.y > canvasBoundsInWindow.height - 88f * dragDensity
+                    val onToolbar = !uiState.isZenMode && !compactControlsVisible && point.y < 64f * dragDensity
+                    val drawerWidth = canvasWidthDp.coerceAtMost(420f) * dragDensity
+                    val onDrawer = uiState.isSessionDrawerOpen && if (interactionOptions.controlsOnLeft) point.x < drawerWidth else point.x > canvasBoundsInWindow.width - drawerWidth
+                    val onReader = qol.readerBounds.contains(point + canvasBoundsInWindow.topLeft)
+                    val onQuickActions = qol.actionsBounds.contains(point + canvasBoundsInWindow.topLeft)
+                    !onNavigation && !onDrawer && !onToolbar && !onReader && !onQuickActions
                 },
                 onTransformEnd = {
                     val persisted = latestSurfaceCamera.value
@@ -407,20 +643,66 @@ fun PlaymatCanvasView(
                 }
             )
     ) {
+        key(pieceGestureEpoch) {
         PlaymatSceneLayer(state = sceneState, events = canvasEvents, graphicsLayer = graphicsLayer)
+        PlaymatSpatialAids(sceneState)
         PlaymatSelectionLayer(
-            surface = renderSurface,
+            surface = selectionPreviewSurface,
             cameraX = cameraX,
             cameraY = cameraY,
             cameraZoom = cameraZoom,
             enabled = isGroupSelectionMode,
             selectedIds = visibleSelectedGroupMemberIds,
-            onSelectionChanged = { selectedGroupMemberIds = it }
+            draggableIds = movableSelectedGroupMemberIds,
+            onSelectionChanged = { selectedGroupMemberIds = it },
+            onSelectionDragOffsetChanged = { selectionDragOffset = it },
+            onMoveSelection = actions.onMovePlaymatSelection
         )
+        }
         PlaymatCanvasOverlays(state = overlayState, events = canvasEvents)
         PlaymatDialogsHost(state = dialogState, events = canvasEvents)
+        if (uiState.playmat.isPreparingTurn) Box(Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+        }, contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Surface(shape = MaterialTheme.shapes.large, tonalElevation = 12.dp) {
+                Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(24.dp))
+                    Text("Guardando cambios de la mesa…")
+                }
+            }
+        }
+    }
     }
 }
+
+private fun translatePlaymatMembers(surface: PlaymatSurface, memberIds: Set<String>, dx: Float, dy: Float): PlaymatSurface =
+    surface.copy(
+        cards = surface.cards.map { item ->
+            if ("card:${item.cardId}" in memberIds) item.copy(x = item.x + dx, y = item.y + dy) else item
+        },
+        stickyNotes = surface.stickyNotes.map { item ->
+            if ("note:${item.id}" in memberIds) item.copy(x = item.x + dx, y = item.y + dy) else item
+        },
+        tableChips = surface.tableChips.map { item ->
+            if ("chip:${item.id}" in memberIds) item.copy(x = item.x + dx, y = item.y + dy) else item
+        },
+        tokens = surface.tokens.map { item ->
+            if ("token:${item.id}" in memberIds) item.copy(x = item.x + dx, y = item.y + dy) else item
+        },
+        clocks = surface.clocks.map { item ->
+            if ("clock:${item.id}" in memberIds) item.copy(x = item.x + dx, y = item.y + dy) else item
+        },
+        decks = surface.decks.map { item ->
+            val moveDeck = "deck:${item.stackId}" in memberIds
+            val moveDiscard = "discard:${item.stackId}" in memberIds
+            item.copy(
+                x = if (moveDeck) item.x + dx else item.x,
+                y = if (moveDeck) item.y + dy else item.y,
+                discardX = if (moveDiscard) (item.discardX ?: item.x + 150f) + dx else item.discardX,
+                discardY = if (moveDiscard) (item.discardY ?: item.y) + dy else item.discardY
+            )
+        }
+    )
 
 private fun findPlaymatGroupCenter(surface: PlaymatSurface, groupId: String): Pair<Float, Float>? {
     val memberIds = surface.groups.firstOrNull { it.id == groupId }?.memberIds ?: return null

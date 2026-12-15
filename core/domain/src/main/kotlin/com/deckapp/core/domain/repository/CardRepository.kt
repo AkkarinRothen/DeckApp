@@ -7,6 +7,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface CardRepository {
 
+    /** Restores only play state, never card text, notes, faces or artwork. */
+    suspend fun restorePlaymatCards(sessionId: Long, states: List<com.deckapp.core.model.PlaymatCardState>) {
+        error("Playmat recovery is not supported by this repository")
+    }
+
     // --- CardStack ---
     fun getAllDecks(): Flow<List<CardStack>>            // solo no-archivados
     fun getArchivedDecks(): Flow<List<CardStack>>

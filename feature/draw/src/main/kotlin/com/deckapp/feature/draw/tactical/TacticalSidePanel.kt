@@ -88,7 +88,7 @@ fun TacticalSidePanel(
                     )
                 }
 
-                IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.ChevronRight, contentDescription = "Cerrar Panel", modifier = Modifier.size(20.dp))
                 }
             }
@@ -113,7 +113,7 @@ fun TacticalSidePanel(
                     FilterChip(
                         selected = isSelected,
                         onClick = { onTabSelected(tab) },
-                        label = { Text(meta.first, fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                        label = { Text(meta.first, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                         leadingIcon = {
                             Icon(meta.second, contentDescription = null, modifier = Modifier.size(14.dp))
                         },
@@ -246,7 +246,7 @@ private fun SidePanelNotesAndWikiTab(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchQueryChanged,
-            placeholder = { Text("Buscar en el wiki...", fontSize = 11.sp) },
+            placeholder = { Text("Buscar en el wiki...", fontSize = 12.sp) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -336,7 +336,7 @@ private fun SidePanelDiceTab(
                 FilterChip(
                     selected = isSelected,
                     onClick = { onSetDice(diceCount, sides, diceModifier) },
-                    label = { Text("d$sides", fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                    label = { Text("d$sides", fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                     modifier = Modifier.height(30.dp)
                 )
             }
@@ -354,14 +354,14 @@ private fun SidePanelDiceTab(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilledTonalIconButton(
                         onClick = { onSetDice((diceCount - 1).coerceAtLeast(1), diceSides, diceModifier) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("-", fontWeight = FontWeight.Bold)
                     }
                     Text("$diceCount", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     FilledTonalIconButton(
                         onClick = { onSetDice((diceCount + 1).coerceAtMost(20), diceSides, diceModifier) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("+", fontWeight = FontWeight.Bold)
                     }
@@ -374,7 +374,7 @@ private fun SidePanelDiceTab(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilledTonalIconButton(
                         onClick = { onSetDice(diceCount, diceSides, diceModifier - 1) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("-", fontWeight = FontWeight.Bold)
                     }
@@ -385,7 +385,7 @@ private fun SidePanelDiceTab(
                     )
                     FilledTonalIconButton(
                         onClick = { onSetDice(diceCount, diceSides, diceModifier + 1) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Text("+", fontWeight = FontWeight.Bold)
                     }
@@ -452,7 +452,7 @@ private fun SidePanelDiceTab(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(roll.expression, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(roll.expression, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${roll.total}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -497,13 +497,13 @@ private fun SidePanelMythicTab(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilledTonalIconButton(
                     onClick = { selectedChaos = (selectedChaos - 1).coerceAtLeast(1) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Text("-", fontWeight = FontWeight.Bold)
                 }
                 FilledTonalIconButton(
                     onClick = { selectedChaos = (selectedChaos + 1).coerceAtMost(9) },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Text("+", fontWeight = FontWeight.Bold)
                 }
@@ -534,7 +534,7 @@ private fun SidePanelMythicTab(
                 FilterChip(
                     selected = isSelected,
                     onClick = { selectedOdds = prob },
-                    label = { Text(label, fontSize = 10.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                    label = { Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                     modifier = Modifier.height(28.dp)
                 )
             }
@@ -585,7 +585,7 @@ private fun SidePanelMythicTab(
                         ) {
                             Text(
                                 text = "⚡ ¡EVENTO ALEATORIO DISPARADO!",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -677,7 +677,7 @@ private fun SidePanelCombatTab(
             ) {
                 Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Siguiente", fontSize = 11.sp)
+                Text("Siguiente", fontSize = 12.sp)
             }
         }
 
@@ -709,7 +709,7 @@ private fun SidePanelCombatTab(
                             .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(creature.name.take(1).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(creature.name.take(1).uppercase(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
@@ -719,8 +719,8 @@ private fun SidePanelCombatTab(
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("${creature.currentHp}/${creature.maxHp} HP", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
-                            Text("· CA ${creature.armorClass}", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
+                            Text("${creature.currentHp}/${creature.maxHp} HP", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                            Text("· CA ${creature.armorClass}", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                         }
                     }
 
@@ -788,7 +788,7 @@ private fun SidePanelPinsTab(
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(24.dp)) {
+                    IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.Clear, contentDescription = "Limpiar", modifier = Modifier.size(14.dp))
                     }
                 }
@@ -817,7 +817,7 @@ private fun SidePanelPinsTab(
                 FilterChip(
                     selected = selectedFilter == key,
                     onClick = { selectedFilter = key },
-                    label = { Text(label, fontSize = 11.sp) }
+                    label = { Text(label, fontSize = 12.sp) }
                 )
             }
         }
@@ -836,8 +836,8 @@ private fun SidePanelPinsTab(
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Secretos", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
-                IconButton(onClick = onToggleShowSecretPins, modifier = Modifier.size(24.dp)) {
+                Text("Secretos", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                IconButton(onClick = onToggleShowSecretPins, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (showSecretPins) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                         contentDescription = "Alternar secretos",
@@ -901,7 +901,7 @@ private fun SidePanelPinsTab(
                                         pin.title.isNotBlank() && pin.title.length <= 3 && pin.title.all { it.isLetterOrDigit() } -> pin.title
                                         else -> null
                                     }
-                                    if (shortLabel != null) Text(shortLabel, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    if (shortLabel != null) Text(shortLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     else Icon(TacticalPinIcons.forName(if (pin.isSecret) "secret" else pin.iconName),
                                         contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
                                 }
@@ -915,8 +915,8 @@ private fun SidePanelPinsTab(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text("(${pin.cellX.toInt()}, ${pin.cellY.toInt()})", fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
-                                        Text("• ${pin.explorationState.name}", fontSize = 10.sp, color = when(pin.explorationState) {
+                                        Text("(${pin.cellX.toInt()}, ${pin.cellY.toInt()})", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                                        Text("• ${pin.explorationState.name}", fontSize = 12.sp, color = when(pin.explorationState) {
                                             MapPinExplorationState.EXPLORED -> MaterialTheme.colorScheme.outline
                                             MapPinExplorationState.DISCOVERED -> MaterialTheme.colorScheme.primary
                                             MapPinExplorationState.UNKNOWN -> MaterialTheme.colorScheme.tertiary
@@ -946,7 +946,7 @@ private fun SidePanelPinsTab(
                                                 )
                                                 Text(
                                                     text = "${tables.size} tabla${if (tables.size > 1) "s" else ""} • $rolledCount/${tables.size} tiradas",
-                                                    fontSize = 9.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = if (isAllRolled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                                 )
@@ -957,7 +957,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onTogglePinLocked(pin.id) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -969,7 +969,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onToggleStickyPin(pin.id) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PushPin,
@@ -981,7 +981,7 @@ private fun SidePanelPinsTab(
 
                                 IconButton(
                                     onClick = { onFocusPinCoordinates(pin.cellX, pin.cellY) },
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.MyLocation,

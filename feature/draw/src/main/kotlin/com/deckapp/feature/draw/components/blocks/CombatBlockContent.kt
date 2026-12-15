@@ -215,7 +215,7 @@ fun CombatBlockContent(
             FilledIconButton(
                 onClick = onNextTurn,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = meta.color),
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(Icons.Default.SkipNext, contentDescription = "Siguiente Turno", tint = MaterialTheme.colorScheme.onPrimary)
             }
@@ -338,14 +338,14 @@ fun CombatBlockContent(
                                     }
                                     Text(
                                         text = "${participant.data.currentHp} HP",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                         color = hpCol,
                                         fontWeight = FontWeight.Bold
                                     )
                                 } else {
                                     Text(
                                         text = "PJ",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                         color = MaterialTheme.colorScheme.tertiary,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -454,25 +454,25 @@ fun CombatBlockContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(
                         onClick = onOpenTracker,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, "Abrir tracker", tint = meta.color)
                     }
                     IconButton(
                         onClick = { showAddPlayerDialog = true },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.PersonAdd, "Añadir PJ", tint = meta.color)
                     }
                     IconButton(
                         onClick = onNextTurn,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.SkipNext, "Siguiente turno", tint = meta.color)
                     }
                     IconButton(
                         onClick = { showConfirmEndCombat = true },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(Icons.Default.DeleteForever, "Terminar encuentro", tint = MaterialTheme.colorScheme.error)
                     }
@@ -611,7 +611,7 @@ fun CombatBlockContent(
                                     ) {
                                         FilledTonalIconButton(
                                             onClick = { onApplyDamage(creature.id, -1) },
-                                            modifier = Modifier.size(28.dp),
+                                            modifier = Modifier.size(48.dp),
                                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = MaterialTheme.ttrpgColors.damageContainer,
                                                 contentColor = MaterialTheme.ttrpgColors.onDamageContainer
@@ -621,7 +621,7 @@ fun CombatBlockContent(
                                         }
                                         FilledTonalIconButton(
                                             onClick = { onApplyDamage(creature.id, 1) },
-                                            modifier = Modifier.size(28.dp),
+                                            modifier = Modifier.size(48.dp),
                                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = MaterialTheme.ttrpgColors.healingContainer,
                                                 contentColor = MaterialTheme.ttrpgColors.onHealingContainer
@@ -644,7 +644,7 @@ fun CombatBlockContent(
                                     )
                                     IconButton(
                                         onClick = { onRemovePlayer(participant.data.id) },
-                                        modifier = Modifier.size(28.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
@@ -929,22 +929,22 @@ private fun ActiveTurnPanel(
                     val sign = if (bonus >= 0) "+$bonus" else "$bonus"
                     SuggestionChip(
                         onClick = { onDiceClicked("1d20$sign") },
-                        label = { Text("Iniciativa ($sign)", fontSize = 11.sp) },
+                        label = { Text("Iniciativa ($sign)", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d20") },
-                        label = { Text("Ataque 1d20", fontSize = 11.sp) },
+                        label = { Text("Ataque 1d20", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d6") },
-                        label = { Text("Daño 1d6", fontSize = 11.sp) },
+                        label = { Text("Daño 1d6", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                     SuggestionChip(
                         onClick = { onDiceClicked("1d8") },
-                        label = { Text("Daño 1d8", fontSize = 11.sp) },
+                        label = { Text("Daño 1d8", fontSize = 12.sp) },
                         modifier = Modifier.height(28.dp)
                     )
                 }
@@ -1027,7 +1027,7 @@ private fun ActiveTurnPanel(
                             FilterChip(
                                 selected = isActive,
                                 onClick = { onToggleCondition(creature.id, cond) },
-                                label = { Text(cond.toSpanish(), fontSize = 10.sp) },
+                                label = { Text(cond.toSpanish(), fontSize = 12.sp) },
                                 modifier = Modifier.height(28.dp)
                             )
                         }
@@ -1037,7 +1037,7 @@ private fun ActiveTurnPanel(
                                 FilterChip(
                                     selected = true,
                                     onClick = { onToggleCondition(creature.id, cond) },
-                                    label = { Text(cond.toSpanish(), fontSize = 10.sp) },
+                                    label = { Text(cond.toSpanish(), fontSize = 12.sp) },
                                     modifier = Modifier.height(28.dp)
                                 )
                             }

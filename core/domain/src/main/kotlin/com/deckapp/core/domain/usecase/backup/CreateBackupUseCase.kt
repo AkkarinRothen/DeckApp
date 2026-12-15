@@ -5,6 +5,7 @@ import com.deckapp.core.domain.repository.FileRepository
 import com.deckapp.core.domain.repository.backup.BackupRepository
 import com.deckapp.core.model.backup.BackupCounts
 import com.deckapp.core.model.backup.BackupManifest
+import com.deckapp.core.model.DatabaseSchemaVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -19,7 +20,7 @@ class CreateBackupUseCase @Inject constructor(
      * Orquesta la creación del backup completo.
      * @param outputUri La URI donde el usuario eligió guardar el ZIP.
      */
-    suspend operator fun invoke(outputUri: Uri): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend operator fun invoke(outputUri: Uri, appVersion: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             // 1. Extraer todos los datos desde la DB en un DTO gigante (independiente de Room)
             val fullBackup = backupRepository.createFullBackupDto()
@@ -30,9 +31,9 @@ class CreateBackupUseCase @Inject constructor(
             // 3. Crear el manifiesto con los metadatos y conteos
             val manifest = BackupManifest(
                 version = 1,
-                appVersion = "1.0.0", // TODO: Podría extraerse dinámicamente
+                appVersion = appVersion,
                 deviceModel = android.os.Build.MODEL,
-                dbVersion = 44, // Match con DeckAppDatabase.version
+                dbVersion = DatabaseSchemaVersion.CURRENT,
                 counts = BackupCounts(
                     decks = fullBackup.decks.size,
                     cards = fullBackup.cards.size,

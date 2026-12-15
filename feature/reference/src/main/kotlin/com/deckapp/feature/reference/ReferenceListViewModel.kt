@@ -2,6 +2,7 @@ package com.deckapp.feature.reference
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.deckapp.core.domain.repository.ReferenceRepository
 import com.deckapp.core.domain.repository.ManualRepository
@@ -44,13 +45,14 @@ class ReferenceListViewModel @Inject constructor(
     private val manualRepository: ManualRepository,
     private val installStarterPackUseCase: InstallStarterPackUseCase,
     private val removeStarterPackUseCase: RemoveStarterPackUseCase,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val _searchQuery = MutableStateFlow("")
-    private val _activeFilters = MutableStateFlow(setOf<String>())
-    private val _activePage = MutableStateFlow(0)
+    private val _searchQuery = savedStateHandle.getStateFlow("query", "")
+    private val _activeFilters = savedStateHandle.getStateFlow("systems", arrayListOf<String>()).map { it.toSet() }
+    private val _activePage = savedStateHandle.getStateFlow("page", 0)
     private val _showStarterPackDialog = MutableStateFlow(false)
 
     val uiState: StateFlow<ReferenceListUiState> = combine(
@@ -94,6 +96,7 @@ class ReferenceListViewModel @Inject constructor(
         val packsInfo = availableAssets.filter { it.endsWith(".json") }.map { fileName ->
             val displayName = when (fileName) {
                 "choir_of_flesh.json" -> "Choir of Flesh (El Coro de la Carne)"
+                "sandbox_generator.json" -> "Sandbox Generator (Compendio Íntegro)"
                 "story_engine_deck_of_worlds.json" -> "The Story Engine: Deck of Worlds"
                 "story_engine_deck_of_worlds_expansions.json" -> "The Story Engine: Deck of Worlds (Expansiones)"
                 "new_story_engine.json" -> "The Story Engine: New Story Engine (Expansiones)"
@@ -127,16 +130,16 @@ class ReferenceListViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ReferenceListUiState(isLoading = true))
 
     fun onSearchQueryChanged(query: String) {
-        _searchQuery.value = query
+        savedStateHandle["query"] = query
     }
 
     fun toggleSystemFilter(system: String) {
-        val current = _activeFilters.value
-        _activeFilters.value = if (current.contains(system)) current - system else current + system
+        val current = savedStateHandle.get<ArrayList<String>>("systems").orEmpty().toSet()
+        savedStateHandle["systems"] = ArrayList(if (system in current) current - system else current + system)
     }
 
     fun setPage(page: Int) {
-        _activePage.value = page
+        savedStateHandle["page"] = page.coerceIn(0, 2)
     }
 
     fun setShowStarterPackDialog(show: Boolean) {
@@ -179,6 +182,18 @@ class ReferenceListViewModel @Inject constructor(
 
     fun deleteTable(id: Long) {
         viewModelScope.launch { referenceRepository.deleteReferenceTable(id) }
+    }
+
+    suspend fun textForSharing(id: Long, isRule: Boolean): String? {
+        if (isRule) return referenceRepository.getRuleById(id)?.let { "${it.title}\n\n${it.content}" }
+        return referenceRepository.getReferenceTableWithRows(id)?.let { table ->
+            buildString {
+                appendLine(table.name)
+                if (table.description.isNotBlank()) appendLine(table.description)
+                appendLine(table.columns.joinToString(" | ") { it.header })
+                table.rows.forEach { appendLine(it.cells.joinToString(" | ")) }
+            }
+        }
     }
 
     fun deleteRule(id: Long) {

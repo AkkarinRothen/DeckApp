@@ -46,13 +46,32 @@ class SettingsRepositoryImpl @Inject constructor(
     private val generalPreferencesFlow = MutableStateFlow(
         GeneralPreferences(
             startPage = runCatching {
-                StartPage.valueOf(prefs.getString("start_page", "LIBRARY")!!)
-            }.getOrDefault(StartPage.LIBRARY),
+                StartPage.valueOf(prefs.getString("start_page", "SESSIONS")!!)
+            }.getOrDefault(StartPage.SESSIONS),
             keepScreenOn = prefs.getBoolean("keep_screen_on", true),
             hapticsEnabled = prefs.getBoolean("haptics_enabled", true),
             textScale = prefs.getFloat("text_scale", 1f).takeIf { it.isFinite() }?.coerceIn(1f, 1.3f) ?: 1f
         )
     )
+
+    private fun loadFavoriteDeckIds(): Set<Long> {
+        if (prefs.contains("favorite_deck_ids")) {
+            return prefs.getStringSet("favorite_deck_ids", emptySet()).orEmpty().mapNotNull(String::toLongOrNull).toSet()
+        }
+        val migrated = prefs.all.entries.asSequence().filter { it.key.startsWith("board_session_") }
+            .flatMap { entry -> BoardMemoryCodec.decode(entry.value as? String).playmatSurfaces.asSequence() }
+            .flatMap { it.favoriteDeckIds.asSequence() }.toSet()
+        prefs.edit().putStringSet("favorite_deck_ids", migrated.mapTo(linkedSetOf()) { it.toString() }).apply()
+        return migrated
+    }
+    private val favoriteDeckIdsFlow = MutableStateFlow(loadFavoriteDeckIds())
+    override fun getFavoriteDeckIds() = favoriteDeckIdsFlow.value
+    override fun observeFavoriteDeckIds() = favoriteDeckIdsFlow.asStateFlow()
+    override fun setFavoriteDeckIds(ids: Set<Long>) {
+        val valid = ids.filterTo(linkedSetOf()) { it > 0L }
+        prefs.edit().putStringSet("favorite_deck_ids", valid.mapTo(linkedSetOf()) { it.toString() }).apply()
+        favoriteDeckIdsFlow.value = valid
+    }
 
     override fun getGeneralPreferences() = generalPreferencesFlow.value
     override fun observeGeneralPreferences() = generalPreferencesFlow.asStateFlow()

@@ -446,6 +446,8 @@ class BoardDelegate(
                     id = System.currentTimeMillis() + index,
                     sessionId = sessionId,
                     type = spec.type,
+                    resourceId = spec.resourceId,
+                    titleOverride = spec.titleOverride,
                     position = index,
                     size = spec.size,
                     displayMode = spec.displayMode,
@@ -454,7 +456,21 @@ class BoardDelegate(
             }
             val filtered = _uiState.value.fullBoardItems.filterNot { it.boardView == currentView }
             val merged = filtered + newItems
-            commitBoardState(merged, undoLabel = "aplicar plantilla ${template.name}", snackbar = "Plantilla ${template.name} aplicada")
+            val templateLabel = when (template) {
+                SessionBoardTemplatePreset.EXPLORATION -> "Exploración"
+                SessionBoardTemplatePreset.NARRATIVE -> "Narrativa"
+                SessionBoardTemplatePreset.COMBAT -> "Combate"
+                SessionBoardTemplatePreset.CHOIR_EXPLORATION -> "Choir: Exploración"
+                SessionBoardTemplatePreset.CHOIR_INCURSION -> "Choir: Incursión"
+                SessionBoardTemplatePreset.CHOIR_COMBAT -> "Choir: Combate"
+                SessionBoardTemplatePreset.CHOIR_SETTLEMENT -> "Choir: Asentamiento"
+                SessionBoardTemplatePreset.SANDBOX_HEX_CRAWL -> "Sandbox: Hexágonos y Región"
+                SessionBoardTemplatePreset.SANDBOX_URBAN -> "Sandbox: Asentamientos y Ciudad"
+                SessionBoardTemplatePreset.SANDBOX_DUNGEON -> "Sandbox: Mazmorras y Guaridas"
+                SessionBoardTemplatePreset.SANDBOX_FACTIONS_WIZARDRY -> "Sandbox: Facciones y Magia"
+                else -> "Plantilla personalizada"
+            }
+            commitBoardState(merged, undoLabel = "aplicar plantilla $templateLabel", snackbar = "Plantilla $templateLabel aplicada")
         }
     }
 
@@ -645,8 +661,21 @@ class BoardDelegate(
     private data class BoardTemplateSpec(
         val type: SessionBoardItemType,
         val size: SessionBoardItemSize,
-        val displayMode: String? = null
+        val displayMode: String? = null,
+        val resourceId: Long? = null,
+        val titleOverride: String? = null
     )
+
+    private fun findChoirTableId(tableName: String): Long? {
+        val candidates = (_uiState.value.tablesInSession + _uiState.value.allTables).distinctBy { it.id }
+        return candidates.firstOrNull { it.name.equals(tableName, true) }?.id
+            ?: candidates.firstOrNull { it.name.contains(tableName, true) || tableName.contains(it.name, true) }?.id
+            ?: candidates.firstOrNull {
+                val normT = tableName.lowercase()
+                val normN = it.name.lowercase()
+                normT.split(" ").filter { w -> w.length > 4 }.any { word -> word in normN }
+            }?.id
+    }
 
     private fun boardTemplateSpecs(template: SessionBoardTemplatePreset): List<BoardTemplateSpec> = when (template) {
         SessionBoardTemplatePreset.EXPLORATION -> listOf(
@@ -672,6 +701,80 @@ class BoardDelegate(
             BoardTemplateSpec(SessionBoardItemType.NOTES, SessionBoardItemSize.M, "compact"),
             BoardTemplateSpec(SessionBoardItemType.NPCS, SessionBoardItemSize.M, null),
             BoardTemplateSpec(SessionBoardItemType.REFERENCE, SessionBoardItemSize.M, "search")
+        )
+        SessionBoardTemplatePreset.CHOIR_EXPLORATION -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.NOTES, SessionBoardItemSize.M, "compact", titleOverride = "Diario y Raciones"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Tipo de Punto"), "1. Generar Nuevo Punto (1d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Hitos en Ruinas"), "2a. Hito en Ruinas (si d6: 1-3)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Rasgos Naturales Apocalípticos"), "2b. Rasgo Natural (si d6: 4)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Consecuencias del Viaje por Mácula"), "2c. Viaje por Mácula (si d6: 5)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Encuentro en Incursión"), "3. Llegada y Encuentro (1d10: 1-5)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Supervivientes del Páramo"), "4. Supervivientes del Páramo"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Complicaciones de Escena"), "5. Complicaciones de Ruta")
+        )
+        SessionBoardTemplatePreset.CHOIR_INCURSION -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.CLOCK, SessionBoardItemSize.S, null, titleOverride = "Reloj de Incursión (15 Acciones)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Terreno Peligroso en Incursión"), "1. Terreno Peligroso"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Lugares en Ruinas y Hallazgos"), "2. Hallazgos y PdI"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Tabla de Rapiña (Scavenging)"), "3. Rapiña en el Nodo"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Tabla de Botín (Looting)"), "4. Botín y Reliquias"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Colapso Mental"), "5. Colapso Mental")
+        )
+        SessionBoardTemplatePreset.CHOIR_COMBAT -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.COMBAT, SessionBoardItemSize.L, "live", titleOverride = "Combate Táctico"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Terreno de Combate: Número de Elementos"), "1a. Elementos de Terreno"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Características de Terreno de Combate"), "1b. Rasgos de Terreno"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("IA Enemiga: Selección de Objetivo"), "2. IA: Selección de Objetivo"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Criaturas de la Carne"), "3. Amenazas de la Carne"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Heridas: Daño Contundente"), "4a. Heridas Contundentes"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Heridas: Cortante y Perforante"), "4b. Heridas Cortantes/Perforantes"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Heridas: Ácido y Carne"), "4c. Heridas Ácido/Carne")
+        )
+        SessionBoardTemplatePreset.CHOIR_SETTLEMENT -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.NOTES, SessionBoardItemSize.M, "expanded", titleOverride = "Recursos y Construcción"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Eventos de Asentamiento (Refugio)"), "1. Evento de Regreso (1d100)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Ciudadanos Notables del Refugio"), "2. Ciudadanos Notables"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Comercio de Recursos y Precios"), "3. Mercado y Precios"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("El Precio del Coro"), "4. El Precio del Coro"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Dones de los Deshechos"), "5. Dones de los Deshechos")
+        )
+        SessionBoardTemplatePreset.SANDBOX_HEX_CRAWL -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.NOTES, SessionBoardItemSize.M, "compact", titleOverride = "Notas del Mapa Hexagonal"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Tirada de Bioma Inicial"), "1. Bioma Inicial (d10)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Bioma de Hexágonos Siguientes"), "2. Hexágonos Adyacentes (d10)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Características y Puntos de Interés"), "3. Rasgo del Hexágono (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Categoría Principal de Landmark"), "4. Tipo de Landmark (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Encuentros Aleatorios Salvajes"), "5. Encuentro en el Páramo (2d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Eventos de Reino y Facciones"), "6. Evento de Reino (d12)")
+        )
+        SessionBoardTemplatePreset.SANDBOX_URBAN -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Presencia y Forma del Río"), "1. Curso de Agua (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Tipo de Asentamiento Urbano"), "2. Tamaño y Puntos Focales (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Punto Focal Principal"), "3. Punto Focal Principal (d8)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Categoría de Punto Focal Secundario"), "4. Punto Focal Secundario (d10)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Generador de Nombres de Asentamientos"), "5. Nombre del Asentamiento (d30)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Generador de Tabernas: Menú y Bebida"), "6. Taberna y Posada"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Escudos de Armas: Carga y Símbolo"), "7. Blasón y Heráldica")
+        )
+        SessionBoardTemplatePreset.SANDBOX_DUNGEON -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Corte Transversal y Arquitectura de Mazmorra"), "1. Disposición de Mazmorra (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Generador de Secciones de Mazmorra"), "2. Habitaciones y Pasillos (d20)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Trampas de Mazmorra"), "3. Trampa Activa (d12)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Naturaleza de la Guarida"), "4. Naturaleza de la Guarida (d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Ubicación de la Guarida"), "5. Ubicación de la Guarida (d12)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Generador de Dragones: Color y Tipo"), "6. Guardián Épico")
+        )
+        SessionBoardTemplatePreset.SANDBOX_FACTIONS_WIZARDRY -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Rango de Nobleza y Tamaño del Dominio"), "1. Rango Nobiliario y Dominio (d20)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Respeto del Juramento Feudal"), "2. Lealtad Feudal (2d6)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Causa del Conflicto en Áreas Disputadas"), "3. Disputa Territorial (d10)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Sustantivo para Nombre de Torre"), "4a. Torre de Mago (Sustantivo d20)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Adjetivo Inicial para Nombre de Torre"), "4b. Torre de Mago (Adjetivo d20)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Complemento \"de...\" para Torre de Mago"), "4c. Torre de Mago (Complemento d20)"),
+            BoardTemplateSpec(SessionBoardItemType.TABLE, SessionBoardItemSize.M, "live", findChoirTableId("Especie de Familiar"), "5. Familiar Arcano (d20)")
+        )
+        else -> listOf(
+            BoardTemplateSpec(SessionBoardItemType.NOTES, SessionBoardItemSize.M, "compact")
         )
     }
 

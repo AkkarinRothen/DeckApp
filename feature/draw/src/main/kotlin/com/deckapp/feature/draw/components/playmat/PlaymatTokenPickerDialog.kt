@@ -283,7 +283,7 @@ private fun NpcTokenPickerRow(
                 )
                 Text(
                     text = "${npc.maxHp} PV  •  CA ${npc.armorClass}" + (if (npc.isMonster) "  •  Monstruo" else ""),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -291,7 +291,7 @@ private fun NpcTokenPickerRow(
             // Botón añadir
             FilledTonalIconButton(
                 onClick = onSelect,
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,

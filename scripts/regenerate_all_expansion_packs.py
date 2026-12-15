@@ -423,7 +423,29 @@ def process_single_expansion(cfg: dict, card_id_counter: list, face_id_counter: 
     print(f"  Extracted {len(cards_dto)} cards for {cfg['name_es']}")
 
     # Deck definition
-    cover_uri = f"file:///android_asset/starter_packs/{pack_key}/cards/{prefix}_001.webp"
+    dow_cover_keys = {
+        "cartographic_arctic": "arctic",
+        "cartographic_coastlines": "coastlines",
+        "cartographic_deserts": "deserts",
+        "creative_adventure_prompts": "adventure",
+        "creative_culture_keyholes": "culture",
+        "creative_lore_fragments": "lore",
+        "genre_fantasy": "fantasy",
+        "genre_horror": "horror",
+        "genre_scifi": "scifi"
+    }
+    nse_cover_keys = {
+        "nse_boosters": "boosters",
+        "nse_backstories": "backstories",
+        "nse_mystery": "mystery",
+        "nse_unique_items": "unique_items"
+    }
+    if pack_key in dow_cover_keys:
+        cover_uri = f"file:///android_asset/starter_packs/deck_of_worlds/covers/{dow_cover_keys[pack_key]}.webp"
+    elif pack_key in nse_cover_keys:
+        cover_uri = f"file:///android_asset/starter_packs/new_story_engine/covers/{nse_cover_keys[pack_key]}.webp"
+    else:
+        cover_uri = f"file:///android_asset/starter_packs/{pack_key}/cards/{prefix}_001.webp"
     default_back_uri = f"file:///android_asset/starter_packs/{pack_key}/cards/{list(saved_backs)[0]}" if saved_backs else None
 
     deck_dto = {

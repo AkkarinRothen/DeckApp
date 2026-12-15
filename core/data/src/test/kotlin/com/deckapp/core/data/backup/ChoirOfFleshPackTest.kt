@@ -49,6 +49,12 @@ class ChoirOfFleshPackTest {
         val whisperTable = pack.randomTables.find { it.name.contains("Susurro") }
         assertNotNull("Debe incluir la tabla Susurro de Condenación", whisperTable)
 
+        val pointTypeTable = pack.randomTables.find { it.name.contains("Tipo de Punto") }
+        assertNotNull("Debe incluir la tabla Tipo de Punto (Generación de Nuevos Puntos)", pointTypeTable)
+        assertEquals("1d6", pointTypeTable?.rollFormula)
+        val pointTypeEntries = pack.tableEntries.filter { it.tableId == pointTypeTable?.id }
+        assertEquals("Debe tener 4 entradas (1-3 Hito, 4 Rasgo, 5 Corrupción, 6 Bifurcación)", 4, pointTypeEntries.size)
+
         // 4. Verificación de Criaturas Oficiales (Bestiario completo: 30 criaturas)
         assertEquals("Debe incluir exactamente 30 criaturas oficiales", 30, pack.npcs.size)
         assertTrue("Todas las criaturas deben estar marcadas como monstruos", pack.npcs.all { it.isMonster })

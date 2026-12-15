@@ -35,8 +35,8 @@ fun GeneralPreferencesCard(preferences: GeneralPreferences, section: String, onC
                                 RadioButton(selected = preferences.startPage == page, onClick = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(when (page) {
-                                    StartPage.LIBRARY -> "Biblioteca"
-                                    StartPage.SESSIONS -> "Sesiones"
+                                    StartPage.LIBRARY -> "Mazos"
+                                    StartPage.SESSIONS -> "Jugar"
                                     StartPage.REFERENCES -> "Referencias"
                                 })
                             }

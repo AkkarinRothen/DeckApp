@@ -52,6 +52,8 @@ import com.deckapp.core.model.CardContentMode
 import com.deckapp.core.model.CardFace
 import com.deckapp.core.model.ContentZone
 import com.deckapp.core.ui.components.MarkdownText
+import com.deckapp.core.ui.components.ComfortReadingDialog
+import com.deckapp.core.ui.components.ReadingPage
 import com.deckapp.core.ui.components.MarkdownToolbar
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material.icons.filled.Check
@@ -66,6 +68,16 @@ fun CardViewScreen(
     viewModel: CardViewViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val readingCards by viewModel.readingCards.collectAsStateWithLifecycle()
+    var showComfortReading by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (showComfortReading && uiState.card != null) {
+        val pages = readingCards.ifEmpty { listOf(uiState.card!!) }.filter { it.isRevealed }.map { card ->
+            ReadingPage(card.id.toString(), card.title,
+                card.activeFace.zones.joinToString("\n\n") { it.text },
+                if (card.isReversed) card.activeFace.reversedImagePath ?: card.activeFace.imagePath else card.activeFace.imagePath)
+        }
+        ComfortReadingDialog(pages, uiState.card!!.id.toString(), onDismiss = { showComfortReading = false })
+    }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -259,6 +271,9 @@ fun CardViewScreen(
                         )
                     }
                     else -> Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+
+                    TextButton(onClick = { showComfortReading = true }, enabled = card.isRevealed,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Lectura cómoda · anterior / siguiente") }
 
                     // ── Área de imagen ────────────────────────────────────────────
                     Box(

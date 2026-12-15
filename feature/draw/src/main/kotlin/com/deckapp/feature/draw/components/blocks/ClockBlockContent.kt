@@ -212,7 +212,7 @@ fun ClockBlockContent(
                 FilledTonalIconButton(
                     onClick = { if (clock.progress > 0) onTickClock(clock.id, -1) },
                     enabled = clock.progress > 0 && milestones.isEmpty(),
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(Icons.Default.Remove, contentDescription = "-1", modifier = Modifier.size(16.dp))
                 }
@@ -244,7 +244,7 @@ fun ClockBlockContent(
                 FilledTonalIconButton(
                     onClick = { if (!clock.isCompleted) onTickClock(clock.id, 1) },
                     enabled = !clock.isCompleted && milestones.isEmpty(),
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "+1", modifier = Modifier.size(16.dp))
                 }

@@ -111,7 +111,7 @@ fun CardItem(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }

@@ -240,7 +240,7 @@ fun TacticalMapView(
                 // Acceso directo a calibrar grilla
                 IconButton(
                     onClick = { showCalibrationDialog = true },
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.GridOn,
@@ -352,7 +352,7 @@ fun TacticalMapView(
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             modifier = Modifier.height(26.dp)
                         ) {
-                            Text("Cancelar", fontSize = 11.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                            Text("Cancelar", fontSize = 12.sp, color = MaterialTheme.colorScheme.onErrorContainer)
                         }
                     }
                 }

@@ -8,7 +8,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,7 +57,7 @@ fun PlaymatDiceOverlay(
             shadowElevation = 14.dp,
             modifier = Modifier
                 .padding(16.dp)
-                .widthIn(max = 340.dp)
+                .widthIn(max = 420.dp)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -86,7 +88,7 @@ fun PlaymatDiceOverlay(
 
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
@@ -99,8 +101,8 @@ fun PlaymatDiceOverlay(
                 // Botones rápidos de dados poliédricos
                 val diceList = listOf(4, 6, 8, 10, 12, 20, 100)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     diceList.forEach { sides ->
                         FilledTonalButton(
@@ -112,14 +114,14 @@ fun PlaymatDiceOverlay(
                             },
                             contentPadding = PaddingValues(0.dp),
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(48.dp)
                                 .shadow(2.dp, CircleShape),
                             shape = CircleShape
                         ) {
                             Text(
                                 text = "d$sides",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = if (sides == 100) 8.sp else 10.sp,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = if (sides == 100) 12.sp else 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             )
@@ -144,7 +146,7 @@ fun PlaymatDiceOverlay(
                             Column {
                                 Text(
                                     text = "Resultado (${lastFormula})",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                                 )
                                 Text(
@@ -163,7 +165,7 @@ fun PlaymatDiceOverlay(
                                     onDismiss()
                                 },
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                modifier = Modifier.height(34.dp)
+                                modifier = Modifier.height(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.PushPin,
@@ -173,7 +175,7 @@ fun PlaymatDiceOverlay(
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = "Fijar a Mesa",
-                                    style = MaterialTheme.typography.labelSmall
+                                    style = MaterialTheme.typography.labelMedium
                                 )
                             }
                         }

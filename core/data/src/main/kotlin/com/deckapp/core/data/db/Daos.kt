@@ -50,6 +50,32 @@ interface CardStackDao {
 
 @Dao
 interface CardDao {
+    @Query("SELECT * FROM cards WHERE id = :id")
+    suspend fun getRecoveryCard(id: Long): CardEntity?
+
+    @Insert
+    suspend fun insertRecoveryEvent(event: DrawEventEntity)
+
+    @Query("SELECT MAX(timestamp) FROM draw_events WHERE sessionId = :sessionId")
+    suspend fun latestRecoveryTimestamp(sessionId: Long): Long?
+
+    @Transaction
+    suspend fun restorePlaymatCards(sessionId: Long, states: List<com.deckapp.core.model.PlaymatCardState>) {
+        // Use increasing timestamps so discard markers remain later than return markers.
+        val now = maxOf(System.currentTimeMillis(), (latestRecoveryTimestamp(sessionId) ?: 0L) + 1L)
+        states.forEach { saved ->
+            val card = getRecoveryCard(saved.cardId) ?: return@forEach
+            if (card.stackId != saved.stackId) return@forEach
+            updateCard(card.copy(isDrawn = saved.isDrawn, sortOrder = saved.sortOrder,
+                currentRotation = saved.rotation, currentFaceIndex = saved.faceIndex,
+                isReversed = saved.isReversed, isRevealed = saved.isRevealed, lastDrawnAt = saved.lastDrawnAt))
+            insertRecoveryEvent(DrawEventEntity(sessionId = sessionId, cardId = card.id,
+                action = "SHUFFLE_BACK", metadata = "Recuperar mesa", timestamp = now))
+            if (saved.isDiscarded && !saved.isDrawn) insertRecoveryEvent(DrawEventEntity(
+                sessionId = sessionId, cardId = card.id, action = "DISCARD", metadata = "Recuperar mesa",
+                timestamp = now + 1))
+        }
+    }
     @Update
     suspend fun updateCard(card: CardEntity)
     @Query("SELECT * FROM cards WHERE stackId = :stackId ORDER BY sortOrder ASC")
@@ -115,7 +141,8 @@ interface CardDao {
 
     /**
      * Cartas en la pila de descarte de la sesión.
-     * = cartas con un evento DISCARD en esta sesión, después del último RESET,
+     * = cartas con un evento DISCARD posterior a la última devolución aplicable a
+     *   esa carta o mazo (incluidos los eventos históricos de toda la pila),
      *   que actualmente no están en mano (isDrawn = 0).
      */
     @Query("""
@@ -127,7 +154,16 @@ interface CardDao {
               AND de.timestamp > COALESCE(
                   (SELECT MAX(de2.timestamp) FROM draw_events de2
                    WHERE de2.sessionId = :sessionId 
-                     AND de2.action IN ('RESET', 'SHUFFLE_BACK')),
+                     AND de2.action IN ('RESET', 'SHUFFLE_BACK')
+                     AND (
+                         de2.cardId = c.id OR
+                         (de2.cardId IS NULL AND (
+                             de2.metadata = '' OR
+                             de2.metadata = 'Toda la pila' OR
+                             de2.metadata = 'Mazo: ' || c.stackId OR
+                             REPLACE(de2.metadata, ' ', '') = '{"deckId":' || c.stackId || '}'
+                         ))
+                     )),
                   0
               )
         )
@@ -244,6 +280,9 @@ interface SessionDao {
 
     @Query("UPDATE sessions SET status = 'COMPLETED', endedAt = :endedAt WHERE id = :sessionId")
     suspend fun endSession(sessionId: Long, endedAt: Long)
+
+    @Query("UPDATE sessions SET summary = :summary WHERE id = :sessionId")
+    suspend fun updateSessionSummary(sessionId: Long, summary: String)
 
     @Query("UPDATE sessions SET status = :status WHERE id = :sessionId")
     suspend fun updateSessionStatus(sessionId: Long, status: String)

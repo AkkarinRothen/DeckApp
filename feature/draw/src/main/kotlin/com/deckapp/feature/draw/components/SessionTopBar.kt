@@ -47,6 +47,7 @@ fun SessionTopBar(
     onShowDiceRoller: () -> Unit,
     onHistoryClick: () -> Unit,
     onOpenSessionConfig: () -> Unit,
+    onToggleCleanTableMode: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val showChoirButtons = session?.gameSystems?.any { it.contains("Choir", ignoreCase = true) } == true
@@ -103,7 +104,7 @@ fun SessionTopBar(
             AnimatedVisibility(visible = canUndo) {
                 IconButton(
                     onClick = onUndo,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Undo,
@@ -217,7 +218,7 @@ fun SessionTopBar(
                 ) {
                     IconButton(
                         onClick = { onSetMainViewMode(SessionViewMode.BOARD) },
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = if (mainViewMode == SessionViewMode.BOARD) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -225,7 +226,7 @@ fun SessionTopBar(
 
                     IconButton(
                         onClick = { onSetMainViewMode(SessionViewMode.PLAYMAT) },
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = if (mainViewMode == SessionViewMode.PLAYMAT) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -233,7 +234,7 @@ fun SessionTopBar(
 
                     IconButton(
                         onClick = { onSetMainViewMode(SessionViewMode.TACTICAL) },
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = if (mainViewMode == SessionViewMode.TACTICAL) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -241,7 +242,7 @@ fun SessionTopBar(
 
                     IconButton(
                         onClick = { onSetMainViewMode(SessionViewMode.MAP) },
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = if (mainViewMode == SessionViewMode.MAP) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -250,7 +251,7 @@ fun SessionTopBar(
                     IconButton(
                         onClick = { onSetMainViewMode(SessionViewMode.MYTHIC_LOG) },
                         enabled = linkedMythicSession != null,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = if (mainViewMode == SessionViewMode.MYTHIC_LOG) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -261,7 +262,7 @@ fun SessionTopBar(
             // Búsqueda Rápida Spotlight
             IconButton(
                 onClick = onOpenSpotlight,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(DeckIcons.Search, contentDescription = "Búsqueda Rápida Spotlight", modifier = Modifier.size(20.dp))
             }
@@ -269,7 +270,7 @@ fun SessionTopBar(
             // Lanzador de Dados Rápido
             IconButton(
                 onClick = onShowDiceRoller,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(DeckIcons.Dice, contentDescription = "Lanzador de dados", modifier = Modifier.size(20.dp))
             }
@@ -278,7 +279,7 @@ fun SessionTopBar(
             Box {
                 IconButton(
                     onClick = { showOverflowMenu = true },
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(Icons.Default.MoreVert, contentDescription = "Más opciones", modifier = Modifier.size(20.dp))
                 }
@@ -287,6 +288,15 @@ fun SessionTopBar(
                     expanded = showOverflowMenu,
                     onDismissRequest = { showOverflowMenu = false }
                 ) {
+                    DropdownMenuItem(
+                        text = { Text("Activar Mesa limpia") },
+                        leadingIcon = { Icon(Icons.Default.Fullscreen, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            onToggleCleanTableMode()
+                        }
+                    )
+                    HorizontalDivider()
                     DropdownMenuItem(
                         text = { Text("Encuadre de Escena") },
                         leadingIcon = { Icon(Icons.Default.HistoryEdu, contentDescription = null) },

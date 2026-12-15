@@ -121,7 +121,7 @@ fun DeckCoverCard(
                     Box(modifier = Modifier.fillMaxSize()) {
                         if (deck.coverImagePath != null) {
                             AsyncImage(
-                                model = File(deck.coverImagePath ?: ""),
+                                model = com.deckapp.core.ui.util.toCoilModel(deck.coverImagePath),
                                 contentDescription = deck.name,
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
@@ -199,7 +199,7 @@ fun DeckCoverCard(
                     )
                     IconButton(
                         onClick = onAddToSession,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         enabled = !deck.isArchived
                     ) {
                         Icon(
@@ -212,7 +212,7 @@ fun DeckCoverCard(
                         Box {
                             IconButton(
                                 onClick = { menuExpanded = true },
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     Icons.Default.MoreVert,

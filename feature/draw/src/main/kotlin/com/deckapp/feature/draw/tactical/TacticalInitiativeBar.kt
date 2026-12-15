@@ -133,7 +133,7 @@ fun TacticalInitiativeBar(
                                 Text(
                                     text = creature.name.take(1).uppercase(),
                                     color = Color.White,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -171,12 +171,12 @@ fun TacticalInitiativeBar(
                                 ) {
                                     Text(
                                         text = "${creature.currentHp}/${creature.maxHp} HP",
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         color = if (creature.currentHp <= creature.maxHp * 0.25f) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline
                                     )
                                     Text(
                                         text = "· CA ${creature.armorClass}",
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.outline
                                     )
                                 }
@@ -192,7 +192,7 @@ fun TacticalInitiativeBar(
             if (onPreviousTurn != null) {
                 IconButton(
                     onClick = onPreviousTurn,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.SkipPrevious,
@@ -219,7 +219,7 @@ fun TacticalInitiativeBar(
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = "Siguiente",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
                 )

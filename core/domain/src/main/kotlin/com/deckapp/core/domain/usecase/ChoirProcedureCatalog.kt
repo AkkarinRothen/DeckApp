@@ -61,25 +61,32 @@ object ChoirProcedureCatalog {
             ChoirProcedure.EXPLORATION -> when (id) {
                 "arrival" -> step(id, "Comprobar encuentro al entrar", "Cada entrada en un punto exige 1d10, aunque ya lo hubieras visitado. Con 1–5, consulta Encuentros; con 6–10, elige la siguiente acción.",
                     "Encuentro, si corresponde; después elegir una acción.", 5,
-                    listOf(a("arrival_roll", "Confirmar d10"), a("at_action", "Ya estoy en el punto; elegir acción")), 10, ref = "Ayuda 5 · manual p. 102")
+                    listOf(a("arrival_roll", "Confirmar d10"), a("at_action", "Ya estoy en el punto; elegir acción")), 10,
+                    tables = listOf("Encuentro en Incursión", "Supervivientes del Páramo"), ref = "Ayuda 5 · manual p. 102")
                 "encounter" -> step(id, "Resolver el encuentro", "Consulta la tabla de Encuentros. Resuelve la situación; si hay combate, completa también sus consecuencias antes de volver. Esta llegada exterior no gasta acciones de incursión.",
-                    "Elegir una acción de exploración.", 5, listOf(a("encounter_done", "Encuentro resuelto")), tables = listOf("Encuentros de exploración exterior"), ref = "Ayuda 5 · manual p. 102")
+                    "Elegir una acción de exploración.", 5, listOf(a("encounter_done", "Encuentro resuelto")),
+                    tables = listOf("Encuentro en Incursión", "Criaturas de la Carne", "Sirvientes del Coro", "Supervivientes del Páramo"), ref = "Ayuda 5 · manual p. 102")
                 "action" -> step(id, "Elegir acción de exploración", "Un día tiene cuatro turnos. Viajar, cazar/recolectar, descansar o reunir rumores ocupa un turno. El contador se actualiza al completar la acción.",
                     "Resolver la acción elegida y revisar necesidades al terminar el día.", 5,
-                    listOf(a("travel", "Viajar"), a("forage", "Cazar / recolectar"), a("rest", "Descansar"), a("rumors", "Reunir rumores")))
+                    listOf(a("travel", "Viajar"), a("forage", "Cazar / recolectar"), a("rest", "Descansar"), a("rumors", "Reunir rumores")),
+                    tables = listOf("Complicaciones de Escena"))
                 "destination" -> step(id, "Elegir destino del viaje", "Puedes ir a un punto conocido o generar uno conectado con 1d6: 1–3 hito en ruinas, 4 rasgo natural, 5 área de corrupción y 6 bifurcación. Generar no realiza una tirada de encuentro todavía.",
                     "Describir el destino, llegar y comprobar el encuentro.", 5,
-                    listOf(a("known", "Llegué a un punto conocido"), a("new_point", "Confirmar d6 de nuevo punto")), 6, ref = "Ayuda 5 · manual pp. 100–101")
+                    listOf(a("known", "Llegué a un punto conocido"), a("new_point", "Confirmar d6 de nuevo punto")), 6,
+                    tables = listOf("Tipo de Punto (Generación de Nuevos Puntos)", "Hitos en Ruinas", "Rasgos Naturales Apocalípticos"), ref = "Ayuda 5 · manual pp. 100–101")
                 "landmark" -> step(id, "Describir el hito en ruinas", "Consulta la tabla de Hitos en Ruinas y anota el destino. Después confirma la llegada: se consume un turno y se comprueba encuentro.",
-                    "Comprobar encuentro al entrar.", 5, listOf(a("arrived", "Llegué al punto")), tables = listOf("Hitos en Ruinas"), ref = "Ayuda 5 · manual p. 100")
+                    "Comprobar encuentro al entrar.", 5, listOf(a("arrived", "Llegué al punto")),
+                    tables = listOf("Hitos en Ruinas", "Lugares en Ruinas y Hallazgos"), ref = "Ayuda 5 · manual p. 100")
                 "natural" -> step(id, "Describir el rasgo natural", "Consulta Rasgos Naturales, anota el destino y confirma la llegada.", "Comprobar encuentro al entrar.", 5,
                     listOf(a("arrived", "Llegué al punto")), tables = listOf("Rasgos Naturales Apocalípticos"), ref = "Ayuda 5 · manual p. 101")
                 "fork" -> step(id, "Generar los dos caminos", "Una bifurcación genera dos caminos con sus propios puntos, no un punto adicional. Resuelve ambos destinos con las referencias y anota el camino elegido. No se gasta otro turno por cada tirada de generación.",
                     "Llegar al destino elegido y comprobar encuentro; si hay corrupción, resolver su travesía.", 5,
-                    listOf(a("arrived", "Llegué al destino elegido"), a("corruption", "El camino cruza corrupción")))
+                    listOf(a("arrived", "Llegué al destino elegido"), a("corruption", "El camino cruza corrupción")),
+                    tables = listOf("Tipo de Punto (Generación de Nuevos Puntos)", "Hitos en Ruinas", "Rasgos Naturales Apocalípticos", "Complicaciones de Escena"))
                 "corruption" -> step(id, "Atravesar el área de corrupción", "La travesía tiene un coste fijo de tres turnos, que sustituye el turno ordinario de este viaje. Determina la fuente, sigue la Mancha (0–5), resuelve los eventos y consulta la consecuencia final. Revisa comida y sueño si cambia el día. La ayuda contiene indicaciones distintas sobre la frecuencia de eventos: coteja el manual antes de resolverlos.",
                     "Registrar tres turnos de travesía y comprobar encuentro al alcanzar el destino.", 5,
-                    listOf(a("corruption_done", "Travesía y necesidades resueltas")), ref = "Ayuda 5 · manual pp. 103–105")
+                    listOf(a("corruption_done", "Travesía y necesidades resueltas")),
+                    tables = listOf("Consecuencias del Viaje por Mácula", "Corrupción de la Carne", "Corrupción del Coro"), ref = "Ayuda 5 · manual pp. 103–105")
                 "forage" -> step(id, "Cazar y recolectar", "Resuelve una prueba media de INT con la regla de pruebas dinámicas. Si tienes éxito obtienes 1d4+1 raciones. Aquí marcas el resultado; no se inventa un objetivo numérico.",
                     "Con éxito, determinar las raciones; con fallo, completar el turno.", 5,
                     listOf(a("forage_success", "Tuve éxito"), a("forage_fail", "Fallé")), ref = "Ayudas 3 y 5 · manual p. 43")
@@ -89,24 +96,29 @@ object ChoirProcedureCatalog {
                 "rest" -> step(id, "Resolver descanso y equipo", "Un turno permite dormir, recuperarte o gestionar el inventario. Dormir al menos seis horas al día evita Fatigado. Aplica la recuperación correspondiente con su regla; este paso no cura Trauma ni Angustia por sí solo.",
                     "Completar el turno y revisar las necesidades del día cuando corresponda.", 5, listOf(a("rest_done", "Descanso resuelto")))
                 "rumors" -> step(id, "Reunir rumores", "Resuelve una prueba media de PRE: con éxito ganas dos rumores; con fallo ganas uno. Anótalos en la ficha antes de confirmar.",
-                    "Completar el turno de exploración.", 5, listOf(a("rumors_success", "Éxito: anoté 2 rumores"), a("rumors_fail", "Fallo: anoté 1 rumor")), ref = "Ayudas 3 y 5 · manual p. 43")
+                    "Completar el turno de exploración.", 5, listOf(a("rumors_success", "Éxito: anoté 2 rumores"), a("rumors_fail", "Fallo: anoté 1 rumor")),
+                    tables = listOf("Ganchos de Empresa", "Supervivientes del Páramo"), ref = "Ayudas 3 y 5 · manual p. 43")
                 "day_end" -> step(id, "Revisar comida y sueño", "Finalizaste los cuatro turnos del día. Cada criatura debe comer al menos una ración y dormir al menos seis horas. Revisa las condiciones Hambriento y Fatigado si corresponde y aplica sus efectos manualmente.",
                     "Comenzar el día siguiente y elegir acción.", 5, listOf(a("day_done", "Necesidades y condiciones revisadas")))
                 else -> null
             }
             ChoirProcedure.INCURSION_SETUP -> when (id) {
                 "rumors" -> step(id, "Generar una localización", "Gasta 10 rumores para generar una localización. El descuento se realiza en tu ficha; confirma aquí cuando esté hecho.",
-                    "Preparar el trazado con la hoja de Incursion Grid.", 6, listOf(a("rumors_spent", "Ya gasté 10 rumores")))
+                    "Preparar el trazado con la hoja de Incursion Grid.", 6, listOf(a("rumors_spent", "Ya gasté 10 rumores")),
+                    tables = listOf("Lugares en Ruinas y Hallazgos"))
                 "layout" -> step(id, "Preparar la grilla", "Usa Incursion Grid para generar el trazado de la localización. Puedes abrir el tablero de incursión desde aquí y volver sin perder el paso.",
-                    "Tirar 1d8 para situar la zona de extracción.", 6, listOf(a("layout_done", "Trazado preparado")))
+                    "Tirar 1d8 para situar la zona de extracción.", 6, listOf(a("layout_done", "Trazado preparado")),
+                    tables = listOf("Lugares en Ruinas y Hallazgos"))
                 "extraction" -> step(id, "Situar la extracción", "Tira 1d8 y marca esa zona de extracción en tu grilla. El resultado queda guardado en la guía.",
                     "Situar dos áreas distintas de terreno peligroso.", 6, listOf(a("extraction", "Confirmar zona de extracción")), 8)
                 "hazard_one", "hazard_two" -> step(id, "Situar terreno peligroso ${p.hazardousNodes.size + 1}/2", "Tira 1d8. Las dos áreas peligrosas deben ser diferentes entre sí. La extracción puede compartir zona: la ayuda no lo prohíbe.",
                     if (id == "hazard_one") "Situar la segunda área peligrosa." else "Preparar cinco puntos de interés.", 6,
-                    listOf(a("hazard", "Confirmar área peligrosa")), 8, ref = "Ayuda 6 · manual p. 111")
+                    listOf(a("hazard", "Confirmar área peligrosa")), 8,
+                    tables = listOf("Terreno Peligroso en Incursión"), ref = "Ayuda 6 · manual p. 111")
                 "poi" -> step(id, "Preparar punto de interés ${p.pointsPrepared + 1}/5", "Consulta Puntos de Interés y colócalos en orden: de arriba abajo y de izquierda a derecha. Anota cada resultado en la grilla antes de confirmarlo.",
                     if (p.pointsPrepared < 4) "Preparar el siguiente punto de interés." else "Iniciar con 15 acciones de incursión.", 6,
-                    listOf(a("poi", "Punto de interés colocado")))
+                    listOf(a("poi", "Punto de interés colocado")),
+                    tables = listOf("Lugares en Ruinas y Hallazgos", "Tabla de Botín (Looting)"))
                 "ready" -> if (p.incursionPrepared) step(id, "Incursión ya iniciada", "Esta preparación ya inició una incursión. Puedes retomarla con sus ${p.incursionActions} acciones restantes. Para otra localización usa Reiniciar este procedimiento y completa una preparación nueva.",
                     "Retomar el paso guardado de la incursión.", 6, listOf(a("continue_incursion", "Continuar incursión existente")))
                     else step(id, "Incursión preparada", "Comprueba extracción ${p.extractionNode}, terrenos peligrosos ${p.hazardousNodes.joinToString()} y los cinco puntos de interés. Iniciar establece 15 acciones para esta incursión.",
@@ -119,26 +131,46 @@ object ChoirProcedureCatalog {
                     else "Moverse entre puntos, combatir, registrar un punto o recoger su recompensa cuesta 1 acción cada uno. Otras oportunidades pueden tener un coste propio. Con 0 acciones antes de alcanzar extracción, la ayuda indica la muerte: comprueba la situación antes de continuar.",
                     "Resolver la acción y volver a esta elección, o completar la extracción.", 6,
                     if (!p.incursionPrepared) listOf(a("prepare", "Preparar nueva incursión"), a("resume", "Cargar acciones restantes"))
-                    else listOf(a("move", "Moverse · 1 acción"), a("fight", "Combatir · 1 acción"), a("scavenge", "Registrar punto · 1 acción"), a("loot", "Recoger recompensa · 1 acción"), a("opportunity", "Otra oportunidad"), a("extract", "Estoy en la zona de extracción")))
+                    else listOf(a("move", "Moverse · 1 acción"), a("fight", "Combatir · 1 acción"), a("scavenge", "Registrar punto · 1 acción"), a("loot", "Recoger recompensa · 1 acción"), a("opportunity", "Otra oportunidad"), a("extract", "Estoy en la zona de extracción")),
+                    tables = listOf("Terreno Peligroso en Incursión", "Tabla de Botín (Looting)", "Tabla de Rapiña (Scavenging)"))
                 "resume" -> step(id, "Retomar una incursión existente", "Introduce las acciones que realmente te quedan (0–15). No se descuentan rumores ni se regenera el mapa. Anota la zona de extracción en la grilla si aún no está marcada.",
                     "Elegir acción con el contador restaurado.", 6, listOf(a("resume_actions", "Confirmar acciones restantes")), 15, counter = true)
                 "opportunity" -> step(id, "Coste de la oportunidad", "Introduce el coste indicado por el punto de interés (0–15). La guía no deduce ese coste del nombre de la oportunidad.",
                     "Descontar el coste y resolver la oportunidad.", 6, listOf(a("opportunity_cost", "Confirmar coste")), 15, counter = true)
                 "resolve_move" -> step(id, "Resolver la llegada al punto", "El coste del movimiento ya se descontó. Actualiza tu posición en la grilla. Si entraste en terreno peligroso, consulta su tabla antes de continuar. Resuelve el contenido del punto.",
-                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Llegada y terreno resueltos")), ref = "Ayuda 6 · manual p. 111")
+                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Llegada y terreno resueltos")),
+                    tables = listOf("Terreno Peligroso en Incursión"), ref = "Ayuda 6 · manual p. 111")
                 "resolve_fight" -> step(id, "Resolver el combate y sus consecuencias", "El coste de combatir ya se descontó una vez, no una vez por ronda. Sigue el procedimiento de Combate y, al terminar, Heridas y Trauma. La prueba de Angustia puede interrumpir este paso.",
-                    "Volver a elegir acción de incursión.", 4, listOf(a("action_done", "Combate y consecuencias resueltos")), ref = "Ayudas 3–4 y 6 · manual p. 61")
-                "resolve_scavenge", "resolve_loot", "resolve_opportunity" -> step(id, "Resolver la acción del punto", "El coste ya se descontó. Resuelve el registro, la recompensa u oportunidad según el punto de interés y anota los cambios en tu ficha o inventario. Registrar y recoger recompensa son acciones distintas.",
-                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Acción resuelta y anotada")))
+                    "Volver a elegir acción de incursión.", 4, listOf(a("action_done", "Combate y consecuencias resueltos")),
+                    tables = listOf("Criaturas de la Carne", "Sirvientes del Coro", "Dificultad del Encuentro"), ref = "Ayudas 3–4 y 6 · manual p. 61")
+                "resolve_scavenge" -> step(id, "Resolver registro del punto", "El coste ya se descontó. Tira en la Tabla de Rapiña para encontrar suministros o componentes.",
+                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Acción resuelta y anotada")),
+                    tables = listOf("Tabla de Rapiña (Scavenging)"))
+                "resolve_loot" -> step(id, "Resolver botín del punto", "El coste ya se descontó. Tira en la Tabla de Botín para recolectar el tesoro o reliquias del punto.",
+                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Acción resuelta y anotada")),
+                    tables = listOf("Tabla de Botín (Looting)"))
+                "resolve_opportunity" -> step(id, "Resolver oportunidad del punto", "El coste ya se descontó. Resuelve la oportunidad según el punto de interés y anota los cambios.",
+                    "Elegir otra acción de incursión.", 6, listOf(a("action_done", "Acción resuelta y anotada")),
+                    tables = listOf("Lugares en Ruinas y Hallazgos", "Complicaciones de Escena"))
                 "extraction" -> step(id, "Confirmar extracción", "Confirma que alcanzaste la zona de extracción. Si se agotaron las acciones antes de llegar, resuelve la consecuencia indicada en la ayuda. Este botón no concede botín, recuperación ni bonificaciones.",
                     "Consultar la fase de asentamiento al regresar.", 6, listOf(a("extracted", "Llegué y completé la extracción")))
                 "finished" -> step(id, "Incursión finalizada", "El regreso activa los seis pasos de la fase de asentamiento. Consulta la ayuda 2. Para otra incursión inicia una preparación nueva desde el índice.",
-                    "Escala, mantenimiento, descontento/renombre, recursos, mejoras y evento.", 2, emptyList())
+                    "Escala, mantenimiento, descontento/renombre, recursos, mejoras y evento.", 2, emptyList(),
+                    tables = listOf("Eventos de Asentamiento (Refugio)", "Ciudadanos Notables del Refugio"))
                 else -> null
             }
             else -> {
                 val info = info(active)
-                step("reference", info.title, referenceText(active), "Puedes volver al procedimiento que estabas siguiendo desde el índice.", info.sheet, emptyList(), ref = info.reference)
+                val refTables = when (active) {
+                    ChoirProcedure.COMBAT -> listOf("IA Enemiga: Selección de Objetivo", "IA Enemiga: Sin Heridas Mayores", "Terreno de Combate: Número de Elementos", "Características de Terreno de Combate", "Dificultad del Encuentro")
+                    ChoirProcedure.AFTERMATH -> listOf("Heridas: Daño Contundente", "Heridas: Cortante y Perforante", "Heridas: Fuego y Sagrado", "Heridas: Ácido y Carne")
+                    ChoirProcedure.SETTLEMENT -> listOf("Eventos de Asentamiento (Refugio)", "Ciudadanos Notables del Refugio", "Comercio de Recursos y Precios")
+                    ChoirProcedure.CORRUPTION -> listOf("Consecuencias del Viaje por Mácula", "Corrupción de la Carne", "Corrupción del Coro")
+                    ChoirProcedure.CHARACTER -> listOf("El Ancla (Pecado Capital)", "Fragmento del Viejo Mundo", "Susurro de Condenación y Misión", "Antigua Ocupación", "Estigmas del Abismo", "Desventajas de Personaje")
+                    ChoirProcedure.SETTLEMENT_SETUP -> listOf("Generador de Nombres de Asentamiento", "Ciudadanos Notables del Refugio")
+                    else -> emptyList()
+                }
+                step("reference", info.title, referenceText(active), "Puedes volver al procedimiento que estabas siguiendo desde el índice.", info.sheet, emptyList(), tables = refTables, ref = info.reference)
             }
         }
     }

@@ -246,7 +246,7 @@ private fun MicrosettingSlotDetailCard(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onRotate, enabled = rotations.size > 1, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onRotate, enabled = rotations.size > 1, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "Siguiente opción",
@@ -254,7 +254,7 @@ private fun MicrosettingSlotDetailCard(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-                    IconButton(onClick = onRedraw, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = onRedraw, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Default.Casino,
                             contentDescription = "Redibujar carta",
@@ -298,7 +298,7 @@ private fun MicrosettingSlotDetailCard(
                         Text(
                             text = label,
                             color = Color.White,
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
@@ -333,13 +333,13 @@ private fun MicrosettingSlotDetailCard(
                                 Text(
                                     text = orientationLabels[index],
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = if (isActive) slotColor else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = cueText.ifBlank { "Ver imagen" },
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                                     fontStyle = if (isActive) FontStyle.Italic else FontStyle.Normal,
                                     color = if (isActive) slotColor else MaterialTheme.colorScheme.onSurface,

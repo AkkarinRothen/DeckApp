@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.deckapp.core.model.*
+import com.deckapp.feature.draw.model.state.PlaymatSelectionAction
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +41,11 @@ fun PlaymatToolbar(
     onAddStickyNote: () -> Unit,
     onOpenQuickDraw: () -> Unit,
     onManageDecks: (() -> Unit)? = null,
+    onArrangePlaymat: (() -> Unit)? = null,
+    isPreparationMode: Boolean = true,
+    onTogglePreparationMode: (() -> Unit)? = null,
+    onManageCameraViews: (() -> Unit)? = null,
+    onComfortSettings: (() -> Unit)? = null,
     onOpenTokenPicker: (() -> Unit)? = null,
     onOpenClockCreator: (() -> Unit)? = null,
     onOpenTacticalSettings: (() -> Unit)? = null,
@@ -49,16 +57,26 @@ fun PlaymatToolbar(
     onToggleSessionDrawer: (() -> Unit)? = null,
     isSessionDrawerOpen: Boolean = false,
     onManageGroups: (() -> Unit)? = null,
+    onManageZones: (() -> Unit)? = null,
+    onManageLayouts: (() -> Unit)? = null,
     isGroupSelectionMode: Boolean = false,
     selectedGroupMemberCount: Int = 0,
+    selectedMemberIds: Set<String> = emptySet(),
+    onTransformSelected: ((PlaymatSelectionAction) -> Unit)? = null,
     onToggleGroupSelection: (() -> Unit)? = null,
     onCreateSelectedGroup: (() -> Unit)? = null,
     onToggleMinimap: (() -> Unit)? = null,
     isMinimapOpen: Boolean = false,
     onSearch: (() -> Unit)? = null,
+    canUndoPlaymatChange: Boolean = false,
+    canRedoPlaymatChange: Boolean = false,
+    onUndoPlaymatChange: (() -> Unit)? = null,
+    onRedoPlaymatChange: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val toolbarScrollState = rememberScrollState()
+    var showHelp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (showHelp) PlaymatHelpDialog(onDismiss = { showHelp = false })
     val toolbarScope = rememberCoroutineScope()
     var showSurfaceMenu by remember { mutableStateOf(false) }
     var showWorldMenu by remember { mutableStateOf(false) }
@@ -81,34 +99,88 @@ fun PlaymatToolbar(
         Box(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(toolbarScrollState)
-                .padding(start = 8.dp, end = 38.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 8.dp, end = 56.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            IconButton(onClick = { showHelp = true }, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.HelpOutline, "Guía del playmat") }
+            if (isGroupSelectionMode && selectedGroupMemberCount == 0) {
+                Text("Tocá piezas para seleccionarlas", style = MaterialTheme.typography.labelMedium)
+            }
             if (onSearch != null) {
-                FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Search, contentDescription = "Buscar piezas", modifier = Modifier.size(16.dp))
+                FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Search, contentDescription = "Buscar piezas", modifier = Modifier.size(20.dp))
                 }
             }
+            if (onUndoPlaymatChange != null) {
+                FilledTonalIconButton(
+                    onClick = onUndoPlaymatChange,
+                    enabled = canUndoPlaymatChange,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Deshacer movimiento", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onRedoPlaymatChange != null) {
+                FilledTonalIconButton(
+                    onClick = onRedoPlaymatChange,
+                    enabled = canRedoPlaymatChange,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Rehacer movimiento", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onArrangePlaymat != null) {
+                FilledTonalIconButton(onClick = onArrangePlaymat, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.AutoFixHigh, contentDescription = "Acomodar la mesa", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onTogglePreparationMode != null) {
+                FilledTonalIconButton(onClick = onTogglePreparationMode, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        if (isPreparationMode) Icons.Default.PlayArrow else Icons.Default.Build,
+                        contentDescription = if (isPreparationMode) "Pasar a modo Jugar" else "Volver a modo Preparar",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            if (onManageCameraViews != null) {
+                FilledTonalIconButton(onClick = onManageCameraViews, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.CenterFocusStrong, contentDescription = "Vistas guardadas", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onComfortSettings != null) IconButton(onClick = onComfortSettings, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.Settings, "Mesa y turnos · destino y pantalla")
+            }
             if (onManageGroups != null) {
-                FilledTonalIconButton(onClick = onManageGroups, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.FolderCopy, contentDescription = "Grupos", modifier = Modifier.size(16.dp))
+                FilledTonalIconButton(onClick = onManageGroups, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.FolderCopy, contentDescription = "Grupos", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onManageZones != null) {
+                FilledTonalIconButton(onClick = onManageZones, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.CropFree, contentDescription = "Zonas de la mesa", modifier = Modifier.size(20.dp))
+                }
+            }
+            if (onManageLayouts != null) {
+                FilledTonalIconButton(onClick = onManageLayouts, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.DashboardCustomize, contentDescription = "Disposiciones", modifier = Modifier.size(20.dp))
                 }
             }
             if (onToggleMinimap != null) {
-                FilledTonalIconButton(onClick = onToggleMinimap, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Explore, contentDescription = if (isMinimapOpen) "Cerrar vista general" else "Abrir vista general", modifier = Modifier.size(16.dp))
+                FilledTonalIconButton(onClick = onToggleMinimap, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Explore, contentDescription = if (isMinimapOpen) "Cerrar vista general" else "Abrir vista general", modifier = Modifier.size(20.dp))
                 }
             }
             if (onToggleGroupSelection != null) {
                 FilledTonalButton(
                     onClick = onToggleGroupSelection,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.height(48.dp)
                 ) {
                     Icon(if (isGroupSelectionMode) Icons.Default.Close else Icons.Default.SelectAll, null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (isGroupSelectionMode) "Cancelar" else "Seleccionar", style = MaterialTheme.typography.labelSmall)
+                    Text(if (isGroupSelectionMode) "Listo" else "Seleccionar", style = MaterialTheme.typography.labelMedium)
                 }
             }
             if (isGroupSelectionMode && onCreateSelectedGroup != null) {
@@ -116,21 +188,58 @@ fun PlaymatToolbar(
                     onClick = onCreateSelectedGroup,
                     enabled = selectedGroupMemberCount > 0,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                    modifier = Modifier.height(32.dp)
-                ) { Text("Agrupar ($selectedGroupMemberCount)", style = MaterialTheme.typography.labelSmall) }
+                    modifier = Modifier.height(48.dp)
+                ) { Text("Agrupar ($selectedGroupMemberCount)", style = MaterialTheme.typography.labelMedium) }
+            }
+            if (isGroupSelectionMode && selectedMemberIds.size >= 2 && onTransformSelected != null) {
+                var showSelectionActions by remember { mutableStateOf(false) }
+                Box {
+                    FilledTonalIconButton(onClick = { showSelectionActions = true }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Tune, contentDescription = "Acciones de selección", modifier = Modifier.size(20.dp))
+                    }
+                    DropdownMenu(expanded = showSelectionActions, onDismissRequest = { showSelectionActions = false }) {
+                        val options = listOf(
+                            PlaymatSelectionAction.ALIGN_LEFT to "Alinear a la izquierda",
+                            PlaymatSelectionAction.ALIGN_CENTER_X to "Centrar horizontalmente",
+                            PlaymatSelectionAction.ALIGN_RIGHT to "Alinear a la derecha",
+                            PlaymatSelectionAction.ALIGN_TOP to "Alinear arriba",
+                            PlaymatSelectionAction.ALIGN_CENTER_Y to "Centrar verticalmente",
+                            PlaymatSelectionAction.ALIGN_BOTTOM to "Alinear abajo",
+                            PlaymatSelectionAction.DISTRIBUTE_HORIZONTAL to "Repartir horizontalmente",
+                            PlaymatSelectionAction.DISTRIBUTE_VERTICAL to "Repartir verticalmente",
+                            PlaymatSelectionAction.ROTATE_CARDS to "Girar cartas 90°",
+                            PlaymatSelectionAction.FLIP_CARDS to "Voltear cartas"
+                        )
+                        options.forEach { (action, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = {
+                                onTransformSelected(action)
+                                showSelectionActions = false
+                            })
+                        }
+                    }
+                }
+            }
+            if (isGroupSelectionMode) {
+                Text(
+                    text = if (selectedGroupMemberCount == 0) "Toca piezas o arrastra un marco"
+                    else "Arrastra una seleccionada para moverlas juntas",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
             }
             // --- Selector de Mesa Activa ---
             Box {
                 FilledTonalButton(
                     onClick = { showSurfaceMenu = true },
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.height(48.dp)
                 ) {
                     Icon(Icons.Default.Layers, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = activeSurface.name,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         maxLines = 1
                     )
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -142,7 +251,7 @@ fun PlaymatToolbar(
                 ) {
                     Text(
                         text = "Mesas en Sesión",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -194,7 +303,7 @@ fun PlaymatToolbar(
                 OutlinedButton(
                     onClick = { showWorldMenu = true },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    modifier = Modifier.height(32.dp),
+                    modifier = Modifier.height(48.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = if (activeSurface.gridType != PlaymatGridType.NONE || activeSurface.customImageUri != null) {
                             Color(0xFF00E5FF)
@@ -203,9 +312,9 @@ fun PlaymatToolbar(
                         }
                     )
                 ) {
-                    Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Mundo", style = MaterialTheme.typography.labelSmall)
+                    Text("Mundo", style = MaterialTheme.typography.labelMedium)
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(14.dp))
                 }
 
@@ -219,7 +328,7 @@ fun PlaymatToolbar(
                 ) {
                     Text(
                         text = "🌍 Entorno y Atmósfera",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -342,11 +451,11 @@ fun PlaymatToolbar(
                 OutlinedButton(
                     onClick = { showEntitiesMenu = true },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.height(48.dp)
                 ) {
-                    Icon(Icons.Default.Widgets, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Default.Widgets, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Entidades", style = MaterialTheme.typography.labelSmall)
+                    Text("Entidades", style = MaterialTheme.typography.labelMedium)
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(14.dp))
                 }
 
@@ -356,7 +465,7 @@ fun PlaymatToolbar(
                 ) {
                     Text(
                         text = "🎭 Elementos en Mesa",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -419,11 +528,11 @@ fun PlaymatToolbar(
                 OutlinedButton(
                     onClick = { showMechanicsMenu = true },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.height(48.dp)
                 ) {
-                    Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Mesa", style = MaterialTheme.typography.labelSmall)
+                    Text("Mesa", style = MaterialTheme.typography.labelMedium)
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(14.dp))
                 }
 
@@ -433,7 +542,7 @@ fun PlaymatToolbar(
                 ) {
                     Text(
                         text = "🎲 Mecánicas de Juego",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -485,12 +594,12 @@ fun PlaymatToolbar(
             // 1. Robar Directo
             IconButton(
                 onClick = onOpenQuickDraw,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.AddCard,
                     contentDescription = "Robar Carta",
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(22.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -499,12 +608,12 @@ fun PlaymatToolbar(
             if (onToggleSessionDrawer != null) {
                 IconButton(
                     onClick = onToggleSessionDrawer,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoStories,
                         contentDescription = "Bitácora y Notas",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(22.dp),
                         tint = if (isSessionDrawerOpen) Color(0xFF00E5FF) else MaterialTheme.colorScheme.primary
                     )
                 }
@@ -514,12 +623,12 @@ fun PlaymatToolbar(
             if (onToggleZenMode != null) {
                 IconButton(
                     onClick = onToggleZenMode,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Spa,
                         contentDescription = "Modo Zen",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(22.dp),
                         tint = Color(0xFF81C784)
                     )
                 }
@@ -538,12 +647,12 @@ fun PlaymatToolbar(
                             toolbarScrollState.animateScrollTo(destination)
                         }
                     },
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         if (toolbarScrollState.value == 0) Icons.Default.MoreHoriz else Icons.Default.FirstPage,
                         contentDescription = if (toolbarScrollState.value == 0) "Ver más herramientas" else "Volver al inicio de herramientas",
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }

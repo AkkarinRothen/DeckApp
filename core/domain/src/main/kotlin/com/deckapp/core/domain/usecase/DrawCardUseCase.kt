@@ -28,8 +28,9 @@ class DrawCardUseCase @Inject constructor(
         drawMode: DrawMode,
         suit: String? = null
     ): Card? {
+        val discardedIds = cardRepository.getPiledCards(sessionId).first().mapTo(hashSetOf()) { it.id }
         val availableCards = cardRepository.getCardsForStack(deckId).first()
-            .filter { !it.isDrawn }
+            .filter { !it.isDrawn && it.id !in discardedIds }
             .filter { suit == null || it.suit == suit }
             .sortedBy { it.sortOrder }
 

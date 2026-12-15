@@ -55,7 +55,7 @@ La dependencia fluye en una sola dirección: `feature → domain ← data`. Ning
 
 ## Room — reglas de migración
 
-- La base de datos está en **versión 24**. No hay `fallbackToDestructiveMigration` en producción.
+- La base de datos está en **versión 49** (`DeckAppDatabase.kt`). No hay `fallbackToDestructiveMigration` en producción.
 - Cada cambio de esquema requiere: (1) nueva `MIGRATION_N_N+1` en `Migrations.kt`, (2) registrarla en `databaseBuilder` dentro de `DataModule.kt`, y (3) añadir el nuevo DAO con `@Provides` si aplica.
 - Las entidades FTS (`CardFtsEntity`, `RandomTableFtsEntity`, etc.) exigen que sus tablas virtuales se creen en la migración correspondiente.
 

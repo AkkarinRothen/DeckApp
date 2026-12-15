@@ -163,7 +163,7 @@ fun ChoirIncursionDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(statusMessage ?: "", style = MaterialTheme.typography.bodySmall, color = Color.White)
-                            IconButton(onClick = { statusMessage = null }, modifier = Modifier.size(24.dp)) {
+                            IconButton(onClick = { statusMessage = null }, modifier = Modifier.size(48.dp)) {
                                 Icon(Icons.Default.Close, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(16.dp))
                             }
                         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,7 +23,9 @@ fun ReferenceTableGrid(
     table: ReferenceTable,
     modifier: Modifier = Modifier
 ) {
-    var selectedCell by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var selectedRow by rememberSaveable(table.id) { mutableIntStateOf(-1) }
+    var selectedColumn by rememberSaveable(table.id) { mutableIntStateOf(-1) }
+    val selectedCell = if (selectedRow >= 0) selectedRow to selectedColumn else null
 
     val horizontalScrollState = rememberScrollState()
 
@@ -65,7 +68,7 @@ fun ReferenceTableGrid(
                                 Box(
                                     modifier = Modifier
                                         .width(120.dp * (table.columns.getOrNull(colIndex)?.widthWeight ?: 1f))
-                                        .clickable { selectedCell = rowIndex to colIndex }
+                                        .clickable { selectedRow = rowIndex; selectedColumn = colIndex }
                                         .padding(horizontal = 8.dp)
                                 ) {
                                     Text(
@@ -94,7 +97,7 @@ fun ReferenceTableGrid(
         CellExpandDialog(
             columnHeader = header,
             cellValue = value,
-            onDismiss = { selectedCell = null }
+            onDismiss = { selectedRow = -1; selectedColumn = -1 }
         )
     }
 }

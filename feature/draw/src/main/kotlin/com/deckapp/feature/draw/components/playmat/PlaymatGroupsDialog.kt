@@ -1,6 +1,8 @@
 package com.deckapp.feature.draw.components.playmat
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items as lazyItems
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,6 +13,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.deckapp.core.ui.components.ContextualHelpCard
+import com.deckapp.core.ui.components.HelpTopic
 import com.deckapp.core.model.*
 import com.deckapp.feature.draw.model.state.PlaymatActions
 
@@ -69,7 +73,8 @@ internal fun PlaymatGroupsDialog(
         onDismissRequest = onDismiss,
         title = { Text("Grupos del playmat") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ContextualHelpCard(HelpTopic.PILES)
                 Text("Grupos · ${surface.groups.size}", style = MaterialTheme.typography.titleSmall)
                 LazyColumn(Modifier.heightIn(max = 120.dp)) {
                     lazyItems(surface.groups, key = { "group:${it.id}" }) { group ->
@@ -94,6 +99,14 @@ internal fun PlaymatGroupsDialog(
                                     IconButton(onClick = { actions.onTogglePlaymatGroupLock(group.id) }) {
                                         Icon(if (group.isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
                                             if (group.isLocked) "Desbloquear grupo" else "Bloquear grupo")
+                                    }
+                                    if (group.memberIds.size >= 2 && group.memberIds.all { it.startsWith("card:") }) {
+                                        IconButton(onClick = { actions.onTogglePlaymatGroupCollapsed(group.id) }) {
+                                            Icon(
+                                                if (group.isCollapsed) Icons.Default.UnfoldMore else Icons.Default.Layers,
+                                                if (group.isCollapsed) "Desplegar pila" else "Apilar cartas"
+                                            )
+                                        }
                                     }
                                 }
                             },
