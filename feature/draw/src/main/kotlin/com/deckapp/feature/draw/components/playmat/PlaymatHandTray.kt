@@ -76,7 +76,7 @@ internal fun PlaymatHandTray(
                 .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable { onToggleVisible() }
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -100,8 +100,8 @@ internal fun PlaymatHandTray(
 
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(initialOffsetY = { it }),
-            exit = slideOutVertically(targetOffsetY = { it })
+            enter = if (LocalPlaymatOptions.current.quietEffects) androidx.compose.animation.EnterTransition.None else slideInVertically(initialOffsetY = { it }),
+            exit = if (LocalPlaymatOptions.current.quietEffects) androidx.compose.animation.ExitTransition.None else slideOutVertically(targetOffsetY = { it })
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -208,7 +208,7 @@ internal fun PlaymatHandTray(
                                 Button(
                                     onClick = { onPlaceOnPlaymat(card.id) },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                                    modifier = Modifier.height(28.dp)
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.VerticalAlignTop,

@@ -137,9 +137,10 @@ fun TablesTab(
             lastResult = uiState.lastResult?.takeIf { it.tableId == activeTable.id }
                 ?: uiState.sessionRollLog.firstOrNull { it.tableId == activeTable.id },
             recentResults = uiState.recentResults,
+            batchResults = uiState.lastBatchResults.filter { it.tableId == activeTable.id },
             isRolling = uiState.isRolling,
             autoRollOnOpen = uiState.autoRollOnOpen,
-            onRoll = { viewModel.rollTable(activeTable.id, sessionId) },
+            onRoll = { count -> viewModel.rollTable(activeTable.id, sessionId, count) },
             onSelectEntry = if (sessionId != null) {
                 { index: Int, die: Int? ->
                     viewModel.selectTableEntry(activeTable.id, index, sessionId, die)
@@ -149,6 +150,13 @@ fun TablesTab(
             onEdit = {
                 viewModel.closeTable()
                 onEditTable(activeTable.id)
+            },
+            onSendToNotes = if (sessionId != null) {
+                { tableName, text -> viewModel.logRollToNotes(tableName, text) }
+            } else null,
+            allTables = uiState.tables,
+            onSwitchTable = { targetTableId ->
+                viewModel.openTableForRoll(targetTableId)
             },
             onDismiss = { viewModel.closeTable() }
         )

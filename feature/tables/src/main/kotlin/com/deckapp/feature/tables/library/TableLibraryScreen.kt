@@ -70,9 +70,12 @@ fun TableLibraryScreen(
             table = uiState.activeTable!!,
             lastResult = uiState.lastResult,
             recentResults = emptyList<com.deckapp.core.model.TableRollResult>(), 
+            batchResults = uiState.lastBatchResults.filter { it.tableId == uiState.activeTable!!.id },
             isRolling = uiState.isRolling,
-            onRoll = { viewModel.rollTable(uiState.activeTable!!.id, sessionId = null) },
+            onRoll = { count -> viewModel.rollTable(uiState.activeTable!!.id, sessionId = null, count = count) },
             onExport = { /* Opcional */ },
+            allTables = uiState.tables,
+            onSwitchTable = { targetTableId -> viewModel.openTableForRoll(targetTableId) },
             onDismiss = { viewModel.closeTable() }
         )
     }

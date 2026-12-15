@@ -385,6 +385,11 @@ fun BoardBlockCard(
                     isCollapsed = item.isCollapsed,
                     isSaving = item.type == SessionBoardItemType.NOTES && isSavingNotes,
                     showSubtitle = item.size != SessionBoardItemSize.S,
+                    compactTitle = item.type == SessionBoardItemType.TABLE && (
+                        item.size == SessionBoardItemSize.S ||
+                            (compactInFolder && item.size != SessionBoardItemSize.L)
+                        ),
+                    onTitleClick = onOpen,
                     onExpand = { showExpanded = true },
                     onTogglePin = onTogglePin,
                     onToggleCollapse = onToggleCollapse,
@@ -394,6 +399,9 @@ fun BoardBlockCard(
 
                 // Summary
                 if (item.isCollapsed || isEditing) {
+                    val summaryModifier = if (!isEditing && item.type == SessionBoardItemType.TABLE) {
+                        Modifier.clickable(onClick = onOpen)
+                    } else Modifier
                     Text(
                         text = if (item.type == SessionBoardItemType.TABLE && pinnedTableRoll != null)
                             "Fijado: ${pinnedTableRoll.resolvedText}"
@@ -401,7 +409,8 @@ fun BoardBlockCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = summaryModifier
                     )
                 }
 

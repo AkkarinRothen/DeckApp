@@ -147,6 +147,7 @@ fun SessionBoardTab(
     onClearSubTableRoll: (Long, Long) -> Unit = { _, _ -> },
     sessionId: Long = 0L,
     isSidebarOpen: Boolean = false,
+    isCleanMode: Boolean = false,
     boardMythicChaos: Int = 5,
     boardMythicProbability: ProbabilityLevel = ProbabilityLevel.FIFTY_FIFTY,
     boardMythicLastResult: BoardMythicFateResult? = null,
@@ -245,6 +246,7 @@ fun SessionBoardTab(
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
+            if (!isCleanMode) {
             if (focusedGroupId != null) {
                 val focusedGroup = boardGroups.find { it.id == focusedGroupId }
                 Surface(
@@ -357,6 +359,7 @@ fun SessionBoardTab(
                         }
                     }
                 }
+            }
             }
 
             SessionBoardPagerContent(

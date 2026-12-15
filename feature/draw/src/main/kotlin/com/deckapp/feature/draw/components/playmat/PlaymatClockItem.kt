@@ -2,6 +2,8 @@ package com.deckapp.feature.draw.components.playmat
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -77,6 +79,7 @@ fun PlaymatClockItem(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
     val clockSize = 76.dp * zoom
 
     var localX by remember(clock.id, clock.x) { mutableFloatStateOf(clock.x) }
@@ -91,13 +94,14 @@ fun PlaymatClockItem(
     }
 
     val elevation by animateDpAsState(
-        targetValue = if (isDragging) 18.dp else if (isSelected) 10.dp else 4.dp,
+        targetValue = if (isDragging && !quietEffects) 18.dp else if (isSelected) 10.dp else 4.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "clockElevation"
     )
 
     val scale by animateFloatAsState(
-        targetValue = if (isDragging) 1.06f else 1.0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        targetValue = if (isDragging && !quietEffects) 1.06f else 1.0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "clockScale"
     )
 
@@ -160,55 +164,19 @@ fun PlaymatClockItem(
                         else Color(0xFF4A4B54),
                         shape = CircleShape
                     )
-                    .pointerInput(clock.id, zoom, isMovementEnabled, snapToGrid, gridType, cellSizeDp) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            var dragDetected = false
-                            val drag = awaitTouchSlopOrCancellation(down.id) { change, over ->
-                                change.consume()
-                                if (isMovementEnabled) {
-                                    localX += over.x / zoom
-                                    localY += over.y / zoom
-                                }
-                                dragDetected = true
-                            }
-
-                            if (drag != null || dragDetected) {
-                                isDragging = true
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                val currentPointerId = down.id
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val dragChange = event.changes.firstOrNull { it.id == currentPointerId }
-                                    if (dragChange == null || !dragChange.pressed) break
-                                    val delta = dragChange.position - dragChange.previousPosition
-                                    if (isMovementEnabled) {
-                                        localX += delta.x / zoom
-                                        localY += delta.y / zoom
-                                    }
-                                    dragChange.consume()
-                                }
-                                isDragging = false
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                if (isMovementEnabled) {
-                                    val finalX = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                        round(localX / cellSizeDp) * cellSizeDp
-                                    } else localX
-                                    val finalY = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                        round(localY / cellSizeDp) * cellSizeDp
-                                    } else localY
-                                    localX = finalX
-                                    localY = finalY
-                                    onMove(clock.id, finalX, finalY)
-                                } else {
-                                    localX = clock.x
-                                    localY = clock.y
-                                }
-                            } else {
-                                onClockClick()
-                            }
-                        }
-                    }
+                    .playmatPieceDrag(
+                id = "clock:${clock.id}", x = clock.x, y = clock.y, enabled = isMovementEnabled,
+                onDragging = { dragging -> isDragging = dragging;  },
+                onPreview = { x, y -> localX = x; localY = y },
+                onTap = { onClockClick() },
+                onCommit = { x, y ->
+                    val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                    val finalX = if (snap) round(x / cellSizeDp) * cellSizeDp else x
+                    val finalY = if (snap) round(y / cellSizeDp) * cellSizeDp else y
+                    localX = finalX; localY = finalY
+                    onMove(clock.id, finalX, finalY)
+                }
+            )
             ) {
                 // Dibujo de Cuñas y Segmentos del Reloj
                 Canvas(modifier = Modifier.fillMaxSize().padding(3.dp * zoom)) {

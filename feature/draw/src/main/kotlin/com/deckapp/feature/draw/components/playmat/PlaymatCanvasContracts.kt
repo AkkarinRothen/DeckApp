@@ -7,6 +7,7 @@ import com.deckapp.core.model.CardAspectRatio
 import com.deckapp.core.model.PlaymatConnection
 import com.deckapp.core.model.PlaymatCardPlacement
 import com.deckapp.core.model.PlaymatSurface
+import com.deckapp.core.model.PlaymatRecoveryPoint
 import com.deckapp.core.model.PlaymatTokenPlacement
 import com.deckapp.core.model.Npc
 import com.deckapp.core.model.SessionDeckRef
@@ -30,6 +31,7 @@ internal data class PlaymatSceneState(
     val cardsById: Map<Long, Card>,
     val endpointPositions: Map<String, Offset>,
     val piledCardsByDeck: Map<Long, List<Card>>,
+    val cardDragPreview: PlaymatCardDragPreview? = null,
     val currentTemplateSlots: List<TemplateSlotDef>,
     val actions: PlaymatActions
 )
@@ -37,6 +39,7 @@ internal data class PlaymatSceneState(
 /** Values used by floating controls and session panels. */
 internal data class PlaymatOverlayState(
     val activeSurface: PlaymatSurface,
+    val recoveryPoints: List<PlaymatRecoveryPoint> = emptyList(),
     val allSurfaces: List<PlaymatSurface>,
     val cameraX: Float,
     val cameraY: Float,
@@ -44,11 +47,15 @@ internal data class PlaymatOverlayState(
     val canvasBoundsInWindow: Rect,
     val handTrayBoundsInWindow: Rect,
     val handCardDrag: PlaymatHandCardDrag?,
+    val cardDragPreview: PlaymatCardDragPreview? = null,
     val isZenMode: Boolean,
     val showDiceOverlay: Boolean,
     val isSessionDrawerOpen: Boolean,
     val sessionDrawerTab: Int,
     val hand: List<Card>,
+    val pile: List<Card>,
+    val isPreparingTurn: Boolean,
+    val dropFeedback: String? = null,
     val showPlaymatHandTray: Boolean,
     val deckRefs: List<SessionDeckRef>,
     val deckNames: Map<Long, String>,
@@ -73,6 +80,7 @@ internal data class PlaymatOverlayState(
     val currentTemplateSlots: List<TemplateSlotDef>,
     val selectedCardPlacement: PlaymatCardPlacement?,
     val selectedCard: Card?,
+    val isCardDetailsPreviewVisible: Boolean = false,
     val isGroupSelectionMode: Boolean,
     val selectedGroupMemberIds: Set<String>,
     val selectedGroupMemberCount: Int,
@@ -124,11 +132,17 @@ internal data class PlaymatCanvasEvents(
     val onRulerPositionsChanged: (Offset?, Offset?) -> Unit,
     val onStickyNoteTextChanged: (String) -> Unit,
     val onResetCamera: () -> Unit,
+    val onSetCameraTransform: (Float, Float, Float) -> Unit,
+    val onCameraPanBy: (Float, Float) -> Unit,
     val onExportSnapshot: () -> Unit,
     val onHandCardDragChanged: (PlaymatHandCardDrag?) -> Unit,
     val onHandTrayBoundsChanged: (Rect) -> Unit,
     val onGroupSelectionModeChanged: (Boolean) -> Unit,
-    val onGroupSelectionFinished: () -> Unit
+    val onGroupSelectionFinished: () -> Unit,
+    val onShowCardDetailsPreviewChanged: (Boolean) -> Unit = {},
+    val onCardDragPreviewChanged: (PlaymatCardDragPreview?) -> Unit = {},
+    val onDropConfirmed: (String) -> Unit = {},
+    val onSelectAreaMembers: (Set<String>) -> Unit = {}
 )
 
 /** Temporary pointer state used to render and place a card dragged out of the hand tray. */
@@ -137,3 +151,32 @@ internal data class PlaymatHandCardDrag(
     val pointerInWindow: Offset,
     val grabFraction: Offset
 )
+
+internal data class PlaymatCardDragPreview(
+    val cardId: Long,
+    val pointerX: Float,
+    val pointerY: Float,
+    val dropWorldX: Float,
+    val dropWorldY: Float,
+    val labelOverride: String? = null
+)
+
+internal fun nextDeckDrawPosition(
+    surface: PlaymatSurface,
+    stackId: Long,
+    cardsById: Map<Long, Card>,
+    fallbackX: Float = 0f,
+    fallbackY: Float = 0f
+): Offset {
+    val deck = surface.decks.firstOrNull { it.stackId == stackId }
+    val drawnOnPlaymat = surface.cards.count { placement ->
+        val card = cardsById[placement.cardId]
+        card != null && (card.originDeckId ?: card.stackId) == stackId
+    }
+    val column = drawnOnPlaymat % 5
+    val row = drawnOnPlaymat / 5
+    return Offset(
+        x = (deck?.x ?: fallbackX) + 300f + column * 26f,
+        y = (deck?.y ?: fallbackY) + row * 28f
+    )
+}

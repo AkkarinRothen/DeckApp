@@ -18,6 +18,9 @@ class CardRepositoryImpl @Inject constructor(
     private val fileRepository: com.deckapp.core.domain.repository.FileRepository
 ) : CardRepository {
 
+    override suspend fun restorePlaymatCards(sessionId: Long, states: List<PlaymatCardState>) =
+        cardDao.restorePlaymatCards(sessionId, states)
+
     override fun getAllDecks(): Flow<List<CardStack>> =
         stackDao.getAllDecks().map { entities ->
             entities.map { entity ->

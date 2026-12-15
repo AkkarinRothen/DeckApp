@@ -32,6 +32,7 @@ data class SessionUiState(
     val isLoading: Boolean = true,
     val canUndo: Boolean = false,
     val snackbarMessage: String? = null,
+    val emptyDeckId: Long? = null,
     val nightMode: Boolean = false,
     val errorMessage: String? = null,
     val sessionEnded: Boolean = false,
@@ -207,7 +208,9 @@ enum class SessionViewMode {
 }
 
 enum class SessionBoardTemplatePreset {
-    EXPLORATION, NARRATIVE, COMBAT
+    EXPLORATION, NARRATIVE, COMBAT,
+    CHOIR_EXPLORATION, CHOIR_INCURSION, CHOIR_COMBAT, CHOIR_SETTLEMENT,
+    SANDBOX_HEX_CRAWL, SANDBOX_URBAN, SANDBOX_DUNGEON, SANDBOX_FACTIONS_WIZARDRY
 }
 
 
@@ -417,6 +420,12 @@ class SessionViewModel @Inject constructor(
         },
         onLogCardAction = { title, action ->
             sessionLogDelegate.logCardAction(title, action)
+        },
+        rollGeneratorTable = { tableId -> rollTableUseCase(tableId, sessionId) },
+        globalFavoriteDeckIds = settingsRepository::getFavoriteDeckIds,
+        onGlobalDeckFavoriteChanged = { id, favorite ->
+            val ids = settingsRepository.getFavoriteDeckIds()
+            settingsRepository.setFavoriteDeckIds(if (favorite) ids + id else ids - id)
         }
     )
 
@@ -441,6 +450,9 @@ class SessionViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), System.currentTimeMillis())
 
     init {
+        viewModelScope.launch {
+            settingsRepository.observeFavoriteDeckIds().collect { playmatDelegate.syncFavoriteDecks(it) }
+        }
         // Re-load peek card if exists in saved state
         peekCardId?.let { id ->
             viewModelScope.launch {
@@ -505,6 +517,10 @@ class SessionViewModel @Inject constructor(
                                 .map { count -> ref.stackId to count }
                         }
                     ) { pairs -> pairs.toMap() }
+                }
+                .combine(cardRepository.getPiledCards(sessionId)) { counts, pile ->
+                    val discarded = pile.groupingBy { it.originDeckId ?: it.stackId }.eachCount()
+                    counts.mapValues { (deckId, count) -> (count - (discarded[deckId] ?: 0)).coerceAtLeast(0) }
                 }
                 .collect { counts ->
                     _uiState.update { it.copy(decks = it.decks.copy(deckCardCounts = counts), isLoading = false) }
@@ -944,6 +960,7 @@ class SessionViewModel @Inject constructor(
                 val packInfos = availableAssets.filter { it.endsWith(".json") }.map { fileName ->
                     val displayName = when (fileName) {
                         "choir_of_flesh.json" -> "Choir of Flesh (El Coro de la Carne)"
+                        "sandbox_generator.json" -> "Sandbox Generator (Compendio Íntegro)"
                         "story_engine_deck_of_worlds.json" -> "The Story Engine: Deck of Worlds"
                         "story_engine_deck_of_worlds_expansions.json" -> "The Story Engine: Deck of Worlds (Expansiones)"
                         "new_story_engine.json" -> "The Story Engine: New Story Engine (Expansiones)"
@@ -1039,10 +1056,12 @@ class SessionViewModel @Inject constructor(
     }
 
     /** Tira una tabla aleatoria vinculada a un recurso (ej: carta) y muestra el resultado. */
-    fun rollActiveTable(tableId: Long) {
+    fun rollActiveTable(tableId: Long, count: Int = 1) {
         viewModelScope.launch {
-            val result = rollTableUseCase(tableId, sessionId)
-            recordTableResult(result, manual = false)
+            repeat(count.coerceIn(1, 20)) {
+                val result = rollTableUseCase(tableId, sessionId)
+                recordTableResult(result, manual = false)
+            }
         }
     }
 
@@ -1128,6 +1147,7 @@ class SessionViewModel @Inject constructor(
     fun drawCard() = deckDelegate.drawCard()
     fun discardCard(cardId: Long) = deckDelegate.discardCard(cardId)
     fun shufflePileBack(stackId: Long? = null) = deckDelegate.shufflePileBack(stackId)
+    fun dismissEmptyDeck() { _uiState.update { it.copy(emptyDeckId = null) } }
     fun openDrawBySuit() = deckDelegate.openDrawBySuit()
     fun drawCardBySuit(suit: String) = deckDelegate.drawCardBySuit(suit)
     fun closeDrawBySuitSheet() = deckDelegate.closeDrawBySuitSheet()
@@ -1147,6 +1167,65 @@ class SessionViewModel @Inject constructor(
         viewModelScope.launch {
             sessionRepository.endSession(sessionId)
             _uiState.update { it.copy(sessionEnded = true) }
+        }
+    }
+
+    suspend fun createSessionSummaryDraft(): String {
+        val session = _uiState.value.session ?: return ""
+        val savedSummary = session.summary
+        if (!savedSummary.isNullOrBlank()) return savedSummary
+
+        val notes = sessionLogRepository.getAllNotesForSession(sessionId).first()
+        val logs = sessionLogRepository.getLogsForSession(sessionId).first()
+        val tableRolls = tableRepository.getSessionRollLog(sessionId).first()
+        val scenes = sessionRepository.getScenesForSession(sessionId).first().associateBy { it.id }
+        val dateFormat = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
+        val timeFormat = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+        val endTime = System.currentTimeMillis()
+        val durationMinutes = ((endTime - session.createdAt) / 60_000L).coerceAtLeast(0)
+        val dmNotes = session.dmNotes
+        return buildString {
+            appendLine("# ${session.name}")
+            appendLine()
+            appendLine("**Fecha:** ${dateFormat.format(java.util.Date(session.createdAt))}")
+            appendLine("**Duración:** ${durationMinutes / 60} h ${durationMinutes % 60} min")
+            appendLine()
+            appendLine("## Notas")
+            if (!dmNotes.isNullOrBlank()) {
+                appendLine("### Preparación")
+                appendLine(dmNotes.trim())
+                appendLine()
+            }
+            val nonEmptyNotes = notes.filter { it.contentMarkdown.isNotBlank() }
+            if (nonEmptyNotes.isEmpty() && dmNotes.isNullOrBlank()) appendLine("_Todavía no hay notas._")
+            nonEmptyNotes.sortedBy { it.updatedAt }.forEach { note ->
+                val heading = note.sceneId?.let { scenes[it]?.title } ?: "Notas de la sesión"
+                appendLine("### $heading")
+                appendLine(note.contentMarkdown.trim())
+                appendLine()
+            }
+            appendLine("## Bitácora")
+            val activity = buildList {
+                logs.forEach { add(it.timestamp to "**${it.title}**${it.details.takeIf(String::isNotBlank)?.let { details -> " — $details" }.orEmpty()}") }
+                tableRolls.forEach { add(it.timestamp to "**${it.tableName}** — ${it.resolvedText}") }
+            }.sortedBy { it.first }
+            if (activity.isEmpty()) appendLine("_No se registraron eventos durante esta sesión._")
+            activity.forEach { (timestamp, description) ->
+                appendLine("- ${timeFormat.format(java.util.Date(timestamp))} $description")
+            }
+        }.trimEnd()
+    }
+
+    fun saveSessionSummary(summary: String) {
+        viewModelScope.launch { sessionRepository.updateSessionSummary(sessionId, summary) }
+    }
+
+    fun finishSession(summary: String?, onFinished: () -> Unit) {
+        viewModelScope.launch {
+            if (summary != null) sessionRepository.updateSessionSummary(sessionId, summary)
+            sessionRepository.endSession(sessionId)
+            _uiState.update { it.copy(sessionEnded = true) }
+            onFinished()
         }
     }
     fun toggleNightMode() = deckDelegate.toggleNightMode()

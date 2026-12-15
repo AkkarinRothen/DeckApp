@@ -2,6 +2,7 @@ package com.deckapp.feature.reference
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.deckapp.core.domain.repository.ReferenceRepository
 import com.deckapp.core.domain.usecase.reference.InstallStarterPackUseCase
@@ -33,14 +34,15 @@ class ReferenceTabViewModel @Inject constructor(
     private val referenceRepository: ReferenceRepository,
     private val installStarterPackUseCase: InstallStarterPackUseCase,
     private val removeStarterPackUseCase: RemoveStarterPackUseCase,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val _uiState = MutableStateFlow(ReferenceTabUiState())
     val uiState: StateFlow<ReferenceTabUiState> = _uiState.asStateFlow()
 
-    private val _searchQuery = MutableStateFlow("")
+    private val _searchQuery = savedStateHandle.getStateFlow("referenceTabQuery", "")
     private val _showStarterPackDialog = MutableStateFlow(false)
 
     val snackbarMessage = MutableStateFlow<String?>(null)
@@ -63,6 +65,7 @@ class ReferenceTabViewModel @Inject constructor(
             val packsInfo = availableAssets.filter { it.endsWith(".json") }.map { fileName ->
                 val displayName = when (fileName) {
                     "choir_of_flesh.json" -> "Choir of Flesh (El Coro de la Carne)"
+                    "sandbox_generator.json" -> "Sandbox Generator (Compendio Íntegro)"
                     "story_engine_deck_of_worlds.json" -> "The Story Engine: Deck of Worlds"
                     "story_engine_deck_of_worlds_expansions.json" -> "The Story Engine: Deck of Worlds (Expansiones)"
                     "new_story_engine.json" -> "The Story Engine: New Story Engine (Expansiones)"
@@ -91,7 +94,7 @@ class ReferenceTabViewModel @Inject constructor(
     }
 
     fun onSearchQueryChanged(query: String) {
-        _searchQuery.value = query
+        savedStateHandle["referenceTabQuery"] = query
     }
 
     fun setShowStarterPackDialog(show: Boolean) {

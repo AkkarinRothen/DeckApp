@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -71,6 +72,7 @@ import com.deckapp.feature.draw.components.HotbarActionDialog
 import com.deckapp.feature.draw.components.SceneFramingDialog
 import com.deckapp.feature.draw.components.DeckWorkspace
 import com.deckapp.feature.draw.components.SessionTopBar
+import com.deckapp.feature.draw.components.SessionSummaryDialog
 import com.deckapp.feature.draw.components.SessionBottomBar
 import com.deckapp.feature.draw.components.SessionDialogsHost
 import com.deckapp.feature.draw.components.clocks.SessionClocksOverlay
@@ -115,6 +117,7 @@ fun SessionScreen(
     val quickViewNpc = npcHistory.lastOrNull()
     var peekingWikiEntry by remember { mutableStateOf<WikiEntry?>(null) }
     var peekingTable by remember { mutableStateOf<RandomTable?>(null) }
+    var showSessionSummaryDialog by rememberSaveable { mutableStateOf(false) }
 
     val leftTools = remember(uiState.hasActiveEncounter) {
         buildList {
@@ -183,6 +186,28 @@ fun SessionScreen(
         }
     }
 
+    uiState.emptyDeckId?.let { deckId ->
+        val discards = uiState.pile.filter { (it.originDeckId ?: it.stackId) == deckId }
+        var showDiscards by rememberSaveable(deckId) { mutableStateOf(false) }
+        AlertDialog(onDismissRequest = viewModel::dismissEmptyDeck,
+            title = { Text("${uiState.deckNames[deckId] ?: "Mazo"} · sin cartas disponibles") },
+            text = {
+                Column {
+                    Text(if (discards.isEmpty()) "No hay descartes para reintegrar. Revisá las cartas en la mano o sobre la mesa." else "Hay ${discards.size} cartas en el descarte. Podés verlas o reunirlas en el mazo.")
+                    if (discards.isNotEmpty()) TextButton(onClick = { showDiscards = !showDiscards }) { Text(if (showDiscards) "Ocultar descartes" else "Ver descartes") }
+                    if (showDiscards) LazyColumn(Modifier.heightIn(max = 220.dp)) {
+                        items(discards, key = { it.id }) { card -> Text(if (card.isRevealed) card.title else "Carta boca abajo", Modifier.padding(vertical = 8.dp)) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = {
+                viewModel.dismissEmptyDeck()
+                if (discards.isNotEmpty()) viewModel.shufflePileBack(deckId)
+                else viewModel.playmatDelegate.setHandTrayVisible(true)
+            }) { Text(if (discards.isNotEmpty()) "Reunir descartes" else "Mostrar mano") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissEmptyDeck) { Text("Cerrar") } })
+    }
+
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
@@ -198,27 +223,32 @@ fun SessionScreen(
     var showChoirDialog by remember { mutableStateOf(false) }
     var showIncursionDialog by remember { mutableStateOf(false) }
     var returnToGuideAfterIncursion by remember { mutableStateOf(false) }
+    var isCleanTableMode by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier
             .focusRequester(focusRequester)
             .focusable()
             .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.isCtrlPressed && (event.key == Key.K || event.key == Key.F)) {
+                if (event.type != KeyEventType.KeyDown) false
+                else if (event.key == Key.Escape && isCleanTableMode) {
+                    isCleanTableMode = false
+                    true
+                } else if (event.isCtrlPressed && (event.key == Key.K || event.key == Key.F)) {
                     viewModel.openSpotlight()
                     true
                 } else false
             },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            Column {
+            if (!isCleanTableMode) Column {
             SessionTopBar(
                 session = uiState.session,
                 sessionElapsedMinutes = uiState.sessionElapsedMinutes,
                 canUndo = uiState.canUndo,
                 mainViewMode = uiState.mainViewMode,
                 linkedMythicSession = uiState.linkedMythicSession,
-                onSessionEnd = onSessionEnd,
+                onSessionEnd = { showSessionSummaryDialog = true },
                 onUndo = viewModel::undoLastDraw,
                 onSetMainViewMode = viewModel::setMainViewMode,
                 onOpenSceneFraming = viewModel::openSceneFraming,
@@ -230,13 +260,10 @@ fun SessionScreen(
                 onOpenSpotlight = viewModel::openSpotlight,
                 onShowDiceRoller = onShowDiceRoller,
                 onHistoryClick = { uiState.session?.id?.let(onHistoryClick) },
-                onOpenSessionConfig = viewModel::openSessionConfig
+                onOpenSessionConfig = viewModel::openSessionConfig,
+                onToggleCleanTableMode = { isCleanTableMode = true }
             )
-            if (uiState.session?.gameSystems?.any { it.contains("Choir", true) } == true) {
-                com.deckapp.feature.draw.components.ChoirProcedureBar(
-                    uiState.boardMemory.choirGuide, viewModel.choirGuideDelegate::open
-                )
-            }
+
             if (uiState.session?.gameSystems?.any { it.contains("Story Engine", true) || it.contains("Deck of Worlds", true) } == true) {
                 com.deckapp.feature.draw.components.StoryEngineProcedureBar(
                     tab = uiState.storyEngineGuideTab,
@@ -461,7 +488,12 @@ fun SessionScreen(
                             },
                             onRollDice = viewModel::rollSmartDice,
                             onPrepareSceneForBoard = viewModel::prepareSceneForBoard,
-                            isSidebarOpen = isAnySidebarOpen
+                            isSidebarOpen = isAnySidebarOpen && !isCleanTableMode,
+                            isCleanMode = isCleanTableMode,
+                            onOpenTableDetail = { tableId ->
+                                val table = (uiState.tablesInSession + uiState.allTables).find { it.id == tableId }
+                                if (table != null) peekingTable = table
+                            }
                         )
                         centralTool.content(context)
                     } else {
@@ -705,8 +737,13 @@ fun SessionScreen(
                                     },
                                     onRollDice = viewModel::rollSmartDice,
                                     onPrepareSceneForBoard = viewModel::prepareSceneForBoard,
-                                    isSidebarOpen = isAnySidebarOpen,
-                                    onCardClick = { cardId -> onCardClick(cardId, uiState.sessionId) }
+                                    isSidebarOpen = isAnySidebarOpen && !isCleanTableMode,
+                                    isCleanMode = isCleanTableMode,
+                                    onCardClick = { cardId -> onCardClick(cardId, uiState.sessionId) },
+                                    onOpenTableDetail = { tableId ->
+                                        val table = (uiState.tablesInSession + uiState.allTables).find { it.id == tableId }
+                                        if (table != null) peekingTable = table
+                                    }
                                 )
                                 val centralTool = centralTools.find { it.id == "board" }
                                 if (centralTool != null) {
@@ -788,7 +825,17 @@ fun SessionScreen(
                 )
             }
 
-            if (usesSideRailLayout) {
+            if (isCleanTableMode) {
+                Box(Modifier.fillMaxSize()) {
+                    centralWorkspaceContent()
+                    FilledTonalIconButton(
+                        onClick = { isCleanTableMode = false },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    ) {
+                        Icon(Icons.Default.FullscreenExit, contentDescription = "Salir de Mesa limpia")
+                    }
+                }
+            } else if (usesSideRailLayout) {
                 Row(
                     modifier = Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically
@@ -856,7 +903,7 @@ fun SessionScreen(
                     )
                 } // end Row
             } // end side-rail layout
-            if (!usesSideRailLayout) {
+            if (!usesSideRailLayout && !isCleanTableMode) {
                 // Portrait: central content with top capsule in normal layout flow and tools bar at bottom
                 Column(modifier = Modifier.fillMaxSize()) {
                     topHudCapsuleContent()
@@ -952,7 +999,7 @@ fun SessionScreen(
             } else if (uiState.mainViewMode == SessionViewMode.TACTICAL) {
                 if (uiState.isHotbarExpanded) 12.dp else 80.dp
             } else 12.dp
-            SessionHotbarDock(
+            if (!isCleanTableMode) SessionHotbarDock(
                 actions = hotbarActions,
                 isExpanded = uiState.isHotbarExpanded,
                 onToggleExpanded = viewModel::toggleHotbarExpanded,
@@ -964,7 +1011,30 @@ fun SessionScreen(
                     .then(if (uiState.isHotbarExpanded) Modifier.fillMaxWidth() else Modifier.wrapContentSize())
                     .padding(bottom = hotbarBottomPadding)
             )
-
+            if (!isCleanTableMode && uiState.session?.gameSystems?.any { it.contains("Choir", true) } == true) {
+                com.deckapp.feature.draw.components.ChoirProcedureHudCard(
+                    memory = uiState.boardMemory.choirGuide,
+                    allTables = uiState.tablesInSession + uiState.allTables,
+                    onSelectProcedure = viewModel.choirGuideDelegate::select,
+                    onAdjustDay = viewModel.choirGuideDelegate::adjustDay,
+                    onAdjustTurn = viewModel.choirGuideDelegate::adjustTurn,
+                    onAdjustIncursionActions = viewModel.choirGuideDelegate::adjustIncursionActions,
+                    onResolveAction = viewModel.choirGuideDelegate::resolve,
+                    onRoll = viewModel.choirGuideDelegate::roll,
+                    onDraftRoll = { roll -> viewModel.choirGuideDelegate.draft(roll = roll) },
+                    onOpenTable = { table -> peekingTable = table },
+                    onOpenTableByName = { tableName ->
+                        val table = com.deckapp.feature.draw.delegates.ChoirGuideDelegate.findTable(uiState, tableName)
+                        if (table != null) peekingTable = table
+                        else viewModel.choirGuideDelegate.openTable(tableName)
+                    },
+                    onOpenFullGuide = viewModel.choirGuideDelegate::open,
+                    onApplyBoardTemplate = viewModel::applyBoardTemplate,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 10.dp, end = if (isAnySidebarOpen) 60.dp else 16.dp)
+                )
+            }
 
         }
     }
@@ -990,8 +1060,28 @@ fun SessionScreen(
         quickViewNpc = quickViewNpc,
         onDismissNpcPreview = { npcHistory.clear() },
         peekingTable = peekingTable,
-        onDismissTablePreview = { peekingTable = null }
+        onDismissTablePreview = { peekingTable = null },
+        onSwitchTablePreview = { targetTableId ->
+            peekingTable = (uiState.tablesInSession + uiState.allTables).firstOrNull { it.id == targetTableId }
+        }
     )
+
+    if (showSessionSummaryDialog) {
+        val session = uiState.session
+        if (session != null) {
+            SessionSummaryDialog(
+                sessionId = session.id,
+                sessionName = session.name,
+                createDraft = viewModel::createSessionSummaryDraft,
+                onSaveDraft = viewModel::saveSessionSummary,
+                onFinish = { summary ->
+                    showSessionSummaryDialog = false
+                    viewModel.finishSession(summary, onSessionEnd)
+                },
+                onDismiss = { showSessionSummaryDialog = false }
+            )
+        }
+    }
 }
 
 @Composable
@@ -1001,75 +1091,81 @@ fun CombatEmptyState(
     onLoadEncounter: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            Icons.Default.SportsKabaddi,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = "Sin combate activo",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "Inicia un combate rápido para añadir participantes, seguir turnos y gestionar iniciativa y puntos de golpe, o carga un encuentro preparado.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = onStartQuickCombat,
-            modifier = Modifier.fillMaxWidth()
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val compactHeight = maxHeight < 430.dp
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(horizontal = if (compactHeight) 12.dp else 24.dp, vertical = if (compactHeight) 4.dp else 24.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Icon(Icons.Default.FlashOn, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Iniciar Combate Rápido")
-        }
-
-        if (availableEncounters.isNotEmpty()) {
-            Spacer(Modifier.height(20.dp))
-            HorizontalDivider()
-            Spacer(Modifier.height(16.dp))
+            if (!compactHeight) {
+                Icon(
+                    Icons.Default.SportsKabaddi,
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp),
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                )
+                Spacer(Modifier.height(12.dp))
+            }
             Text(
-                text = "O cargar encuentro preparado:",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
+                text = "Sin combate activo",
+                style = if (compactHeight) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
             )
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = if (compactHeight) "Inicia un combate rápido o carga uno preparado." else "Inicia un combate rápido para añadir participantes, seguir turnos y gestionar iniciativa y puntos de golpe, o carga un encuentro preparado.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(Modifier.height(if (compactHeight) 8.dp else 20.dp))
+            Button(
+                onClick = onStartQuickCombat,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                availableEncounters.take(5).forEach { enc ->
-                    OutlinedCard(
-                        onClick = { onLoadEncounter(enc.id) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                Icon(Icons.Default.FlashOn, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(if (compactHeight) "Iniciar combate" else "Iniciar Combate Rápido")
+            }
+
+            if (availableEncounters.isNotEmpty()) {
+                Spacer(Modifier.height(20.dp))
+                HorizontalDivider()
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = "O cargar encuentro preparado:",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    availableEncounters.take(5).forEach { enc ->
+                        OutlinedCard(
+                            onClick = { onLoadEncounter(enc.id) },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(enc.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                Text("${enc.creatures.size} criaturas preparadas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            FilledTonalIconButton(onClick = { onLoadEncounter(enc.id) }) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = "Cargar")
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(enc.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                    Text("${enc.creatures.size} criaturas preparadas", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                FilledTonalIconButton(onClick = { onLoadEncounter(enc.id) }) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = "Cargar")
+                                }
                             }
                         }
                     }

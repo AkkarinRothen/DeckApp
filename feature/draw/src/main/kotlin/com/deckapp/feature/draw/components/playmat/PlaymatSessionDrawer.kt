@@ -59,8 +59,13 @@ fun PlaymatSessionDrawer(
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
 
-    var manualLogInput by remember { mutableStateOf("") }
-    var notesText by remember(notesMarkdown) { mutableStateOf(notesMarkdown) }
+    var manualLogInput by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var notesText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(notesMarkdown) }
+    var previousExternalText by remember { mutableStateOf(notesMarkdown) }
+    LaunchedEffect(notesMarkdown) {
+        if (notesText == previousExternalText) notesText = notesMarkdown
+        previousExternalText = notesMarkdown
+    }
     var isSavingNotes by remember { mutableStateOf(false) }
     var showClearConfirmDialog by remember { mutableStateOf(false) }
 
@@ -83,11 +88,24 @@ fun PlaymatSessionDrawer(
             }
         }
     }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val latestSave by rememberUpdatedState(onSaveNotes)
+    val latestNotes by rememberUpdatedState(notesText)
+    val externalNotes by rememberUpdatedState(notesMarkdown)
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE && latestNotes != externalNotes) latestSave(latestNotes)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Box(
         modifier = modifier
+            .imePadding()
+            .navigationBarsPadding()
             .fillMaxHeight()
-            .width(360.dp)
+            .width(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(420.dp))
             .background(Color(0xFF14151B).copy(alpha = 0.96f))
             .border(
                 width = 1.dp,

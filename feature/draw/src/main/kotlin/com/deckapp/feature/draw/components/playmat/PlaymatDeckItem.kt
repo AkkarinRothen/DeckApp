@@ -1,6 +1,8 @@
 package com.deckapp.feature.draw.components.playmat
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -28,6 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,15 +70,20 @@ fun PlaymatDeckItem(
     onMoveDeck: (newX: Float, newY: Float) -> Unit,
     onHoverSlotChanged: (String?) -> Unit,
     onShuffleDeck: () -> Unit,
+    onTogglePositionLock: () -> Unit = {},
+    onDrawPointer: (androidx.compose.ui.geometry.Offset?, androidx.compose.ui.geometry.Offset?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
     val width = 120.dp * zoom
     val height = 180.dp * zoom
 
     var localDeckX by remember(placement.stackId, placement.x) { mutableFloatStateOf(placement.x) }
     var localDeckY by remember(placement.stackId, placement.y) { mutableFloatStateOf(placement.y) }
     var isMovingDeck by remember { mutableStateOf(false) }
+    var dragCoordinates by remember(placement.stackId) { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestDragCoordinates = rememberUpdatedState(dragCoordinates)
 
     LaunchedEffect(placement.x, placement.y) {
         if (!isMovingDeck) {
@@ -94,18 +103,18 @@ fun PlaymatDeckItem(
     var cardTiltX by remember { mutableFloatStateOf(0f) }
 
     val animatedCardTiltZ by animateFloatAsState(
-        targetValue = if (isDraggingCardOut) cardTiltZ else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDraggingCardOut && !quietEffects) cardTiltZ else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "deckCardTiltZ"
     )
     val animatedCardTiltY by animateFloatAsState(
-        targetValue = if (isDraggingCardOut) cardTiltY else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDraggingCardOut && !quietEffects) cardTiltY else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "deckCardTiltY"
     )
     val animatedCardTiltX by animateFloatAsState(
-        targetValue = if (isDraggingCardOut) cardTiltX else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        targetValue = if (isDraggingCardOut && !quietEffects) cardTiltX else 0f,
+        animationSpec = if (quietEffects) snap() else spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "deckCardTiltX"
     )
 
@@ -168,113 +177,22 @@ fun PlaymatDeckItem(
                     shape = RoundedCornerShape(8.dp)
                 )
                 .clip(RoundedCornerShape(8.dp))
-                .pointerInput(placement.stackId, zoom, availableCount, templateSlots, placement.groupId, placement.isLocked, isGroupLocked, snapToGrid, gridType, cellSizeDp) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        val moveHandleSize = 40.dp.toPx()
-                        val startedOnMoveHandle = down.position.x >= size.width - moveHandleSize && down.position.y <= moveHandleSize
-                        var dragDetected = false
-                        var currentDragX = localDeckX
-                        var currentDragY = localDeckY
-
-                        val drag = awaitTouchSlopOrCancellation(down.id) { change, over ->
-                            change.consume()
-                            if (startedOnMoveHandle) {
-                                if (isGroupLocked || placement.isLocked) {
-                                    dragDetected = true
-                                } else {
-                                    isMovingDeck = true
-                                    currentDragX += over.x / zoom
-                                    currentDragY += over.y / zoom
-                                    dragDetected = true
-                                }
-                            } else if (availableCount > 0) {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                isDraggingCardOut = true
-                                currentDragX += over.x / zoom
-                                currentDragY += over.y / zoom
-                                draggedCardX = currentDragX
-                                draggedCardY = currentDragY
-                                cardTiltZ = (over.x * 0.40f).coerceIn(-10f, 10f)
-                                cardTiltY = (over.x * 0.35f).coerceIn(-12f, 12f)
-                                cardTiltX = (-over.y * 0.35f).coerceIn(-12f, 12f)
-                                dragDetected = true
-                            }
-                        }
-
-                        if ((drag != null || dragDetected) && startedOnMoveHandle && (isGroupLocked || placement.isLocked)) {
-                            isMovingDeck = false
-                            isDraggingCardOut = false
-                            localDeckX = placement.x
-                            localDeckY = placement.y
-                        } else if ((drag != null || dragDetected) && startedOnMoveHandle) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            val currentPointerId = down.id
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val dragChange = event.changes.firstOrNull { it.id == currentPointerId }
-                                if (dragChange == null || !dragChange.pressed) break
-                                val delta = dragChange.position - dragChange.previousPosition
-                                currentDragX += delta.x / zoom
-                                currentDragY += delta.y / zoom
-                                localDeckX = currentDragX
-                                localDeckY = currentDragY
-                                dragChange.consume()
-                            }
-                            isMovingDeck = false
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            localDeckX = currentDragX
-                            localDeckY = currentDragY
-                            onMoveDeck(currentDragX, currentDragY)
-                        } else if ((drag != null || dragDetected) && availableCount > 0) {
-                            val currentPointerId = down.id
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val dragChange = event.changes.firstOrNull { it.id == currentPointerId }
-                                if (dragChange == null || !dragChange.pressed) break
-                                val delta = dragChange.position - dragChange.previousPosition
-                                currentDragX += delta.x / zoom
-                                currentDragY += delta.y / zoom
-                                draggedCardX = currentDragX
-                                draggedCardY = currentDragY
-                                cardTiltZ = (delta.x * 0.40f).coerceIn(-10f, 10f)
-                                cardTiltY = (delta.x * 0.35f).coerceIn(-12f, 12f)
-                                cardTiltX = (-delta.y * 0.35f).coerceIn(-12f, 12f)
-                                dragChange.consume()
-                            }
-
-                            isDraggingCardOut = false
-                            cardTiltZ = 0f
-                            cardTiltY = 0f
-                            cardTiltX = 0f
-                            onHoverSlotChanged(null)
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-
-                            val snapThreshold = 60f
-                            val nearest = templateSlots.find { slot ->
-                                hypot(slot.x - draggedCardX, slot.y - draggedCardY) <= snapThreshold
-                            }
-
-                            val finalX = nearest?.x ?: if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                round(draggedCardX / cellSizeDp) * cellSizeDp
-                            } else draggedCardX
-                            val finalY = nearest?.y ?: if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                                round(draggedCardY / cellSizeDp) * cellSizeDp
-                            } else draggedCardY
-                            onDragDrawCardToPlaymat(finalX, finalY, nearest?.tag)
-                        } else {
-                            // El cuerpo roba; la agarradera abre las opciones y solo se mueve al arrastrarla.
-                            if (startedOnMoveHandle) {
-                                showContextMenu = true
-                            } else if (availableCount > 0) {
-                                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                onTapDraw()
-                            } else {
-                                showContextMenu = true
-                            }
-                        }
+                .onGloballyPositioned { dragCoordinates = it }
+                .playmatPieceDrag(
+                    id = "draw:${placement.stackId}", x = placement.x, y = placement.y,
+                    enabled = availableCount > 0,
+                    onDragging = { value -> isDraggingCardOut = value; if (!value) { onHoverSlotChanged(null); onDrawPointer(null, null) } },
+                    onPreview = { x, y -> draggedCardX = x; draggedCardY = y },
+                    onPointer = onDrawPointer,
+                    onTap = { if (availableCount > 0) onTapDraw() else showContextMenu = true },
+                    onLongPress = { showContextMenu = true },
+                    onCommit = { x, y ->
+                        val nearest = templateSlots.minByOrNull { hypot(it.x - x, it.y - y) }?.takeIf { hypot(it.x - x, it.y - y) <= 60f }
+                        val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                        onDragDrawCardToPlaymat(nearest?.x ?: if (snap) round(x / cellSizeDp) * cellSizeDp else x,
+                            nearest?.y ?: if (snap) round(y / cellSizeDp) * cellSizeDp else y, nearest?.tag)
                     }
-                },
+                ),
             color = MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(8.dp)
         ) {
@@ -356,13 +274,21 @@ fun PlaymatDeckItem(
                     )
                 }
 
-                Icon(
-                    imageVector = Icons.Default.DragHandle,
-                    contentDescription = "Arrastra desde esta esquina para mover el mazo; desde el centro para colocar una carta",
-                    tint = Color.White.copy(alpha = 0.86f),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp)
-                )
-
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(48.dp).playmatPieceDrag(
+                        id = "deck:${placement.stackId}", x = placement.x, y = placement.y,
+                        enabled = !placement.isLocked && !isGroupLocked,
+                        onDragging = { isMovingDeck = it },
+                        onPreview = { x, y -> localDeckX = x; localDeckY = y },
+                        onCommit = { x, y -> onMoveDeck(x, y) },
+                        onTap = { showContextMenu = true }
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(if (placement.isLocked) Icons.Default.Lock else Icons.Default.DragHandle,
+                        if (placement.isLocked) "Posición bloqueada; podés seguir robando cartas" else "Mover mazo",
+                        tint = Color.White.copy(alpha = 0.86f), modifier = Modifier.size(18.dp))
+                }
                 // Badge inferior con cantidad de cartas
                 Surface(
                     shape = CircleShape,
@@ -383,7 +309,7 @@ fun PlaymatDeckItem(
                 IconButton(
                     onClick = { showContextMenu = true },
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(48.dp)
                         .align(Alignment.BottomStart)
                         .padding(4.dp)
                 ) {
@@ -424,6 +350,11 @@ fun PlaymatDeckItem(
             expanded = showContextMenu,
             onDismissRequest = { showContextMenu = false }
         ) {
+            DropdownMenuItem(
+                text = { Text(if (placement.isLocked) "Desbloquear posición" else "Bloquear solo la posición") },
+                leadingIcon = { Icon(if (placement.isLocked) Icons.Default.LockOpen else Icons.Default.Lock, null) },
+                onClick = { showContextMenu = false; onTogglePositionLock() }
+            )
             DropdownMenuItem(
                 text = { Text("Barajar mazo") },
                 leadingIcon = { Icon(Icons.Default.Shuffle, null) },

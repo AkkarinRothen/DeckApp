@@ -39,6 +39,7 @@ fun TableReferenceRow(
     alternate: Boolean,
     selected: Boolean = false,
     subTableLabel: String? = null,
+    supportingLabel: String? = null,
     onClick: (() -> Unit)? = null
 ) {
     val compact = LocalTableAppearance.current.density == TableDensity.COMPACT
@@ -64,6 +65,10 @@ fun TableReferenceRow(
             if (selected) Text("ÚLTIMA TIRADA", style = MaterialTheme.typography.labelSmall, color = ink)
             Text(text, style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = ink)
+            supportingLabel?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) ink else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (subTableLabel != null) Text("↳ $subTableLabel", style = MaterialTheme.typography.labelSmall,
                 color = if (selected) ink else MaterialTheme.colorScheme.onSurfaceVariant)
         }

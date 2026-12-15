@@ -98,7 +98,8 @@ fun GlobalSearchOverlay(
 private fun SearchResultItem(result: SearchResult, onClick: () -> Unit) {
     val icon = when (result.type) {
         GlobalSearchResultType.CARD -> Icons.Default.Style
-        GlobalSearchResultType.TABLE -> Icons.Default.Casino
+        GlobalSearchResultType.TABLE -> Icons.Default.TableChart
+        GlobalSearchResultType.RANDOM_TABLE -> Icons.Default.Casino
         GlobalSearchResultType.RULE -> Icons.Default.Description
         GlobalSearchResultType.MANUAL -> Icons.Default.PictureAsPdf
         GlobalSearchResultType.NPC -> Icons.Default.Person
@@ -107,7 +108,8 @@ private fun SearchResultItem(result: SearchResult, onClick: () -> Unit) {
 
     val typeLabel = when (result.type) {
         GlobalSearchResultType.CARD -> "Carta"
-        GlobalSearchResultType.TABLE -> "Tabla"
+        GlobalSearchResultType.TABLE -> "Tabla de consulta"
+        GlobalSearchResultType.RANDOM_TABLE -> "Tabla aleatoria · Ver y tirar"
         GlobalSearchResultType.RULE -> "Regla"
         GlobalSearchResultType.MANUAL -> "Manual"
         GlobalSearchResultType.NPC -> "NPC"

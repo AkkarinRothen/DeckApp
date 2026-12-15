@@ -13,6 +13,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.util.UUID
 import javax.inject.Inject
 
 data class PdfGridTemplate(
@@ -24,7 +29,10 @@ data class PdfGridTemplate(
     val gridRows: Int,
     val contentMode: CardContentMode,
     val autoTrim: Boolean = true,
-    val splitRatio: Float = 0.5f
+    val splitRatio: Float = 0.5f,
+    val startPage: Int = 1,
+    val endPage: Int? = null,
+    val skipPages: Int = 0
 )
 
 val PDF_PRESET_TEMPLATES = listOf(
@@ -100,6 +108,7 @@ data class DeckImportUiState(
     val pdfStartPage: Int = 1,
     val pdfEndPage: Int? = null,
     val selectedTemplateId: String? = "3x3_alt",
+    val savedPdfTemplates: List<PdfGridTemplate> = emptyList(),
     val pdfPreviewBitmap: android.graphics.Bitmap? = null,
     val pdfPageCount: Int = 0,
     // Almacenamiento
@@ -141,9 +150,104 @@ class DeckImportViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DeckImportUiState())
     val uiState: StateFlow<DeckImportUiState> = _uiState.asStateFlow()
+    private val pdfPreferences = context.getSharedPreferences("pdf_import_preferences", Context.MODE_PRIVATE)
 
     init {
         loadRecents()
+        loadSavedPdfTemplates()
+    }
+
+    private fun loadSavedPdfTemplates() {
+        val templates = runCatching {
+            val stored = JSONArray(pdfPreferences.getString("saved_templates", "[]"))
+            buildList {
+                for (index in 0 until stored.length()) {
+                    val item = stored.getJSONObject(index)
+                    add(
+                        PdfGridTemplate(
+                            id = item.getString("id"),
+                            name = item.getString("name"),
+                            subtitle = "Plantilla guardada",
+                            layoutMode = PdfLayoutMode.valueOf(item.getString("layoutMode")),
+                            gridCols = item.getInt("gridCols"),
+                            gridRows = item.getInt("gridRows"),
+                            contentMode = CardContentMode.valueOf(item.getString("contentMode")),
+                            autoTrim = item.optBoolean("autoTrim", true),
+                            splitRatio = item.optDouble("splitRatio", 0.5).toFloat(),
+                            startPage = item.optInt("startPage", 1),
+                            endPage = item.optInt("endPage", 0).takeIf { it > 0 },
+                            skipPages = item.optInt("skipPages", 0)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+        _uiState.update { it.copy(savedPdfTemplates = templates) }
+    }
+
+    private fun persistPdfTemplates(templates: List<PdfGridTemplate>) {
+        val encoded = JSONArray().apply {
+            templates.forEach { template ->
+                put(JSONObject().apply {
+                    put("id", template.id)
+                    put("name", template.name)
+                    put("layoutMode", template.layoutMode.name)
+                    put("gridCols", template.gridCols)
+                    put("gridRows", template.gridRows)
+                    put("contentMode", template.contentMode.name)
+                    put("autoTrim", template.autoTrim)
+                    put("splitRatio", template.splitRatio.toDouble())
+                    put("startPage", template.startPage)
+                    put("endPage", template.endPage ?: 0)
+                    put("skipPages", template.skipPages)
+                })
+            }
+        }
+        pdfPreferences.edit().putString("saved_templates", encoded.toString()).apply()
+        _uiState.update { it.copy(savedPdfTemplates = templates) }
+    }
+
+    fun saveCurrentPdfTemplate(name: String) {
+        val normalizedName = name.trim().take(40)
+        if (normalizedName.isBlank()) return
+        val state = _uiState.value
+        val template = PdfGridTemplate(
+            id = UUID.randomUUID().toString(),
+            name = normalizedName,
+            subtitle = "Plantilla guardada",
+            layoutMode = state.pdfLayoutMode,
+            gridCols = state.pdfGridCols,
+            gridRows = state.pdfGridRows,
+            contentMode = state.defaultContentMode,
+            autoTrim = state.pdfAutoTrimCells,
+            splitRatio = state.pdfSideBySideSplitRatio,
+            startPage = state.pdfStartPage,
+            endPage = state.pdfEndPage?.takeUnless { it >= state.pdfPageCount && state.pdfPageCount > 0 },
+            skipPages = state.pdfSkipPages
+        )
+        val updated = (state.savedPdfTemplates.filterNot { it.name.equals(normalizedName, ignoreCase = true) } + template)
+        persistPdfTemplates(updated)
+        applyPdfTemplate(template)
+    }
+
+    fun deleteSavedPdfTemplate(templateId: String) {
+        val state = _uiState.value
+        persistPdfTemplates(state.savedPdfTemplates.filterNot { it.id == templateId })
+        if (state.selectedTemplateId == templateId) {
+            _uiState.update { it.copy(selectedTemplateId = null) }
+        }
+    }
+
+    private fun explainImportError(error: Throwable, stage: String): String {
+        val cause = generateSequence(error) { it.cause }.last()
+        val guidance = when (cause) {
+            is SecurityException -> "No hay permiso para leer el archivo. Volvé a seleccionarlo desde el explorador de archivos."
+            is FileNotFoundException -> "No se encontró el archivo o ya no está disponible. Elegí el PDF nuevamente."
+            is IOException -> "No se pudo leer el PDF. Verificá que no esté dañado o protegido con contraseña."
+            is IllegalArgumentException -> "El rango de páginas o la distribución elegida no es válida. Revisá los ajustes y probá la vista previa."
+            else -> "El PDF no pudo procesarse. Revisá el rango y el formato de las páginas; la bitácora muestra los archivos que sí se importaron."
+        }
+        return "$stage. $guidance"
     }
 
     private fun loadRecents() {
@@ -171,7 +275,7 @@ class DeckImportViewModel @Inject constructor(
                 // Opcional: Si no hay PDFs, podríamos intentar tratar el resto normalmente 
                 // pero el usuario pidió ver miniaturas de PDFs.
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = "Error al listar PDFs: ${e.message}", isImporting = false) }
+                _uiState.update { it.copy(errorMessage = explainImportError(e, "No se pudieron listar los PDF"), isImporting = false) }
             }
         }
         
@@ -222,15 +326,19 @@ class DeckImportViewModel @Inject constructor(
         renderPdfFirstPagePreview(uri)
         // Obtener conteo de páginas en background
         viewModelScope.launch(Dispatchers.IO) {
-            val count = fileRepository.getPdfPageCount(uri)
-            _uiState.update {
-                it.copy(
-                    pdfPageCount = count,
-                    pdfStartPage = 1,
-                    pdfEndPage = if (count > 0) count else null
-                )
+            try {
+                val count = fileRepository.getPdfPageCount(uri)
+                _uiState.update {
+                    it.copy(
+                        pdfPageCount = count,
+                        pdfStartPage = 1,
+                        pdfEndPage = if (count > 0) count else null
+                    )
+                }
+                checkStorage()
+            } catch (error: Exception) {
+                _uiState.update { it.copy(errorMessage = explainImportError(error, "No se pudo abrir el PDF")) }
             }
-            checkStorage()
         }
     }
 
@@ -327,7 +435,8 @@ class DeckImportViewModel @Inject constructor(
                         it.copy(
                             previewCardBitmaps = emptyList(),
                             isGeneratingPreview = false,
-                            phase = DeckImportPhase.PREVIEW
+                            phase = DeckImportPhase.CONFIGURE,
+                            errorMessage = "El rango de páginas no contiene páginas de este PDF. Ajustá desde/hasta y volvé a previsualizar."
                         )
                     }
                     return@launch
@@ -416,7 +525,7 @@ class DeckImportViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isGeneratingPreview = false,
-                        errorMessage = "Error al generar preview: ${e.message}"
+                        errorMessage = explainImportError(e, "No se pudo generar la vista previa")
                     )
                 }
             }
@@ -429,7 +538,9 @@ class DeckImportViewModel @Inject constructor(
     }
 
     fun updateDeckName(name: String) = _uiState.update { it.copy(deckName = name) }
-    fun updateDefaultContentMode(mode: CardContentMode) = _uiState.update { it.copy(defaultContentMode = mode) }
+    fun updateDefaultContentMode(mode: CardContentMode) = _uiState.update {
+        it.copy(defaultContentMode = mode, selectedTemplateId = null)
+    }
 
     /**
      * Cambia el modo de layout y sugiere automáticamente el ContentMode adecuado:
@@ -466,21 +577,25 @@ class DeckImportViewModel @Inject constructor(
         checkStorage()
     }
 
-    fun updatePdfSkipPages(skip: Int) = _uiState.update { it.copy(pdfSkipPages = skip.coerceAtLeast(0)) }
+    fun updatePdfSkipPages(skip: Int) = _uiState.update {
+        it.copy(pdfSkipPages = skip.coerceAtLeast(0), selectedTemplateId = null)
+    }
 
     fun updatePdfStartPage(page: Int) {
-        _uiState.update { it.copy(pdfStartPage = page.coerceAtLeast(1)) }
+        _uiState.update { it.copy(pdfStartPage = page.coerceAtLeast(1), selectedTemplateId = null) }
         checkStorage()
     }
 
     fun updatePdfEndPage(page: Int?) {
-        _uiState.update { it.copy(pdfEndPage = page?.coerceAtLeast(1)) }
+        _uiState.update { it.copy(pdfEndPage = page?.coerceAtLeast(1), selectedTemplateId = null) }
         checkStorage()
     }
 
     fun resetPdfPageRange() {
         val total = _uiState.value.pdfPageCount
-        _uiState.update { it.copy(pdfStartPage = 1, pdfEndPage = if (total > 0) total else null) }
+        _uiState.update {
+            it.copy(pdfStartPage = 1, pdfEndPage = if (total > 0) total else null, selectedTemplateId = null)
+        }
         checkStorage()
     }
 
@@ -493,14 +608,22 @@ class DeckImportViewModel @Inject constructor(
                 pdfGridRows = template.gridRows,
                 defaultContentMode = template.contentMode,
                 pdfAutoTrimCells = template.autoTrim,
-                pdfSideBySideSplitRatio = template.splitRatio
+                pdfSideBySideSplitRatio = template.splitRatio,
+                pdfStartPage = template.startPage.coerceAtLeast(1),
+                pdfEndPage = template.endPage?.coerceAtLeast(template.startPage)
+                    ?: it.pdfPageCount.takeIf { count -> count > 0 },
+                pdfSkipPages = template.skipPages.coerceAtLeast(0)
             )
         }
         checkStorage()
     }
 
-    fun updatePdfAutoTrimCells(autoTrim: Boolean) = _uiState.update { it.copy(pdfAutoTrimCells = autoTrim) }
-    fun updatePdfSplitRatio(ratio: Float) = _uiState.update { it.copy(pdfSideBySideSplitRatio = ratio) }
+    fun updatePdfAutoTrimCells(autoTrim: Boolean) = _uiState.update {
+        it.copy(pdfAutoTrimCells = autoTrim, selectedTemplateId = null)
+    }
+    fun updatePdfSplitRatio(ratio: Float) = _uiState.update {
+        it.copy(pdfSideBySideSplitRatio = ratio, selectedTemplateId = null)
+    }
 
     fun checkStorage() {
         viewModelScope.launch {
@@ -599,7 +722,9 @@ class DeckImportViewModel @Inject constructor(
                             it.copy(importProgress = overall.coerceIn(0f, 1f), importedCardCount = successfulCards + count)
                         }
                     },
-                    onFileError = { failed -> failedFiles += "$fileName: $failed" }
+                    onFileError = { failed ->
+                        failedFiles += "$fileName: $failed. Verificá que el archivo sea legible y que el formato elegido coincida con sus páginas."
+                    }
                 )
                 result.fold(
                     onSuccess = { deckId ->
@@ -607,7 +732,7 @@ class DeckImportViewModel @Inject constructor(
                         successfulDecks++
                         successfulCards += cardsInCurrentFile
                     },
-                    onFailure = { error -> failedFiles += "$fileName: ${error.message ?: "Error al importar"}" }
+                    onFailure = { error -> failedFiles += "$fileName: ${explainImportError(error, "No se pudo importar")}" }
                 )
                 completedEstimate += estimatedForFile
                 _uiState.update { it.copy(importProgress = (completedEstimate.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f)) }

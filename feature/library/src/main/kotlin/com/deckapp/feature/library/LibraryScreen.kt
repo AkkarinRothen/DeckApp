@@ -118,10 +118,13 @@ fun LibraryScreen(
     }
 
 
+    val deckGridState = rememberLazyGridState()
+    val tableGridState = rememberLazyGridState()
+    val collectionGridState = rememberLazyGridState()
     var showBulkDeleteConfirmation by remember { mutableStateOf(false) }
     var showBulkTagMenu by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Mazos, 1: Tablas, 2: Colecciones
-    
+    var selectedTab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) } // 0: Mazos, 1: Tablas, 2: Colecciones
+
     var showCreateCollectionDialog by remember { mutableStateOf(false) }
     var collectionToEdit by remember { mutableStateOf<com.deckapp.core.model.DeckCollection?>(null) }
     var collectionToDelete by remember { mutableStateOf<com.deckapp.core.model.DeckCollection?>(null) }
@@ -284,7 +287,7 @@ fun LibraryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (uiState.selectedDeckIds.isNotEmpty()) "${uiState.selectedDeckIds.size} seleccionados" else "Biblioteca") },
+                title = { Text(if (uiState.selectedDeckIds.isNotEmpty()) "${uiState.selectedDeckIds.size} seleccionados" else "Mazos") },
                 actions = {
                     if (uiState.selectedDeckIds.isEmpty()) {
                         val canReorder = (selectedTab == 0 || selectedTab == 1) && 
@@ -314,12 +317,12 @@ fun LibraryScreen(
                         IconButton(onClick = onImportClick) {
                             Icon(Icons.Default.Add, contentDescription = "Importar mazo")
                         }
-                        
+
                         var showMenu by remember { mutableStateOf(false) }
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
                         }
-                        
+
                         DropdownMenu(
                             expanded = showMenu,
                             onDismissRequest = { showMenu = false }
@@ -512,7 +515,7 @@ fun LibraryScreen(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
-                
+
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -657,7 +660,7 @@ fun LibraryScreen(
                     }
                 }
                 else -> {
-                    val deckGridState = rememberLazyGridState()
+
                     val deckReorderState = rememberReorderableLazyGridState(
                         lazyGridState = deckGridState,
                         onMove = { from, to ->
@@ -668,8 +671,8 @@ fun LibraryScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                     )
-                    
-                    val tableGridState = rememberLazyGridState()
+
+
                     val tableReorderState = rememberReorderableLazyGridState(
                         lazyGridState = tableGridState,
                         onMove = { from, to ->
@@ -683,7 +686,7 @@ fun LibraryScreen(
 
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
-                        state = if (selectedTab == 0) deckGridState else tableGridState,
+                        state = when (selectedTab) { 0 -> deckGridState; 1 -> tableGridState; else -> collectionGridState },
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -693,10 +696,10 @@ fun LibraryScreen(
                             0 -> { // Mazos
                                 gridItems(uiState.filteredDecks, key = { it.id }) { deck ->
                                     val isSelected = deck.id in uiState.selectedDeckIds
-                                    
+
                                     ReorderableItem(deckReorderState, key = deck.id) { isDragging ->
                                         val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
-                                        
+
                                         Surface(
                                             tonalElevation = elevation,
                                             shadowElevation = elevation,
@@ -736,7 +739,7 @@ fun LibraryScreen(
                                 gridItems(uiState.allTables, key = { it.id }) { table ->
                                     ReorderableItem(tableReorderState, key = table.id) { isDragging ->
                                         val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
-                                        
+
                                         TableGridItem(
                                             table = table,
                                             isSelected = false,
@@ -764,7 +767,7 @@ fun LibraryScreen(
                                         onEdit = { collectionToEdit = collection }
                                     )
                                 }
-                                
+
                                 // Botón para añadir nueva colección
                                 item {
                                     OutlinedCard(
@@ -882,7 +885,7 @@ fun TagSelectionDialog(
                             )
                         }
                     }
-                    
+
                     if (searchQuery.isNotBlank() && !exactMatch) {
                         HorizontalDivider(Modifier.padding(vertical = 4.dp))
                         DeckTextButton(

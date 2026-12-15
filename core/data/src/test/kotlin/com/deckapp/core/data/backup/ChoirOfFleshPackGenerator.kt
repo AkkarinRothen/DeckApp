@@ -10,6 +10,7 @@ class ChoirOfFleshPackGenerator {
 
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
 
+    @org.junit.Ignore("Manual generator script")
     @Test
     fun generateChoirOfFleshPackJson() {
         val rules = listOf(

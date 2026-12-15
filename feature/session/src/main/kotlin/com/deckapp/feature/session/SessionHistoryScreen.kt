@@ -83,7 +83,9 @@ fun SessionHistoryScreen(
                     HistoryFilterBar(
                         searchQuery = uiState.searchQuery,
                         selectedCategory = uiState.categoryFilter,
+                        selectedTime = uiState.timeFilter,
                         onCategorySelected = viewModel::setCategoryFilter,
+                        onTimeSelected = viewModel::setTimeFilter,
                         onSearchChange = viewModel::setSearchQuery
                     )
                 }
@@ -104,33 +106,10 @@ fun SessionHistoryScreen(
                             is TimelineEvent.CardEvent -> "card_${event.event.id}_${event.timestamp}"
                             is TimelineEvent.TableEvent -> "table_${event.result.id}_${event.timestamp}"
                             is TimelineEvent.LogEvent -> "log_${event.entry.id}_${event.timestamp}"
+                            is TimelineEvent.NoteEvent -> "note_${event.label}_${event.note.id}_${event.timestamp}"
                         }
                     }) { event ->
                         TimelineItem(event)
-                    }
-                }
-
-                if (!uiState.session?.dmNotes.isNullOrBlank()) {
-                    item {
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            text = "Notas del DM",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Box(Modifier.padding(16.dp)) {
-                                MarkdownText(
-                                    markdown = uiState.session?.dmNotes ?: "",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        }
                     }
                 }
 
@@ -257,7 +236,9 @@ private fun StatItem(label: String, value: String, icon: ImageVector, modifier: 
 private fun HistoryFilterBar(
     searchQuery: String,
     selectedCategory: HistoryCategoryFilter,
+    selectedTime: HistoryTimeFilter,
     onCategorySelected: (HistoryCategoryFilter) -> Unit,
+    onTimeSelected: (HistoryTimeFilter) -> Unit,
     onSearchChange: (String) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -265,7 +246,7 @@ private fun HistoryFilterBar(
             value = searchQuery,
             onValueChange = onSearchChange,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            placeholder = { Text("Buscar evento, carta, tabla...") },
+            placeholder = { Text("Buscar tirada, nota, tabla, carta o combate…") },
             leadingIcon = { Icon(Icons.Default.Search, null) },
             trailingIcon = if (searchQuery.isNotEmpty()) {
                 { IconButton(onClick = { onSearchChange("") }) { Icon(Icons.Default.Close, null) } }
@@ -306,6 +287,29 @@ private fun HistoryFilterBar(
                 onClick = { onCategorySelected(HistoryCategoryFilter.CLOCKS) },
                 label = { Text("⏰ Relojes") }
             )
+            FilterChip(
+                selected = selectedCategory == HistoryCategoryFilter.NOTES,
+                onClick = { onCategorySelected(HistoryCategoryFilter.NOTES) },
+                label = { Text("📝 Notas") }
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                HistoryTimeFilter.ALL to "Todo momento",
+                HistoryTimeFilter.TODAY to "Hoy",
+                HistoryTimeFilter.LAST_7_DAYS to "7 días",
+                HistoryTimeFilter.LAST_30_DAYS to "30 días"
+            ).forEach { (filter, label) ->
+                FilterChip(
+                    selected = selectedTime == filter,
+                    onClick = { onTimeSelected(filter) },
+                    label = { Text(label) }
+                )
+            }
         }
 
         HorizontalDivider(modifier = Modifier.padding(top = 10.dp))
@@ -344,6 +348,7 @@ private fun TimelineItem(event: TimelineEvent) {
                                 SessionLogEventType.TOKEN -> Color(0xFFEF5350)
                                 else -> MaterialTheme.colorScheme.primary
                             }
+                            is TimelineEvent.NoteEvent -> MaterialTheme.colorScheme.primary
                         },
                         CircleShape
                     )
@@ -361,8 +366,17 @@ private fun TimelineItem(event: TimelineEvent) {
                 is TimelineEvent.CardEvent -> CardEventContent(event)
                 is TimelineEvent.TableEvent -> TableEventContent(event)
                 is TimelineEvent.LogEvent -> LogEventContent(event)
+                is TimelineEvent.NoteEvent -> NoteEventContent(event)
             }
         }
+    }
+}
+
+@Composable
+private fun NoteEventContent(event: TimelineEvent.NoteEvent) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(event.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        MarkdownText(markdown = event.note.contentMarkdown, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

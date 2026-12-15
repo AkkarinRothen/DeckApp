@@ -153,6 +153,45 @@ object ChoirGuideRules {
             "Reiniciada la guía: ${ChoirProcedureCatalog.info(id).title}. No se alteraron fichas ni inventarios.", "", eventId, timestamp)
     }
 
+    fun adjustDay(memory: ChoirGuideMemory, delta: Int, eventId: String, timestamp: Long): ChoirGuideMemory {
+        val before = memory.progress
+        val newDay = (before.day + delta).coerceAtLeast(1)
+        if (newDay == before.day) return memory
+        val p = before.copy(day = newDay)
+        return journal(memory.copy(progress = p, history = (memory.history + before).takeLast(30)),
+            "Choir · Ajuste de tiempo: Día $newDay.", "", eventId, timestamp)
+    }
+
+    fun adjustTurn(memory: ChoirGuideMemory, delta: Int, eventId: String, timestamp: Long): ChoirGuideMemory {
+        val before = memory.progress
+        val total = before.turnsSpent + delta
+        val (newDay, newTurns) = when {
+            total > 4 -> Pair(before.day + total / 4, total % 4)
+            total < 0 -> Pair((before.day - 1).coerceAtLeast(1), (total + 4).coerceIn(0, 4))
+            else -> Pair(before.day, total)
+        }
+        val p = before.copy(day = newDay, turnsSpent = newTurns)
+        val turnName = when (newTurns) {
+            0 -> "Madrugada (Turno 0/4)"
+            1 -> "Mañana (Turno 1/4)"
+            2 -> "Tarde (Turno 2/4)"
+            3 -> "Atardecer (Turno 3/4)"
+            4 -> "Noche (Turno 4/4 - Acampar)"
+            else -> "Turno $newTurns/4"
+        }
+        return journal(memory.copy(progress = p, history = (memory.history + before).takeLast(30)),
+            "Choir · Ajuste de tiempo: Día $newDay · $turnName.", "", eventId, timestamp)
+    }
+
+    fun adjustIncursionActions(memory: ChoirGuideMemory, delta: Int, eventId: String, timestamp: Long): ChoirGuideMemory {
+        val before = memory.progress
+        val newActions = (before.incursionActions + delta).coerceIn(0, 15)
+        if (newActions == before.incursionActions) return memory
+        val p = before.copy(incursionActions = newActions)
+        return journal(memory.copy(progress = p, history = (memory.history + before).takeLast(30)),
+            "Choir · Ajuste de Incursión: $newActions/15 acciones restantes.", "", eventId, timestamp)
+    }
+
     private fun journal(memory: ChoirGuideMemory, text: String, note: String, id: String, time: Long): ChoirGuideMemory {
         val entry = text + "\nOrigen: ${memory.draftMethod}." + if (note.isNotBlank()) "\n${note.trim()}" else ""
         return memory.copy(revision = memory.revision + 1, draftRoll = "", draftNote = "", draftMethod = "dado físico / resolución manual",

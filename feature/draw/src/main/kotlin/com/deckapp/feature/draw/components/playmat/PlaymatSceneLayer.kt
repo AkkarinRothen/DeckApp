@@ -1,6 +1,12 @@
 package com.deckapp.feature.draw.components.playmat
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
@@ -12,8 +18,10 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.layer.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.platform.LocalView
 import com.deckapp.core.model.*
 import com.deckapp.feature.draw.model.state.PlaymatActions
 import kotlinx.coroutines.launch
@@ -26,10 +34,12 @@ internal fun PlaymatSceneLayer(
     graphicsLayer: GraphicsLayer
 ) {
     val actions = state.actions
+    val gestureEnvironment = LocalPlaymatGestureEnvironment.current
     val activeSurface = state.activeSurface
     val cameraX = state.cameraX
     val cameraY = state.cameraY
     val cameraZoom = state.cameraZoom
+    val sceneView = LocalView.current
     val onMoveCard = actions.onMoveCard
     val onSelectCard = actions.onSelectCard
     val onMoveStickyNote = actions.onMoveStickyNote
@@ -137,6 +147,94 @@ BoxWithConstraints(
             highlightedSlotTag = hoveredSlotTag
         )
 
+        val dragPreview = state.cardDragPreview
+        val dragWorldX = dragPreview?.dropWorldX
+        val dragWorldY = dragPreview?.dropWorldY
+        val dragTargetZoneId = activeSurface.zones.asReversed().firstOrNull { zone ->
+            dragWorldX != null && dragWorldY != null && dragWorldX in zone.x..(zone.x + zone.width) && dragWorldY in zone.y..(zone.y + zone.height)
+        }?.id
+        LaunchedEffect(dragPreview?.cardId, dragTargetZoneId) {
+            if (dragPreview != null && dragTargetZoneId != null) {
+                sceneView.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            }
+        }
+        activeSurface.zones.forEach { zone -> key("zone_${zone.id}") {
+            var dragX by remember(zone.id) { mutableFloatStateOf(zone.x) }
+            var dragY by remember(zone.id) { mutableFloatStateOf(zone.y) }
+            var zoneWidth by remember(zone.id, zone.width) { mutableFloatStateOf(zone.width) }
+            var zoneHeight by remember(zone.id, zone.height) { mutableFloatStateOf(zone.height) }
+            val defaultZoneColor = MaterialTheme.colorScheme.primary
+            val zoneColor = remember(zone.colorHex) {
+                runCatching { Color(android.graphics.Color.parseColor(zone.colorHex)) }.getOrDefault(defaultZoneColor)
+            }
+            val isDropTarget = dragTargetZoneId == zone.id
+            Surface(
+                modifier = Modifier
+                    .offset { IntOffset((dragX * cameraZoom).roundToInt(), (dragY * cameraZoom).roundToInt()) }
+                    .size((zoneWidth * cameraZoom).dp, (zoneHeight * cameraZoom).dp),
+                shape = RoundedCornerShape((12f * cameraZoom).dp),
+                color = zoneColor.copy(alpha = if (isDropTarget) 0.2f else 0.07f),
+                border = BorderStroke((if (isDropTarget) 3f else 1.5f).times(cameraZoom).dp, zoneColor.copy(alpha = if (isDropTarget) 1f else 0.75f))
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(zoneColor.copy(alpha = 0.2f))
+                            .playmatPieceDrag(
+                                id = "zone:${zone.id}", x = zone.x, y = zone.y,
+                                enabled = !zone.isLocked && activeSurface.isPreparationMode,
+                                onDragging = {},
+                                onPreview = { x, y -> dragX = x; dragY = y },
+                                onCommit = { x, y -> actions.onMovePlaymatZone(zone.id, x, y) }
+                            )
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(if (zone.isLocked) Icons.Default.Lock else Icons.Default.DragIndicator, null, modifier = Modifier.size(16.dp), tint = zoneColor)
+                        Spacer(Modifier.width(6.dp))
+                        Text("${zone.name} · ${zone.memberIds.size}", style = MaterialTheme.typography.labelLarge, color = zoneColor, maxLines = 1)
+                        if (isDropTarget) {
+                            Spacer(Modifier.width(8.dp))
+                            Text("Soltar aquí", style = MaterialTheme.typography.labelSmall, color = zoneColor)
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        if (!zone.isLocked && activeSurface.isPreparationMode && !LocalPlaymatOptions.current.protectedTable) Box(
+                            modifier = Modifier.align(Alignment.BottomEnd)
+                                .size(48.dp)
+                                .background(zoneColor.copy(alpha = 0.2f), RoundedCornerShape(topStart = 8.dp))
+                                .pointerInput(zone.id, cameraZoom) {
+                                    var lastPointerWorld = Offset.Zero
+                                    detectDragGestures(
+                                        onDragStart = { start ->
+                                            zoneWidth = zone.width
+                                            zoneHeight = zone.height
+                                            lastPointerWorld = Offset(
+                                                zoneWidth - size.width / cameraZoom + start.x / cameraZoom,
+                                                zoneHeight - size.height / cameraZoom + start.y / cameraZoom
+                                            )
+                                        },
+                                        onDragEnd = { actions.onResizePlaymatZone(zone.id, zoneWidth, zoneHeight) }
+                                    ) { change, _ ->
+                                        change.consume()
+                                        val pointerWorld = Offset(
+                                            zoneWidth - size.width / cameraZoom + change.position.x / cameraZoom,
+                                            zoneHeight - size.height / cameraZoom + change.position.y / cameraZoom
+                                        )
+                                        val delta = pointerWorld - lastPointerWorld
+                                        lastPointerWorld = pointerWorld
+                                        zoneWidth = (zoneWidth + delta.x).coerceAtLeast(220f)
+                                        zoneHeight = (zoneHeight + delta.y).coerceAtLeast(160f)
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) { Icon(Icons.Default.OpenInFull, "Cambiar tamaño", modifier = Modifier.size(16.dp), tint = zoneColor) }
+                    }
+                }
+            }
+        } }
+
         // Fichas de Tablas
         activeSurface.tableChips.filter { "chip:${it.id}" in visibleChips }.forEach { chip ->
             PlaymatTableChipItem(
@@ -185,21 +283,31 @@ BoxWithConstraints(
                     backImage = backImage,
                     zoom = cameraZoom,
                     templateSlots = currentTemplateSlots,
-                    isGroupLocked = activeSurface.groups.any { it.id == deckPlacement.groupId && it.isLocked },
+                    isGroupLocked = !activeSurface.isPreparationMode || activeSurface.groups.any { it.id == deckPlacement.groupId && it.isLocked },
                     isDropTargetHovered = (hoveredDropTargetDeckId == deckPlacement.stackId && !hoveredDropTargetIsDiscard),
                     snapToGrid = activeSurface.snapToGrid,
                     gridType = activeSurface.gridType,
                     cellSizeDp = activeSurface.cellSizeDp,
                     onTapDraw = {
-                        onDrawFromDeck(
+                        val target = nextDeckDrawPosition(activeSurface, deckPlacement.stackId, state.cardsById)
+                        actions.onQuickDraw(
                             deckPlacement.stackId,
-                            deckPlacement.x + 150f,
-                            deckPlacement.y,
-                            null
+                            target.x,
+                            target.y
                         )
                     },
                     onDragDrawCardToPlaymat = { targetX, targetY, slotTag ->
                         onDrawFromDeck(deckPlacement.stackId, targetX, targetY, slotTag)
+                        events.onDropConfirmed("Colocar en mesa")
+                    },
+                    onDrawPointer = { pointer, position ->
+                        val preview = if (pointer == null || position == null) null else {
+                            val zone = activeSurface.zones.asReversed().firstOrNull { position.x + 60f in it.x..(it.x + it.width) && position.y + 90f in it.y..(it.y + it.height) }
+                            PlaymatCardDragPreview(-deckPlacement.stackId,
+                                pointer.x - gestureEnvironment.bounds.left, pointer.y - gestureEnvironment.bounds.top,
+                                position.x + 60f, position.y + 90f, zone?.let { "Colocar en ${it.name}" } ?: "Colocar en mesa")
+                        }
+                        events.onCardDragPreviewChanged(preview)
                     },
                     onMoveDeck = { newX, newY -> moveAsGroup(deckPlacement.groupId, deckPlacement.x, deckPlacement.y, newX, newY) { onMoveDeck(deckPlacement.stackId, newX, newY) } },
                     onHoverSlotChanged = { tag ->
@@ -207,7 +315,8 @@ BoxWithConstraints(
                     },
                     onShuffleDeck = {
                         onReshuffleDeck(deckPlacement.stackId)
-                    }
+                    },
+                    onTogglePositionLock = { actions.onToggleDeckPositionLock(deckPlacement.stackId) }
                 )
 
                 if ("discard:${deckPlacement.stackId}" in visibleDiscards) PlaymatDiscardPileItem(
@@ -215,7 +324,7 @@ BoxWithConstraints(
                     x = deckPlacement.discardX ?: (deckPlacement.x + 150f),
                     y = deckPlacement.discardY ?: deckPlacement.y,
                     zoom = cameraZoom,
-                    isMovementEnabled = activeSurface.groups.none { it.id == deckPlacement.discardGroupId && it.isLocked },
+                    isMovementEnabled = activeSurface.isPreparationMode && activeSurface.groups.none { it.id == deckPlacement.discardGroupId && it.isLocked },
                     isDropTargetHovered = (hoveredDropTargetDeckId == deckPlacement.stackId && hoveredDropTargetIsDiscard),
                     snapToGrid = activeSurface.snapToGrid,
                     gridType = activeSurface.gridType,
@@ -262,7 +371,54 @@ BoxWithConstraints(
         }
 
         // Cartas colocadas sobre el tapete con arrastre desacoplado y ultra fluido
-        activeSurface.cards.filter { "card:${it.cardId}" in visibleCardIds }.sortedBy { it.zIndex }.forEach { placement ->
+        val collapsedCardGroups = activeSurface.groups.filter { group ->
+            group.isCollapsed && !group.isHidden && group.memberIds.size >= 2 && group.memberIds.all { it.startsWith("card:") }
+        }
+        val collapsedCardIds = collapsedCardGroups.flatMapTo(hashSetOf()) { group ->
+            group.memberIds.mapNotNull { it.substringAfter(':').toLongOrNull() }
+        }
+        collapsedCardGroups.forEach { group ->
+            val members = activeSurface.cards.filter { "card:${it.cardId}" in group.memberIds }
+            if (members.isNotEmpty() && members.any { "card:${it.cardId}" in visibleCardIds }) {
+                val pileX = members.minOf { it.x }
+                val pileY = members.minOf { it.y }
+                val pileTint = MaterialTheme.colorScheme.primary
+                var dragX by remember(group.id, pileX) { mutableFloatStateOf(pileX) }
+                var dragY by remember(group.id, pileY) { mutableFloatStateOf(pileY) }
+                val dragStartX = pileX
+                val dragStartY = pileY
+                Surface(
+                    modifier = Modifier.offset { IntOffset((dragX * cameraZoom).roundToInt(), (dragY * cameraZoom).roundToInt()) }
+                        .size(120.dp * cameraZoom, 180.dp * cameraZoom)
+                        .zIndex(1_000_000f)
+                        .playmatPieceDrag(
+                            id = "group:${group.id}", x = pileX, y = pileY, enabled = !group.isLocked,
+                            onDragging = {},
+                            onPreview = { x, y -> dragX = x; dragY = y },
+                            onCommit = { x, y -> actions.onMovePlaymatGroup(group.id, x - pileX, y - pileY) },
+                            onTap = { actions.onTogglePlaymatGroupCollapsed(group.id) }
+                        ),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(2.dp, pileTint),
+                    shadowElevation = 12.dp
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val offset = 5.dp.toPx()
+                            drawRoundRect(pileTint.copy(alpha = 0.18f), topLeft = Offset(offset, offset), size = Size(size.width - offset * 2, size.height - offset * 2), cornerRadius = CornerRadius(12.dp.toPx()))
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Default.Layers, null, tint = pileTint, modifier = Modifier.size(34.dp))
+                            Text("${members.size} cartas", style = MaterialTheme.typography.titleSmall)
+                            Text(group.name, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                            Text("Tocá para ver las cartas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+        activeSurface.cards.filter { "card:${it.cardId}" in visibleCardIds && it.cardId !in collapsedCardIds }.sortedBy { it.zIndex }.forEach { placement ->
             val card = cardsById[placement.cardId]
             if (card != null) {
                 val isSelected = state.selectedPlaymatCardId == placement.cardId
@@ -279,11 +435,19 @@ BoxWithConstraints(
                         isConnectingSource = isConnectingSource,
                         isMovementEnabled = activeSurface.groups.none { it.id == placement.clusterId && it.isLocked },
                         zoom = cameraZoom,
+                        cameraX = cameraX,
+                        cameraY = cameraY,
+                        viewportWidthPx = viewportWidth,
+                        viewportHeightPx = viewportHeight,
+                        onCameraPanBy = events.onCameraPanBy,
+                        onCardDragPreviewChanged = events.onCardDragPreviewChanged,
                         templateSlots = currentTemplateSlots,
                         snapToGrid = activeSurface.snapToGrid,
                         gridType = activeSurface.gridType,
                         cellSizeDp = activeSurface.cellSizeDp,
                         decks = activeSurface.decks,
+                        dropSurface = activeSurface,
+                        onDropConfirmed = events.onDropConfirmed,
                         onCardClick = {
                             if (connectingSourceEndpointId != null) {
                                 val targetEndpoint = "card_${placement.cardId}"
@@ -298,6 +462,17 @@ BoxWithConstraints(
                                 // or by dismissing its action bar, so tapping again remains predictable.
                                 onSelectCard(placement.cardId)
                             }
+                        },
+                        onCardDoubleTap = {
+                            if (connectingSourceEndpointId == null) {
+                                onSelectCard(placement.cardId)
+                                events.onShowCardDetailsPreviewChanged(true)
+                            }
+                        },
+                        onCardLongPress = {
+                            events.onSelectedTokenChanged(null)
+                            events.onSelectedClockChanged(null)
+                            onSelectCard(placement.cardId)
                         },
                         onMove = { cardId, finalX, finalY, slotTag ->
                             moveAsGroup(placement.clusterId, placement.x, placement.y, finalX, finalY) {

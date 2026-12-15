@@ -1,3 +1,141 @@
+### Integración Integral de Sandbox Generator y sus 5 Expansiones Oficiales (25 de octubre de 2026)
+
+**Categoría:** `FEATURE / STARTER_PACKS / SANDBOX_GENERATOR / TABLES / PROCEDURES / BOARD_PRESETS / MANUAL`
+
+- **Starter Pack Oficial Unificado (`sandbox_generator.json`):**
+  - Empaquetado completo del sistema TTRPG de creación de mundos y exploración en solitario *Sandbox Generator* (Atelier Clandestin) en formato estandarizado `FullBackupDto` (`core/data/src/main/assets/starter_packs/sandbox_generator.json`).
+  - **Catálogo de 61 Tablas Aleatorias Oficiales (620 Entradas):**
+    - *Biomas y Terreno:* Bioma inicial (`1d10`), hexágonos adyacentes en espiral (`1d10`), climas templado/frío/cálido (`1d10`), biomas profundos.
+    - *Encuentros por Bioma y Salvajes:* 5 tablas completas de 2d6 para Pradera, Bosque, Colinas, Pantano y Montañas, más encuentros en alta mar (`1d20`) y tabla general de encuentros salvajes en el overworld (`2d6`).
+    - *Landmarks y Puntos de Interés:* Categoría de landmark (`1d6`), Flora A/B (`1d10`), Agua e Hidrología (`1d10`), Geología A/B (`1d10`), Fauna colosal (`1d10`), Landmarks artificiales y mágicos con variantes narrativas.
+    - *Asentamientos y Cartografía Urbana:* Curso y forma de río (`1d6`), tipo de asentamiento y cantidad de puntos focales (`1d6`), puntos focales principales (`1d8`), categorías de puntos focales secundarios (`1d10`), aldeas (`1d12`) y generador de nombres de asentamientos (`1d30`).
+    - *Mazmorras y Guaridas:* Naturaleza de la guarida (`1d6`), ubicación (`1d12`), corte transversal y disposición vertical (`1d6`), generador procedural de pasillos y habitaciones (`1d20`) y trampas de mazmorra (`1d12`).
+    - *Generadores de Mundo:* Heráldica y escudos de armas (forma `1d6`, color `1d10`, carga `1d20`), dragones (color `1d6`, personalidad `1d6`), tabernas (nombre `1d10+1d10`, menú y bebida `1d6`), organizaciones criminales y PNJ.
+    - *Expansión de Facciones y Dominios:* Rango de nobleza y radio de capas hexagonales (`1d20`), juramento feudal (`2d6`), causas de conflicto territorial (`1d10`), eventos periódicos de dominio (`1d10`), vías de ascenso nobiliario (`1d12`) y metas de nobles PNJ (`1d20`).
+    - *Expansión de Hechicería y Magia:* Nombres de torres de magos (sustantivo `1d20`, adjetivo `1d20`, complemento `1d20`), epítetos arcanos (`1d20`), accesos, alrededores, centinelas (`1d20`), trampas arcanas (`1d20`) y familiares (especie `1d20`, aspecto `1d20`, excentricidad `1d20`).
+  - **Subtablas Encadenadas Dinámicas:**
+    - 28 conexiones de subtablas enlazadas explícitamente (`subTableId` / `subTableRef`), permitiendo que al tirar características se ofrezca el botón para continuar en landmarks, asentamientos, mazmorras o dragones.
+  - **Citas Bibliográficas al Manual Original:**
+    - Todas las tablas y entradas relevantes incorporan referencias al manual (*"📖 Manual: Capítulo X, pág. Y"*).
+- **Compendio de Manuales y Reglas en Referencia Rápida (`systemRules`):**
+  - Los 13 capítulos del manual traducidos y formateados en Markdown integrados bajo el sistema de juego `"Sandbox Generator"`:
+    - *Capítulo 1: Mapa de Hexágonos, Biomas y Facciones*
+    - *Capítulo 2: Puntos de Interés y Landmarks*
+    - *Capítulo 3: Asentamientos, Reinos y Nombres*
+    - *Capítulo 4: Guaridas y Mazmorras Procedimentales*
+    - *Capítulo 5: Generadores Específicos de Mundo*
+    - *Capítulo 6: Aventuras Marítimas y Mares*
+    - *Capítulo 7: Expansión de Biomas, Climas y Biomas Profundos*
+    - *Capítulo 8: Landmarks Naturales Expandidos*
+    - *Capítulo 9: Landmarks Artificiales Expandidos*
+    - *Capítulo 10: Landmarks Mágicos y Tecnológicos Expandidos*
+    - *Capítulo 11: Expansión Urbana y Mapeo de Ciudades*
+    - *Capítulo 12: Expansión de Facciones y Dominios Nobiliarios*
+    - *Capítulo 13: Expansión de Hechicería, Torres de Magos y Familiares*
+- **4 Nuevas Plantillas de Tablero en la Mesa de Juego (`SessionBoardTemplatePreset`):**
+  - `SANDBOX_HEX_CRAWL` (*Sandbox · Hexágonos y Región*): Bloques secuenciales para notas de mapa, bioma inicial, hexágonos adyacentes, características, tipo de landmark, encuentros salvajes y eventos de facción.
+  - `SANDBOX_URBAN` (*Sandbox · Asentamientos y Ciudad*): Bloques para curso de agua, tamaño urbano, puntos focales principales y secundarios, nombres de ciudad, tabernas y blasón heráldico.
+  - `SANDBOX_DUNGEON` (*Sandbox · Mazmorras y Guaridas*): Bloques para disposición de mazmorra, generador de habitaciones/pasillos, trampas, naturaleza y ubicación de guaridas y guardián épico.
+  - `SANDBOX_FACTIONS_WIZARDRY` (*Sandbox · Facciones y Magia*): Bloques para rango nobiliario y dominio, juramento feudal, conflicto territorial, nombres de torres y familiares arcanos.
+- **Navegación Interactiva al Manual (`TableDetailSheet.kt`):**
+  - Detección inteligente de notas bibliográficas en el texto de resultados o descripciones de tablas, renderizando una tarjeta/indicador interactivo *"📖 Referencia: Capítulo X..."* con el icono `AutoMirrored.Filled.MenuBook`.
+- **Auto-Actualización e Ingesta Transparente (`BundledArtworkUpdater.kt`):**
+  - Detección e importación automática de `sandbox_generator.json` en SQLite durante el inicio de la aplicación en cualquier dispositivo, sin alterar datos existentes.
+
+### Apertura de Tabla Completa desde Bloques de la Mesa de Juego (25 de octubre de 2026)
+
+**Categoría:** `FEATURE / BOARD / TABLES / UX / COMPOSE / INTERACTION`
+
+- **Navegación e Inspección Directa de Tablas (`BoardBlockHeader.kt`, `BoardBlockCard.kt`, `TableBlockContent.kt`):**
+  - Implementada la capacidad de abrir la hoja completa de detalles (`TableDetailSheet`) al hacer clic en el nombre de la tabla dentro de cualquier bloque en la mesa de juego (`SessionBoardItemType.TABLE`).
+  - **Múltiples Puntos de Interacción Intuitivos:**
+    1. **Cabecera del Bloque (`BoardBlockHeader`):** El título de la tabla ahora es interactivo (`onTitleClick = onOpen`), mostrando respuesta háptica/ondulación táctil y cursor de clic cuando no está en modo edición de título.
+    2. **Cabecera Colapsada (`BoardBlockCard`):** El texto descriptivo del bloque colapsado ahora también dispara `onOpen` al pulsarse.
+    3. **Subtítulo y Fórmula de Dados (`TableBlockContent`):** La fila de subtítulo/fórmula de dados en la parte superior del bloque ahora es clicable para abrir la tabla completa.
+    4. **Tarjeta de Resultado Obtenido (`TableResultPreview`):** El recuadro del resultado actual ahora es interactivo con `onClick = onOpenTable`, permitiendo consultar todas las demás opciones de la tabla con un toque directo sobre el texto o valor.
+    5. **Botones de Acción Dedicados:** Actualizados los botones de pie de tarjeta a *"Ver tabla completa"* (tamaño normal) y *"Consultar tabla completa"* (tamaño grande L).
+- **Conexión de Herramientas de Sesión (`SessionToolConnector.kt`, `BoardCentralTool.kt`, `SessionScreen.kt`):**
+  - Añadido el callback `onOpenTableDetail: ((Long) -> Unit)?` en `SessionToolContext`.
+  - Enlazado en `SessionScreen` con la propiedad reactiva `peekingTable`, permitiendo desplegar de inmediato `TableDetailSheet` con soporte completo para tiradas de dados animadas, selección manual de filas, navegación por subtablas y notas vinculadas.
+  - En `BoardCentralTool.onOpenBlock`, el tipo `TABLE` ahora resuelve directamente el `resourceId` de la tabla abriendo su hoja interactiva en lugar de desviar al usuario a la barra lateral general.
+
+
+
+**Categoría:** `FEATURE / LIBRARY / COVERS / ASSETS / BUGFIX / RELEASE`
+
+- **Visualización de Portadas empaquetadas en Biblioteca (`DeckCoverCard.kt`):**
+  - Corregido el bug en la carga de miniaturas de mazo en la Biblioteca: se utilizaba `File(deck.coverImagePath)` lo que provocaba que Coil fallara silenciosamente al intentar acceder a rutas empaquetadas en assets (`file:///android_asset/...`) como si fueran rutas de archivo físico Linux.
+  - Se sustituyó por `toCoilModel(deck.coverImagePath)`, permitiendo la resolución inmediata y fluida tanto de assets de Android como de rutas locales y remotas.
+- **Portadas Oficiales de Deck of Worlds y sus Expansiones:**
+  - Verificadas las 6 portadas artísticas del pack base (`story_engine_deck_of_worlds.json`): *Regiones, Puntos de Interés, Nombres y Apelativos, Orígenes e Historia, Atributos y Cultura, Acontecimientos y Ganchos*.
+  - En `story_engine_deck_of_worlds_expansions.json` y `scripts/regenerate_all_expansion_packs.py`: corregidas las 9 expansiones cartográficas, creativas y de género (*Ártico, Costas, Desiertos, Ganchos de Aventura, Llaves de Cultura, Fragmentos de Lore, Fantasía, Horror, Ciencia Ficción*) para apuntar a sus portadas artísticas oficiales `deck_of_worlds/covers/*.webp` en lugar de la primera carta de texto `*_001.webp`.
+- **Portadas Oficiales e Individuales de New Story Engine:**
+  - Creados los assets de portada dedicados en `core/data/src/main/assets/starter_packs/new_story_engine/covers/`:
+    - `boosters.webp` (*Potenciadores / Engine Card*, borde violeta oficial).
+    - `backstories.webp` (*Trasfondos / Backstory Engine*, arte distintivo oficial).
+    - `mystery.webp` (*Misterios / Conflict Card*, borde carmesí de conspiración/conflicto).
+    - `unique_items.webp` (*Objetos Únicos / Anchor Card*, arte de ancla/artefacto oficial).
+  - Actualizados `new_story_engine.json` y el generador `regenerate_all_expansion_packs.py` con estos identificadores de portada dedicados.
+- **Backfill y Auto-actualización Idempotente en SQLite (`BundledArtworkUpdater.kt`):**
+  - Añadido `updateStarterPackDeckCovers()` inyectando `CardRepository`: mapea los mazos oficiales empaquetados e incrementa/actualiza de forma automática y transparente la columna `coverImagePath` en la base de datos local de cualquier dispositivo donde los mazos ya estuvieran instalados previamente.
+  - Aislada cada tarea de actualización en bloques `try-catch` con logging detallado y gestión graceful para archivos opcionales.
+- **Despliegue Release en Dispositivo Físico:**
+  - Compilado exitosamente el APK de producción con optimización Proguard/R8 (`./gradlew :app:assembleRelease`).
+  - Emparejado por depuración inalámbrica ADB (`adb pair <ip>:<puerto> <codigo>` -> `adb-<serie>`).
+  - Instalado con éxito en el dispositivo móvil preservando todos los datos (`adb install -r "app\build\outputs\apk\release\app-release.apk"`).
+  - Verificado en Logcat la ejecución de `BundledArtworkUpdater` actualizando automáticamente los mazos en la base de datos del teléfono y la correcta carga visual en la pestaña de Mazos de la Biblioteca.
+
+
+
+**Categoría:** `FEATURE / CHOIR_OF_FLESH / TABLES / EXPLORATION / BOARD / UX`
+
+- **Integración de la Tabla Oficial de Tipo de Punto (`1d6`):**
+  - Añadida al Starter Pack oficial (`choir_of_flesh.json`, ID `-2261`) y al sistema de backfill automático (`BundledArtworkUpdater`), replicando fielmente la tabla de la página 100 del manual de Choir of Flesh:
+    - `1-3 (Hito Ruinoso):` Una torre de vigilancia desmoronándose, un santuario profanado, un puente colapsado. Se convierte en nuevo punto; enlaza con `Hitos en Ruinas`.
+    - `4 (Característica Natural):` Un bosque denso y oscuro, un paso de montaña traicionero, un pantano turbio. Enlaza con `Rasgos Naturales Apocalípticos`.
+    - `5 (Área de Corrupción):` Región donde la Carne o el Canto del Coro han deformado la realidad. Enlaza con `Consecuencias del Viaje por Mácula` y reglas de la pág. 102.
+    - `6 (Bifurcación en el Camino):` Genera dos nuevos caminos conectados a la posición actual; botón directo para realizar tiradas consecutivas de generación (`1d6`).
+- **Encadenamiento y Detección de Sub-Tablas Mejorada (`TableDetailSheet.kt`):**
+  - Soporte para enlaces automáticos por `subTableId` / `subTableRef` de la entrada activa.
+  - Mapeo de alias semánticos de Choir of Flesh (*«Hito Ruinoso»* $\to$ *«Hitos en Ruinas»*, *«Característica Natural»* $\to$ *«Rasgos Naturales Apocalípticos»*, *«Área de Corrupción»* $\to$ *«Consecuencias del Viaje por Mácula»*, etc.).
+  - Botón contextual para bifurcaciones: al obtener un 6, ofrece el botón de acción rápida *«🎲 Tirar camino conectado (1d6)»*.
+  - Clasificación automática bajo la fase `EXPLORATION` (`Viaje`) para aparecer en los chips de tablas hermanas.
+- **Plantilla de Exploración Reordenada Secuencialmente (`CHOIR_EXPLORATION`):**
+  - Orden exacto del procedimiento de viaje:
+    1. *Diario y Raciones* (Notas)
+    2. *`1. Generar Nuevo Punto (1d6)`* (`Tipo de Punto`)
+    3. *`2a. Hito en Ruinas (si d6: 1-3)`* (`Hitos en Ruinas`)
+    4. *`2b. Rasgo Natural (si d6: 4)`* (`Rasgos Naturales Apocalípticos`)
+    5. *`2c. Viaje por Mácula (si d6: 5)`* (`Consecuencias del Viaje por Mácula`)
+    6. *`3. Llegada y Encuentro (1d10: 1-5)`* (`Encuentro en Incursión`)
+    7. *`4. Supervivientes del Páramo`* (`Supervivientes del Páramo`)
+    8. *`5. Complicaciones de Ruta`* (`Complicaciones de Escena`)
+- **Catálogo de Procedimientos (`ChoirProcedureCatalog.kt`):**
+  - Pasos `destination` (*«Elegir destino del viaje»*) y `fork` (*«Generar los dos caminos»*) ahora ofrecen acceso directo en un toque a `Tipo de Punto (Generación de Nuevos Puntos)` desde la tarjeta flotante HUD.
+
+### Tarjeta HUD viva y flotante para procedimientos de Choir of Flesh (24 de octubre de 2026)
+
+**Categoría:** `FEATURE / PROCEDURES / CHOIR_OF_FLESH / HUD / UX / COMPOSE`
+
+- **Tarjeta viva de procedimiento flotante y arrastrable (`ChoirProcedureHudCard`):** Sustituye la barra fija superior por un widget HUD flotante e interactivo visible sobre cualquier vista de la sesión (`BOARD`, `MAP`, `TACTICAL`, `PLAYMAT`). Arranca colapsada en la esquina superior derecha como píldora de estado no invasiva (`Día X · Turno Y/4` o `Incursión · X/15 acc.`) y se expande con 1 toque en una tarjeta operativa completa con arrastre libre mediante `detectDragGestures`.
+- **Selector de Fase Rápido:** Chips directos en la cabecera para alternar instantáneamente entre *Exploración, Incursión, Combate* y *Refugio (Asentamiento)*, además de un botón de apertura para el manual completo de hojas de ayuda.
+- **Contadores de Tiempo y Acciones Vivos con ajuste dual:**
+  - En Exploración: Indicador interactivo de Día y Turno (0 a 4: *Madrugada, Mañana, Tarde, Atardecer, Noche*) con botones `+` y `-` independientes. Al llegar al 4to turno, avisa en rojo/naranja: *«¡Anochece! Acampar»*.
+  - En Incursión: Reloj de cuenta regresiva interactivo (15 a 0) con botones `+` y `-` y alerta visual al agotarse las acciones.
+- **Acciones Directas del Paso y Tiradas Integradas:** Botones de acción directa correspondientes al paso activo (ej. «Viajar», «Confirmar d10», «Llegué al punto», «Registrar punto») que resuelven la lógica del procedimiento y avanzan el reloj automáticamente cuando corresponde, sincronizando y volcando los hitos con marca de tiempo al diario de notas de la sesión.
+- **Acceso directo a Tablas Vinculadas en 1 Toque:** Cada paso muestra chips con las tablas exactas del sistema (ej. *«Encuentro en Incursión», «Supervivientes del Páramo», «Hitos en Ruinas», «Lugares en Ruinas y Hallazgos», «Terreno Peligroso en Incursión», «Tabla de Botín», «Tabla de Rapiña», «IA Enemiga», «Heridas»*), abriendo el visor compacto `TableDetailSheet` encima de la sesión con animación de dados, salto a sub-tablas encadenadas y botón de registro directo a notas.
+- **Verificación:** Ejecutado `:feature:draw:compileDebugKotlin` (`BUILD SUCCESSFUL in 4m 26s`) y `:core:domain:test` (`BUILD SUCCESSFUL in 58s`).
+
+### Integración completa de tablas de Choir of Flesh y navegación de tablas encadenadas (24 de octubre de 2026)
+
+**Categoría:** `FEATURE / STARTER_PACKS / CHOIR_OF_FLESH / TABLES / PROCEDURES / UX`
+
+- **Ampliación del Starter Pack de Choir of Flesh:** De 22 a 60 tablas integradas (1.075 entradas con formato `RANGE` completo en español, extraídas de `Choir_of_Flesh_es.md` y `Generadores - Tablas.md`). Se incluyeron las 4 tablas de Campaña/Empresa (`1d20`), 4 de IA Enemiga (`1d6`/`1d10`), 2 de Terreno Táctico, Dificultad, Peligros de Incursión, Lugares en Ruinas/PdI (`1d100`), Supervivientes (`1d100`), Oráculos de Interés/Significancia/Acción/Tema (`1d100`), Reacción y Estado de PNJs, Estigmas del Abismo, Desventajas, Vínculos, Armas, Armaduras, Equipo, Artefactos, Reliquias Santas y Objetos Apocalípticos.
+- **Detección inteligente de tablas enlazadas en resultados:** Cuando un resultado hace referencia a otra tabla (ej. «Tira en la tabla de Criaturas de la Carne»), `TableDetailSheet` muestra un botón destacado directo `[ 🎲 Tirar en: X ]` para continuar la secuencia narrativa al instante en 1 toque sin cerrar el diálogo.
+- **Cadena de la Escena Acumulada (Scene Chain Log):** Cada tirada encadenada se acumula en una tarjeta de resumen secuencial dentro del modal. Permite registrar toda la escena consolidada en el diario de notas de la sesión (`onSendToNotes`), copiar el resumen formateado o limpiar la cadena.
+- **Selector de Fases y Tablas Hermanas en el pie:** Barra inferior en `TableDetailSheet` con detección automática de Fase (*Incursión, Combate Táctico, Viaje/Exploración, Asentamiento, Oráculo/Misión, Todas*) y chips de acceso directo a todas las tablas hermanas de la fase activa.
+- **Verificación:** Ejecutado `:core:domain:test` (`BUILD SUCCESSFUL`), `:feature:tables:compileDebugKotlin` (`BUILD SUCCESSFUL in 18s`), `:feature:draw:compileDebugKotlin` (`BUILD SUCCESSFUL in 2m 3s`) y pruebas unitarias de `:feature:tables:testDebugUnitTest` (`BUILD SUCCESSFUL in 1m 19s`).
+
 ### Física táctil de arrastre, siluetas guía y zonas de soltado inteligentes en el Playmat (24 de octubre de 2026)
 
 **Categoría:** `FEATURE / PLAYMAT / GESTURES / HAPTICS / PHYSICS / SMART DROP TARGETS`
@@ -3236,3 +3374,106 @@ opcional de auto-detección cuando el usuario no conoce el layout del PDF.
 - Mock-ups guardados en `artifacts/mesa-mockups/bento-playmat/`.
 - Compilada e instalada la variante release `0.1.3` (código 4) sobre el Motorola One Fusion, conservando los datos de la app.
 - Revisión manual en una sesión clonada: abrir playmat, colocar carta desde la mano, mostrar acciones, girar carta, mover pieza y probar la cuadrícula compacta. La sesión clonada se eliminó al terminar la prueba.
+
+### Consulta, ayudas y continuidad en celular y tablet (26 de octubre de 2026)
+
+- Las referencias se abren en lectura tanto desde la biblioteca como dentro de la partida. Mantener pulsado o tocar Opciones ofrece acciones explícitas; borrar requiere confirmación. La biblioteca permite compartir el contenido completo de tablas y reglas.
+- Las cartas del mazo tienen un menú visible para consultar, editar o eliminar, conservando la confirmación y Deshacer existentes.
+- Añadida Guía de uso en Más y Guía del playmat en sus controles de celular y tablet. Las ayudas de consulta, áreas y pilas se pueden descartar; los paneles de áreas y grupos permiten desplazarse cuando el contenido excede el espacio disponible.
+- Se conservan consultas, filtros y selección mediante estado restaurable; cada pestaña mantiene su posición de lista. El lector evita desmontar el contenido al recargar la misma referencia o tabla después de girar la pantalla.
+- La selección del playmat muestra una indicación inicial y permite desplazar sus acciones horizontalmente en pantallas angostas.
+- Verificación: compilación de depuración y revisión de espacios del diff. Pendiente la comprobación visual de rotación, paneles y gestos en dispositivos.
+
+### Comodidad del playmat, por prioridad (26 de octubre de 2026)
+
+- Recuperación: Buscar piezas ofrece Traer aquí, separado de Enfocar. Recupera también el grupo asociado sin alterar su distribución relativa y respeta bloqueos.
+- Posición de mazos: se expone Bloquear solo la posición en su menú, con indicador de candado. Se conserva el robo de cartas y se protege el movimiento desde acciones individuales y de grupo; el bloqueo participa de Deshacer.
+- Avisos de mazo agotado: permiten consultar/reunir los descartes o mostrar la mano.
+- Destino recordado: cada mesa puede elegir un área para cartas robadas con un toque, notas y resultados. Los arrastres conservan su destino explícito. Se puede cambiar desde las áreas o Mesa y turnos.
+- Lectura cómoda: cartas, tablas y referencias comparten un lector ampliado, tamaño de texto local recordado, navegación anterior/siguiente y ampliación de imágenes con dos dedos.
+- Próximo turno: opciones recordadas para devolver cartas de la mesa, reunir descartes de mazos visibles y limpiar resultados, con revisión de cantidades antes de confirmar. Se excluyen cartas y resultados de grupos bloqueados. La preparación informa fallos parciales y no se revierte con el historial espacial.
+- Pantalla local: cámara, zoom y paneles se recuerdan por instalación, mesa y orientación, conservando las posiciones de la partida. El tamaño de piezas se ajusta mediante el zoom.
+- Corregido el alcance de la consulta de descartes: los eventos de devolución de una carta o mazo no borran de la vista los descartes de otros mazos.
+- Verificación: compilación de depuración y revisión del diff. No se realizaron pruebas visuales en dispositivos durante esta integración.
+
+### Gestos y controles cómodos para móviles y tablets (26 de octubre de 2026)
+
+- Unificado el arrastre de cartas, mazos, descartes, fichas, relojes, notas, resultados, grupos y áreas con una referencia estable en pantalla. Se compensa el movimiento de cámara una sola vez; se elimina la doble división por zoom de las cartas.
+- El arrastre desplaza la mesa al aproximarse a un borde, con velocidad gradual y compensación de posición bajo el dedo. También se aplica a la selección y a las cartas extraídas de la mano.
+- Dos dedos toman el control de la cámara incluso empezando sobre piezas. Se cancela el arrastre pendiente, se mantiene el centro del zoom entre los dedos y no se vuelve a recoger una pieza hasta terminar el gesto.
+- Vista previa del destino y confirmación breve al soltar: colocar en mesa/área, devolver al mazo o descartar. La decisión entre mazo y descarte usa el destino más cercano tanto en la vista previa como al soltar.
+- Mesa y turnos permite elegir controles a izquierda/derecha, reducir movimiento y ahorrar efectos. En celular se reordenan los accesos; en tablet se cambia el lado del panel. Se reducen animaciones, miniaturas y vibración opcional, y el desplazamiento automático usa menos actualizaciones en ahorro.
+- El teclado deja espacio para escribir; la mano y navegación compacta se ocultan mientras está abierto. El panel respeta el ancho disponible y conserva los borradores sin reemplazarlos con ecos de un guardado anterior.
+- Selección persistente después de acomodar piezas, agrupar o apilar; Listo finaliza explícitamente. Añadido Seleccionar todas las piezas de esta área.
+- Se recuerdan consultas, paneles, carta consultada, selección y borradores. Al interrumpir la app se cancelan los gestos pendientes, se conserva la última posición confirmada y se guarda la vista local.
+- Verificación: compilación de depuración y revisión del diff. Pendiente la comprobación visual y táctil en celular y tablet; no se realizaron pruebas en dispositivos durante esta integración.
+
+## QoL del playmat para celular y tablet — 26 de octubre de 2026
+
+- Mover a… desde la carta o la selección: centro de pantalla, áreas, mano y descartes, conservando el orden relativo y los bloqueos. Acceso contextual en la barra inferior compacta.
+- Elegir cartas superpuestas mediante miniaturas y recorrer pilas colapsadas sin desplegarlas. La detección utiliza los límites reales de las cartas en pantalla.
+- Ocho puntos de recuperación persistentes por sesión, con superficies, asociaciones, disponibilidad de cartas, descartes y orden de mazos. Captura antes de devolver/descartar cartas, reunir descartes y preparar turno; restaurar conserva primero otro punto del estado actual. El estado de cartas se restaura en una transacción y sin sobrescribir contenido ni ilustraciones.
+- Mesa protegida para impedir arrastres accidentales; permite robar, colocar cartas nuevas y leer. Acomodar vuelve a habilitar movimientos.
+- Hasta tres atajos locales configurables, panel plegable y acceso permanente a Recuperar dentro de Atajos.
+- Guías de bordes, centros y espacios iguales, con magnetismo opcional y tolerancia adaptada al zoom.
+- Lector de celular con Anterior/Siguiente y Mover a…; tablet con fijación de hasta dos cartas, comparación y ancho ajustable. Las cartas ocultas muestran el reverso y no revelan texto.
+- Vista simplificada al alejarse y nombres/cantidades de tamaño independiente, evitando etiquetas superpuestas.
+- Ayuda del playmat actualizada. Los ajustes nuevos se encuentran en Más → Mesa y turnos.
+
+Validación: compilación :app:compileDebugKotlin correcta y 31 pruebas unitarias aprobadas (20 de PlaymatDelegate, 3 de guías, 1 de visibilidad de cartas y 7 de persistencia). Pendiente prueba táctil/visual en celular y tablet; esta ronda no generó ni instaló una nueva release.
+
+## Mazos en los bordes y mesa central — 26 de octubre de 2026
+
+- Bandejas independientes arriba, abajo, izquierda y derecha; el centro queda reservado para cartas y recursos y mantiene sus gestos de cámara. Se muestran los mazos marcados como visibles y las bandejas se desplazan cuando no caben todos. En ventanas bajas se reúnen al costado.
+- Organizar mazos en los bordes permite repartirlos automáticamente, ordenar por nombre, elegir el borde de cada mazo y cambiar su orden dentro del borde. El orden del administrador de mazos sigue siendo independiente.
+- Tocar un mazo roba hacia el centro o el destino predeterminado; arrastrar hacia la mesa coloca la carta en el punto elegido. El desplazamiento longitudinal permite recorrer la bandeja.
+- Descartes compactos junto a cada mazo: contador, consulta, devolución individual y recuperación del descarte completo. El arrastre reconoce el mazo de origen y su botón de descarte usando coordenadas de pantalla.
+- La configuración de bordes se guarda en la sesión, las disposiciones y los puntos de recuperación, con deshacer/rehacer. Las posiciones anteriores de mazos y cartas se conservan al cambiar de presentación.
+- Encuadre inicial de recursos al entrar al modo de bordes y cámaras locales separadas para la mesa libre. Controles adaptados al tamaño del centro disponible.
+- Ajustar al espacio como distribución inicial, medidas adaptadas a la densidad y vista previa encuadrada por encima de sus controles. Aplicar utiliza las posiciones mostradas y respeta los bloqueos vigentes.
+- Revisión física en Motorola One Fusion: arrastre desde bandeja al centro, descarte mediante su contador, cambio de borde y deshacer; se restauró la partida desde un punto previo. La revisión detectó la apertura de la mano al cambiar de modo y el encuadre bajo controles: se comparten las preferencias de paneles, se reserva espacio superior y se conservan miniaturas hasta un alejamiento mayor.
+- Los descartes de la sesión se excluyen del robo y del conteo disponible, incluyendo el filtro por palo. Los mensajes distinguen mano, mazo y descarte. La lista de recuperación se actualiza al guardar sin tener que volver a abrirla.
+
+Validación: 33 pruebas del playmat aprobadas (22 del delegado, 3 del planificador, 4 de bordes/encuadre, 3 de guías y 1 de visibilidad), 8 pruebas de persistencia y 4 de robo/palo/descarte aprobadas. Se corrigió la detección/restauración de cambios de bordes en el historial a partir de una prueba de deshacer/rehacer.
+Verificación física y entrega: release 0.1.6 (código 7) compilada e instalada como actualización en Motorola One Fusion, conservando los datos. Comprobados arrastre desde mazo al centro, descarte por botón, recuperación al mazo (117/1 → 118/0), guardado inmediato de puntos, cambio de borde y deshacer; vistas vertical y horizontal con los ajustes de orientación originales restaurados. Partida restaurada al punto previo a las pruebas. Capturas en scratch/deck-frame-phone-final.png, scratch/deck-frame-landscape-final.png y scratch/deck-frame-preview.png. La tablet no se comprobó en hardware físico.
+
+
+## Áreas con reglas, recetas combinadas y revelado — 27 de octubre de 2026
+
+**FEATURE / ARCHITECTURE / UX**
+
+- Áreas → Reglas y revelado progresivo: entrada boca abajo, alineación automática y capacidad opcional de cartas. La validación se comparte entre movimientos, selección y robos; un área llena rechaza la operación sin consumir otro robo. Los resultados de tablas se alinean debajo de las cartas.
+- Preparación de cartas ocultas por etapa, individualmente desde la selección o para toda el área; revelado de la próxima carta o etapa completa. Se respetan cartas fijadas y grupos bloqueados; preparación y revelado participan de Deshacer/Rehacer.
+- Áreas → Generadores combinados: editor de recetas con pasos ordenados de robo de mazos de la sesión y tiradas de tablas, destino por área o centro visible, cartas ocultas y etapas. Cada carta/ficha conserva receta, ejecución, paso y recurso de origen.
+- Ejecución secuencial con punto de recuperación previo, bloqueo de dobles toques, validación de recursos y capacidad. Ante un fallo se conservan los pasos completados y se informa cuántos se ejecutaron. El destino permanece asociado a la mesa original aunque cambie la superficie activa.
+- Persistencia aditiva en la memoria JSON de la sesión, con valores predeterminados para partidas existentes; no requiere migración de esquema Room. Ayuda del playmat actualizada.
+
+Validación: :app:compileDebugKotlin completada; 14 pruebas nuevas aprobadas (8 de reglas/persistencia y 6 de recetas/integración), junto con las 22 pruebas existentes de PlaymatDelegate. Suite general: 91 pruebas de dominio aprobadas; en draw, 168 aprobadas y 2 fallidas en pruebas ajenas a esta integración (ChoirGuideDelegateTest: selección por sistema; SessionDeckDelegateTest: expectativa del aviso de mazo agotado). No se instaló una versión ni se realizó revisión táctil en dispositivos en esta ronda.
+
+## Cierre automatizado de la tanda local — 28 de noviembre de 2026
+
+**FIX — Selección segura de tablas de Choir**
+- `ChoirGuideDelegate.findTable` dejó de usar coincidencias parciales que podían seleccionar una tabla de otro sistema. Ahora exige título exacto y procedencia de Choir (`sourcePack` o `bundleName`).
+
+**TEST — Diálogo de mazo agotado**
+- Actualizada `SessionDeckDelegateTest` para verificar `emptyDeckId`, que abre el diálogo actual con opciones para revisar mano o reunir descartes, en lugar del snackbar ya retirado.
+
+**INTEGRATION — Compilación y pruebas**
+- `:app:compileDebugKotlin` y `:app:assembleDebug`: correctos.
+- `:core:domain:test`: 91 casos aprobados; `:core:data:testDebugUnitTest`: 19 aprobados; `:feature:draw:testDebugUnitTest`: 170 aprobados, sin fallos.
+- APK debug generado en `app/build/outputs/apk/debug/app-debug.apk`.
+- `DatabaseSchemaVersion.CURRENT` centraliza la versión 49 usada por Room y por el manifiesto de backup. `CreateBackupUseCase` recibe la versión instalada desde Ajustes; ya no escribe el valor fijo `1.0.0`.
+- En Motorola One Fusion se comprobó en vertical y horizontal la visibilidad del CTA de combate vacío. Se ajustó el layout compacto horizontal para mostrar el botón sin desplazamiento y se añadió espacio para las barras del sistema en vertical.
+- Prueba de backup/restauración en el paquete aislado `com.deckapp.ttrpg.debug`: el ZIP nuevo contiene `appVersion: 0.1.6-DEV`, `dbVersion: 49`, 61 tablas y 1 sesión. Se restauró correctamente; “Codex smoke” y su bitácora, incluyendo una tirada manual y los resúmenes de combate, siguieron presentes. La instalación estable `com.deckapp.ttrpg` no se modificó.
+- También se comprobó la navegación a favoritos y la lectura de tablas. Se restauraron los ajustes originales del teléfono (`accelerometer_rotation=1`, `user_rotation=0`). No se contó con una tablet física para probar ese formato.
+
+## Resumen de sesión, búsqueda y plantillas PDF — 29 de noviembre de 2026
+
+**FEATURE / UX / IMPORT**
+
+- Al salir de una sesión se prepara un borrador Markdown con fecha, duración, notas, tiradas de tablas y eventos de bitácora. Se puede editar, exportar como `.md`, guardar en el resumen propio de la sesión y cerrar con o sin resumen. La bitácora original sigue intacta.
+- El historial incorpora notas de sesión, notas del DM y el resumen guardado a la búsqueda. Se añadieron filtros por categoría y por período (hoy, 7 y 30 días).
+- Importación de mazos desde PDF permite guardar plantillas locales con formato, grilla, contenido, recorte, calibración y rango de páginas; se pueden aplicar o borrar desde la configuración.
+- Los errores de lectura, vista previa e importación explican causas frecuentes y pasos de recuperación. Se impide previsualizar rangos fuera del PDF y se informan fallos individuales en importación por lote.
+
+Validación: `:app:compileDebugKotlin` y `:app:assembleDebug` completaron correctamente. No se ejecutaron suites unitarias en esta tanda. ADB no encontró un dispositivo conectado al cierre, por lo que queda pendiente la revisión táctil de los tres flujos.

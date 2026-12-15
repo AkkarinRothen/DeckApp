@@ -452,7 +452,7 @@ class SettingsViewModel @Inject constructor(
     fun createBackup(outputUri: Uri) {
         _uiState.update { it.copy(isBackingUp = true, backupMessage = "Generando archivo de backup...") }
         viewModelScope.launch {
-            val result = createBackupUseCase(outputUri)
+            val result = createBackupUseCase(outputUri, _uiState.value.appVersion)
             _uiState.update { 
                 it.copy(
                     isBackingUp = false, 

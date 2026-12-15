@@ -121,11 +121,42 @@ class ChoirGuideDelegate(
         }
     }
 
+    fun adjustDay(delta: Int) = scope.launch {
+        mutex.withLock {
+            runCatching {
+                save(ChoirGuideRules.adjustDay(memory(), delta, id(), System.currentTimeMillis()))
+                flushUnlocked()
+            }.onFailure(::failure)
+        }
+    }
+
+    fun adjustTurn(delta: Int) = scope.launch {
+        mutex.withLock {
+            runCatching {
+                save(ChoirGuideRules.adjustTurn(memory(), delta, id(), System.currentTimeMillis()))
+                flushUnlocked()
+            }.onFailure(::failure)
+        }
+    }
+
+    fun adjustIncursionActions(delta: Int) = scope.launch {
+        mutex.withLock {
+            runCatching {
+                save(ChoirGuideRules.adjustIncursionActions(memory(), delta, id(), System.currentTimeMillis()))
+                flushUnlocked()
+            }.onFailure(::failure)
+        }
+    }
+
     fun openTable(title: String) {
         val table = findTable(ui.value, title)
         if (table == null) {
             updateGuidesState { it.copy(choirGuideError = "La tabla «$title» no está integrada. Consulta la referencia del manual; puedes resolver este paso manualmente.") }
         } else ui.update { it.copy(guides = it.guides.copy(choirGuideTableId = table.id), modals = it.modals.copy(showChoirGuide = false)) }
+    }
+
+    fun openTableById(id: Long) {
+        ui.update { it.copy(guides = it.guides.copy(choirGuideTableId = id), modals = it.modals.copy(showChoirGuide = false)) }
     }
 
     fun closeTable() { ui.update { it.copy(guides = it.guides.copy(choirGuideTableId = null), modals = it.modals.copy(showChoirGuide = true)) } }
@@ -157,9 +188,13 @@ class ChoirGuideDelegate(
     }
 
     companion object {
-        fun findTable(state: SessionUiState, title: String): RandomTable? =
-            (state.tablesInSession + state.allTables).distinctBy { it.id }.firstOrNull {
-                it.name.equals(title, true) && (it.sourcePack?.contains("Choir", true) == true || it.bundleName?.contains("Choir", true) == true)
-            }
+        fun findTable(state: SessionUiState, title: String): RandomTable? {
+            val candidates = (state.tablesInSession + state.allTables).distinctBy { it.id }
+            return candidates.firstOrNull {
+                it.name.equals(title.trim(), ignoreCase = true) &&
+                    (it.sourcePack?.contains("Choir", ignoreCase = true) == true ||
+                        it.bundleName?.contains("Choir", ignoreCase = true) == true)
+                }
+        }
     }
 }

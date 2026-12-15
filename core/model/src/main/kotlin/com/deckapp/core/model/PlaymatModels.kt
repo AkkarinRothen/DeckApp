@@ -3,6 +3,24 @@ package com.deckapp.core.model
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
+/** A recoverable game state, including deck availability and order, without copying artwork. */
+@Serializable
+data class PlaymatRecoveryPoint(
+    val id: String = UUID.randomUUID().toString(),
+    val label: String,
+    val timestamp: Long = System.currentTimeMillis(),
+    val surfaces: List<PlaymatSurface>,
+    val cardStates: List<PlaymatCardState>,
+    val activeSurfaceId: String?
+)
+
+@Serializable
+data class PlaymatCardState(
+    val cardId: Long, val stackId: Long, val isDrawn: Boolean, val isDiscarded: Boolean,
+    val sortOrder: Int, val rotation: Int, val faceIndex: Int, val isReversed: Boolean,
+    val isRevealed: Boolean, val lastDrawnAt: Long?
+)
+
 /**
  * Representa una superficie o mesa de juego dentro de la sesión (Playmat).
  */
@@ -16,16 +34,24 @@ data class PlaymatSurface(
     val cameraX: Float = 0f,
     val cameraY: Float = 0f,
     val cameraZoom: Float = 1f,
+    val isPreparationMode: Boolean = true,
+    val cameraBookmarks: List<PlaymatCameraBookmark> = emptyList(),
     val cards: List<PlaymatCardPlacement> = emptyList(),
     val stickyNotes: List<PlaymatStickyNote> = emptyList(),
     val tableChips: List<PlaymatTableChip> = emptyList(),
     val decks: List<PlaymatDeckPlacement> = emptyList(),
+    val deckFrame: PlaymatDeckFrame = PlaymatDeckFrame(),
     /** Session-local quick access list; independent from whether decks are placed on the board. */
     val favoriteDeckIds: Set<Long> = emptySet(),
     val connections: List<PlaymatConnection> = emptyList(),
     val tokens: List<PlaymatTokenPlacement> = emptyList(),
     val clocks: List<PlaymatClockPlacement> = emptyList(),
     val groups: List<PlaymatElementGroup> = emptyList(),
+    val zones: List<PlaymatZone> = emptyList(),
+    /** Used only for automatic additions. Explicit drag destinations always win. */
+    val defaultDestinationZoneId: String? = null,
+    val generators: List<PlaymatGeneratorRecipe> = emptyList(),
+    val savedLayouts: List<PlaymatSavedLayout> = emptyList(),
     val backgroundPreset: PlaymatAtmosphericPreset = PlaymatAtmosphericPreset.NONE,
     val backgroundOpacity: Float = 1.0f,
     val backgroundScale: Float = 1.0f,
@@ -38,6 +64,59 @@ data class PlaymatSurface(
     val snapToGrid: Boolean = false
 )
 
+/** Screen-edge shelves are independent from world positions and the manager's list order. */
+@Serializable
+data class PlaymatDeckFrame(
+    val enabled: Boolean = true,
+    val order: List<Long> = emptyList(),
+    val edges: Map<Long, PlaymatDeckEdge> = emptyMap()
+)
+
+@Serializable
+enum class PlaymatDeckEdge { TOP, BOTTOM, LEFT, RIGHT }
+
+/** Named spatial area on a playmat, persisted with its surface. */
+@Serializable
+data class PlaymatZone(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val x: Float,
+    val y: Float,
+    val width: Float = 520f,
+    val height: Float = 340f,
+    val colorHex: String = "#42A5F5",
+    val isLocked: Boolean = false,
+    val moveContentsWithZone: Boolean = false,
+    /** Stable ids such as "card:42" or "deck:42" for pieces owned by this area. */
+    val memberIds: Set<String> = emptySet(),
+    val rules: PlaymatZoneRules = PlaymatZoneRules()
+)
+
+@Serializable
+data class PlaymatSavedLayout(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val positions: Map<String, PlaymatPosition> = emptyMap(),
+    val zoneMemberships: Map<String, Set<String>> = emptyMap(),
+    val deckFrame: PlaymatDeckFrame? = null,
+    val cameraX: Float = 0f,
+    val cameraY: Float = 0f,
+    val cameraZoom: Float = 1f
+)
+
+/** Camera-only bookmark; world center makes it portable across screen sizes and orientations. */
+@Serializable
+data class PlaymatCameraBookmark(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val worldCenterX: Float,
+    val worldCenterY: Float,
+    val zoom: Float = 1f
+)
+
+@Serializable
+data class PlaymatPosition(val x: Float, val y: Float)
+
 /** Named, persistent grouping of movable objects on one playmat surface. */
 @Serializable
 data class PlaymatElementGroup(
@@ -45,7 +124,8 @@ data class PlaymatElementGroup(
     val name: String,
     val memberIds: Set<String> = emptySet(),
     val isLocked: Boolean = false,
-    val isHidden: Boolean = false
+    val isHidden: Boolean = false,
+    val isCollapsed: Boolean = false
 )
 
 /**
@@ -116,7 +196,9 @@ data class PlaymatCardPlacement(
     val isFaceUp: Boolean = true,
     val isPinned: Boolean = false,
     val clusterId: String? = null,
-    val slotTag: String? = null // Ej: "REGION", "LANDMARK", "ORIGIN", etc.
+    val slotTag: String? = null, // Ej: "REGION", "LANDMARK", "ORIGIN", etc.
+    val revealStage: Int = 1,
+    val generatorOrigin: PlaymatGeneratorOrigin? = null
 )
 
 /**
@@ -144,7 +226,8 @@ data class PlaymatTableChip(
     val rollResultText: String,
     val x: Float,
     val y: Float,
-    val groupId: String? = null
+    val groupId: String? = null,
+    val generatorOrigin: PlaymatGeneratorOrigin? = null
 )
 
 /**

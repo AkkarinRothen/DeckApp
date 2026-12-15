@@ -1,6 +1,7 @@
 package com.deckapp.feature.tables
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.deckapp.core.domain.repository.TableRepository
 import com.deckapp.core.domain.repository.SessionRepository
@@ -47,11 +48,14 @@ data class TablesUiState(
     val selectedTableIds: Set<Long> = emptySet(),
     val searchQuery: String = "",
     val activeTable: RandomTable? = null,
+    val tableReaderLoading: Boolean = false,
+    val tableReaderError: String? = null,
     val autoRollOnOpen: Boolean = false,
     val sessionTableIds: Set<Long> = emptySet(),
     val showAllTables: Boolean = true,
     val isGridView: Boolean = false,
     val lastResult: TableRollResult? = null,
+    val lastBatchResults: List<TableRollResult> = emptyList(),
     val recentResults: List<TableRollResult> = emptyList(),
     val isLoading: Boolean = true,
     val isRolling: Boolean = false,
@@ -81,15 +85,33 @@ class TablesViewModel @Inject constructor(
     private val installStarterPackUseCase: InstallStarterPackUseCase,
     private val removeStarterPackUseCase: RemoveStarterPackUseCase,
     private val addQuickNoteUseCase: AddQuickNoteUseCase,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(TablesUiState())
+    private val _uiState = MutableStateFlow(TablesUiState(
+        searchQuery = savedStateHandle["query"] ?: "",
+        selectedTagIds = savedStateHandle.get<LongArray>("tags")?.toSet().orEmpty(),
+        selectedTableIds = savedStateHandle.get<LongArray>("selection")?.toSet().orEmpty(),
+        selectedCategory = savedStateHandle["category"],
+        isGridView = savedStateHandle["grid"] ?: false
+    ))
     val uiState: StateFlow<TablesUiState> = _uiState.asStateFlow()
 
     private val _sessionId = MutableStateFlow<Long?>(null)
 
     init {
+        viewModelScope.launch {
+            _uiState.distinctUntilChangedBy {
+                listOf(it.searchQuery, it.selectedTagIds, it.selectedTableIds, it.selectedCategory, it.isGridView)
+            }.collect { state ->
+                savedStateHandle["query"] = state.searchQuery
+                savedStateHandle["tags"] = state.selectedTagIds.toLongArray()
+                savedStateHandle["selection"] = state.selectedTableIds.toLongArray()
+                savedStateHandle["category"] = state.selectedCategory
+                savedStateHandle["grid"] = state.isGridView
+            }
+        }
         _uiState.update { it.copy(isSimplifiedMode = settingsRepository.getSimplifiedModeEnabled()) }
         loadBundledTablesIfEmpty()
         loadData()
@@ -105,6 +127,7 @@ class TablesViewModel @Inject constructor(
                     .map { fileName ->
                         val displayName = when (fileName) {
                             "choir_of_flesh.json" -> "Choir of Flesh (Sistema Completo)"
+                            "sandbox_generator.json" -> "Sandbox Generator (Sistema Completo + Expansiones)"
                             "story_engine_deck_of_worlds.json" -> "The Story Engine: Deck of Worlds"
                             "story_engine_deck_of_worlds_expansions.json" -> "The Story Engine: Deck of Worlds (Expansiones)"
                             "new_story_engine.json" -> "The Story Engine: New Story Engine (Expansiones)"
@@ -289,13 +312,33 @@ class TablesViewModel @Inject constructor(
     }
 
     fun clearSelection() = _uiState.update { it.copy(selectedTableIds = emptySet()) }
-    fun openTable(table: RandomTable) = _uiState.update { it.copy(activeTable = table, autoRollOnOpen = false) }
+    fun openTable(table: RandomTable) = _uiState.update {
+        it.copy(activeTable = table, autoRollOnOpen = false, lastBatchResults = emptyList())
+    }
 
     fun openTableForRoll(tableId: Long) {
         viewModelScope.launch {
             tableRepository.getTableWithEntries(tableId)?.let { table ->
-                _uiState.update { it.copy(activeTable = table, autoRollOnOpen = true) }
+                _uiState.update { it.copy(activeTable = table, autoRollOnOpen = true, lastBatchResults = emptyList()) }
             }
+        }
+    }
+
+    fun openTableForReading(tableId: Long) {
+        viewModelScope.launch {
+            _uiState.update {
+                val sameTable = it.activeTable?.id == tableId
+                it.copy(activeTable = it.activeTable?.takeIf { table -> table.id == tableId },
+                    tableReaderLoading = !sameTable, tableReaderError = null,
+                    lastResult = it.lastResult?.takeIf { result -> result.tableId == tableId },
+                    recentResults = if (sameTable) it.recentResults else emptyList())
+            }
+            try {
+                val table = tableRepository.getTableWithEntries(tableId)
+                _uiState.update { it.copy(activeTable = table, autoRollOnOpen = false, tableReaderLoading = false,
+                    tableReaderError = if (table == null) "Esta tabla ya no está disponible." else null) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { _uiState.update { it.copy(tableReaderLoading = false, tableReaderError = "No se pudo abrir la tabla.") } }
         }
     }
     
@@ -311,6 +354,14 @@ class TablesViewModel @Inject constructor(
     }
 
     fun closeTable() = _uiState.update { it.copy(activeTable = null, autoRollOnOpen = false) }
+
+    fun logRollToNotes(tableName: String, text: String) {
+        val sessionId = _sessionId.value ?: return
+        viewModelScope.launch {
+            addQuickNoteUseCase(content = "### [$tableName]\n$text", sessionId = sessionId)
+            _uiState.update { it.copy(snackbarMessage = "Registrado en el diario de la sesión") }
+        }
+    }
 
     fun togglePin(table: RandomTable) {
         viewModelScope.launch {
@@ -375,22 +426,23 @@ class TablesViewModel @Inject constructor(
 
     fun clearSnackbar() = _uiState.update { it.copy(snackbarMessage = null) }
 
-    fun rollTable(tableId: Long, sessionId: Long?) {
+    fun rollTable(tableId: Long, sessionId: Long?, count: Int = 1) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isRolling = true) }
+            _uiState.update { it.copy(isRolling = true, lastBatchResults = emptyList()) }
             try {
-                val result = rollTableUseCase(tableId, sessionId)
-                
-                // Registrar en el historial automáticamente
+                val results = mutableListOf<TableRollResult>()
+                repeat(count.coerceIn(1, 20)) { results += rollTableUseCase(tableId, sessionId) }
+                val result = results.last()
                 val tableName = _uiState.value.tables.find { it.id == tableId }?.name ?: "Tabla"
-                addQuickNoteUseCase(
-                    content = "[$tableName] Resultado: ${result.resolvedText}",
-                    sessionId = sessionId
-                )
+                results.forEachIndexed { index, roll ->
+                    val prefix = if (results.size > 1) "Tirada ${index + 1}/${results.size}: " else ""
+                    addQuickNoteUseCase(content = "[$tableName] $prefix${roll.resolvedText}", sessionId = sessionId)
+                }
 
                 _uiState.update { state ->
                     state.copy(
                         lastResult = result,
+                        lastBatchResults = results,
                         isRolling = false,
                         quickRollResults = state.quickRollResults + (tableId to result)
                     )

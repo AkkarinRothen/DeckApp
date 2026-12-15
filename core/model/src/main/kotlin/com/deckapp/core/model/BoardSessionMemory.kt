@@ -38,6 +38,7 @@ data class BoardSessionMemory(
     val choirGuide: ChoirGuideMemory = ChoirGuideMemory(),
     val playmatSurfaces: List<PlaymatSurface> = emptyList(),
     val activePlaymatSurfaceId: String? = null,
+    val playmatRecoveryPoints: List<PlaymatRecoveryPoint> = emptyList(),
     val boardItems: List<SessionBoardItem> = emptyList(),
     val boardGroups: List<SessionBoardGroup> = emptyList(),
     val boardUndoHistory: List<BoardUndoSnapshot> = emptyList(),

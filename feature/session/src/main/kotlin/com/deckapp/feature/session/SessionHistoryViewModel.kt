@@ -17,7 +17,15 @@ enum class HistoryCategoryFilter {
     DICE_AND_TABLES,
     CARDS,
     COMBAT,
-    CLOCKS
+    CLOCKS,
+    NOTES
+}
+
+enum class HistoryTimeFilter {
+    ALL,
+    TODAY,
+    LAST_7_DAYS,
+    LAST_30_DAYS
 }
 
 data class SessionStats(
@@ -44,6 +52,10 @@ sealed class TimelineEvent {
     data class LogEvent(val entry: SessionLogEntry) : TimelineEvent() {
         override val timestamp = entry.timestamp
     }
+
+    data class NoteEvent(val note: SessionNote, val label: String) : TimelineEvent() {
+        override val timestamp = note.updatedAt
+    }
 }
 
 data class SessionHistoryUiState(
@@ -52,6 +64,7 @@ data class SessionHistoryUiState(
     val filteredTimeline: List<TimelineEvent> = emptyList(),
     val stats: SessionStats = SessionStats(),
     val categoryFilter: HistoryCategoryFilter = HistoryCategoryFilter.ALL,
+    val timeFilter: HistoryTimeFilter = HistoryTimeFilter.ALL,
     val searchQuery: String = "",
     val isLoading: Boolean = true
 )
@@ -68,6 +81,7 @@ class SessionHistoryViewModel @Inject constructor(
     private val sessionId: Long = checkNotNull(savedStateHandle["sessionId"])
 
     private val _categoryFilter = MutableStateFlow(HistoryCategoryFilter.ALL)
+    private val _timeFilter = MutableStateFlow(HistoryTimeFilter.ALL)
     private val _searchQuery = MutableStateFlow("")
 
     val uiState: StateFlow<SessionHistoryUiState> = combine(
@@ -75,15 +89,19 @@ class SessionHistoryViewModel @Inject constructor(
         sessionRepository.getEventsForSession(sessionId),
         tableRepository.getSessionRollLog(sessionId),
         sessionLogRepository.getLogsForSession(sessionId),
+        sessionLogRepository.getAllNotesForSession(sessionId),
         _categoryFilter,
-        _searchQuery
+        _searchQuery,
+        _timeFilter
     ) { flows ->
         val session = flows[0] as Session?
         val events = flows[1] as List<DrawEvent>
         val rollResults = flows[2] as List<TableRollResult>
         val logEntries = flows[3] as List<SessionLogEntry>
-        val categoryFilter = flows[4] as HistoryCategoryFilter
-        val searchQuery = flows[5] as String
+        val notes = flows[4] as List<SessionNote>
+        val categoryFilter = flows[5] as HistoryCategoryFilter
+        val searchQuery = flows[6] as String
+        val timeFilter = flows[7] as HistoryTimeFilter
 
         if (session == null) return@combine SessionHistoryUiState(isLoading = false)
 
@@ -105,9 +123,34 @@ class SessionHistoryViewModel @Inject constructor(
         }
         val tableEvents = rollResults.map { TimelineEvent.TableEvent(it) }
         val logEvents = logEntries.map { TimelineEvent.LogEvent(it) }
+        val noteEvents = buildList {
+            notes.filter { it.contentMarkdown.isNotBlank() }.forEach { note ->
+                add(TimelineEvent.NoteEvent(note, "Nota de sesión"))
+            }
+            session.dmNotes?.takeIf { it.isNotBlank() }?.let { content ->
+                add(
+                    TimelineEvent.NoteEvent(
+                        SessionNote(sessionId = sessionId, contentMarkdown = content, updatedAt = session.createdAt),
+                        "Notas del DM"
+                    )
+                )
+            }
+            session.summary?.takeIf { it.isNotBlank() }?.let { content ->
+                add(
+                    TimelineEvent.NoteEvent(
+                        SessionNote(
+                            sessionId = sessionId,
+                            contentMarkdown = content,
+                            updatedAt = session.endedAt ?: session.createdAt
+                        ),
+                        "Resumen de cierre"
+                    )
+                )
+            }
+        }
 
         // Combinar y desduplicar eventos repetidos / solapados en un umbral de 300ms
-        val rawTimeline = (cardEvents + tableEvents + logEvents).sortedByDescending { it.timestamp }
+        val rawTimeline = (cardEvents + tableEvents + logEvents + noteEvents).sortedByDescending { it.timestamp }
         val deduplicatedTimeline = mutableListOf<TimelineEvent>()
 
         for (item in rawTimeline) {
@@ -150,6 +193,7 @@ class SessionHistoryViewModel @Inject constructor(
                             SessionLogEventType.ORACLE
                         )
                         is TimelineEvent.CardEvent -> false
+                        is TimelineEvent.NoteEvent -> false
                     }
                 }
                 HistoryCategoryFilter.CARDS -> {
@@ -157,6 +201,7 @@ class SessionHistoryViewModel @Inject constructor(
                         is TimelineEvent.CardEvent -> true
                         is TimelineEvent.LogEvent -> event.entry.eventType == SessionLogEventType.CARD
                         is TimelineEvent.TableEvent -> false
+                        is TimelineEvent.NoteEvent -> false
                     }
                 }
                 HistoryCategoryFilter.COMBAT -> {
@@ -175,6 +220,7 @@ class SessionHistoryViewModel @Inject constructor(
                         else -> false
                     }
                 }
+                HistoryCategoryFilter.NOTES -> event is TimelineEvent.NoteEvent
             }
 
             val matchesSearch = if (searchQuery.isBlank()) true else {
@@ -185,10 +231,25 @@ class SessionHistoryViewModel @Inject constructor(
                         event.result.resolvedText.contains(searchQuery, ignoreCase = true)
                     is TimelineEvent.LogEvent -> event.entry.title.contains(searchQuery, ignoreCase = true) ||
                         event.entry.details.contains(searchQuery, ignoreCase = true)
+                    is TimelineEvent.NoteEvent -> event.label.contains(searchQuery, ignoreCase = true) ||
+                        event.note.contentMarkdown.contains(searchQuery, ignoreCase = true)
                 }
             }
 
-            matchesCategory && matchesSearch
+            val cutoff = when (timeFilter) {
+                HistoryTimeFilter.ALL -> null
+                HistoryTimeFilter.TODAY -> java.util.Calendar.getInstance().run {
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                    timeInMillis
+                }
+                HistoryTimeFilter.LAST_7_DAYS -> System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+                HistoryTimeFilter.LAST_30_DAYS -> System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
+            }
+
+            matchesCategory && matchesSearch && (cutoff == null || event.timestamp >= cutoff)
         }
 
         // Stats calculation
@@ -216,6 +277,7 @@ class SessionHistoryViewModel @Inject constructor(
             filteredTimeline = filteredTimeline,
             stats = stats,
             categoryFilter = categoryFilter,
+            timeFilter = timeFilter,
             searchQuery = searchQuery,
             isLoading = false
         )
@@ -227,6 +289,10 @@ class SessionHistoryViewModel @Inject constructor(
 
     fun setCategoryFilter(filter: HistoryCategoryFilter) {
         _categoryFilter.value = filter
+    }
+
+    fun setTimeFilter(filter: HistoryTimeFilter) {
+        _timeFilter.value = filter
     }
 
     fun setSearchQuery(query: String) {

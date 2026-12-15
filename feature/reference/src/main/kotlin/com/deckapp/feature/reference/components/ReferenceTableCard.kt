@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +22,8 @@ fun ReferenceTableCard(
     table: ReferenceTable,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOptions: (() -> Unit)? = null
 ) {
     DeckCard(
         modifier = modifier
@@ -48,6 +50,9 @@ fun ReferenceTableCard(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
+                onOptions?.let { options ->
+                    IconButton(onClick = options, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.MoreVert, "Opciones") }
+                }
                 if (table.isPinned) {
                     Icon(
                         imageVector = Icons.Default.PushPin,

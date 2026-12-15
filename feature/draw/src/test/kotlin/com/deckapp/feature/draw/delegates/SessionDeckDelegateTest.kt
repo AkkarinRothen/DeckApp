@@ -96,13 +96,14 @@ class SessionDeckDelegateTest {
     }
 
     @Test
-    fun `drawCard displays snackbar when no cards left in deck`() = runTest(testDispatcher) {
+    fun `drawCard opens empty deck dialog when no cards left`() = runTest(testDispatcher) {
         coEvery { drawCardUseCase(sessionId = sessionId, deckId = deckId, drawMode = any()) } returns null
 
         delegate.drawCard()
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertEquals("\"Mazo de Pruebas\" no tiene más cartas disponibles", uiState.value.snackbarMessage)
+        assertEquals(deckId, uiState.value.emptyDeckId)
+        assertNull(uiState.value.snackbarMessage)
     }
 
     @Test

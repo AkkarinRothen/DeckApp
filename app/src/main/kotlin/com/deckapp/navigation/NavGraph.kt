@@ -48,13 +48,61 @@ import com.deckapp.core.domain.usecase.GlobalSearchResultType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeckAppNavHost(
-    startPage: StartPage = StartPage.LIBRARY,
+    startPage: StartPage = StartPage.SESSIONS,
     startSessionId: Long? = null,
     quickNoteViewModel: QuickNoteViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val returnSession by quickNoteViewModel.returnSession.collectAsStateWithLifecycle()
+    val actionError by quickNoteViewModel.actionError.collectAsStateWithLifecycle()
+    val appSnackbar = remember { SnackbarHostState() }
+    LaunchedEffect(actionError) { actionError?.let { appSnackbar.showSnackbar(it); quickNoteViewModel.clearActionError() } }
+    val returnToSession: (Long) -> Unit = { id ->
+        if (!navController.popBackStack(SessionRoute(id), inclusive = false)) {
+            navController.navigate(SessionRoute(id)) { launchSingleTop = true; restoreState = true }
+        }
+    }
+    fun openFavorite(favorite: com.deckapp.core.domain.usecase.HomeFavorite, sessionId: Long? = null) {
+        when (favorite.kind) {
+            com.deckapp.core.domain.usecase.HomeFavoriteKind.DECK -> navController.navigate(DeckDetailRoute(favorite.id))
+            com.deckapp.core.domain.usecase.HomeFavoriteKind.RANDOM_TABLE -> navController.navigate(RandomTableReadRoute(favorite.id, sessionId))
+            com.deckapp.core.domain.usecase.HomeFavoriteKind.REFERENCE_TABLE -> navController.navigate(ReferenceReadRoute(favorite.id))
+            com.deckapp.core.domain.usecase.HomeFavoriteKind.RULE -> navController.navigate(ReferenceReadRoute(favorite.id, isRule = true))
+        }
+    }
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val useNavigationRail = configuration.screenWidthDp >= 840 && configuration.screenHeightDp >= 480
+    var showMoreNavigation by remember { mutableStateOf(false) }
+    val hidePrimaryNavigation = currentDestination?.hasRoute(ImportRoute::class) == true ||
+        currentDestination?.hasRoute(TableImportRoute::class) == true ||
+        currentDestination?.hasRoute(SessionRoute::class) == true ||
+        (!useNavigationRail && currentDestination?.hasRoute(CardViewRoute::class) == true)
+    val selectedPrimary = when {
+        currentDestination?.hasRoute(SessionListRoute::class) == true ||
+            currentDestination?.hasRoute(SessionSetupRoute::class) == true ||
+            currentDestination?.hasRoute(SessionHistoryRoute::class) == true ||
+            currentDestination?.hasRoute(SessionPlannerRoute::class) == true ||
+            currentDestination?.hasRoute(GlobalAnalyticsRoute::class) == true -> 0
+        currentDestination?.hasRoute(LibraryRoute::class) == true ||
+            currentDestination?.hasRoute(DeckDetailRoute::class) == true ||
+            currentDestination?.hasRoute(CardEditorRoute::class) == true ||
+            currentDestination?.hasRoute(CardViewRoute::class) == true -> 1
+        currentDestination?.hasRoute(TablesListRoute::class) == true || currentDestination?.hasRoute(TableEditorRoute::class) == true || currentDestination?.hasRoute(RandomTableReadRoute::class) == true -> 2
+        else -> 3
+    }
+    val onPrimarySelected: (Int) -> Unit = { index ->
+        if (index == 3) showMoreNavigation = true
+        else {
+            val target: Any = when (index) { 0 -> SessionListRoute; 1 -> LibraryRoute; else -> TablesListRoute }
+            navController.navigate(target) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     var showDiceRoller by remember { mutableStateOf(false) }
     val diceRollerSheetState = rememberModalBottomSheetState()
@@ -63,10 +111,35 @@ fun DeckAppNavHost(
     val mythicOracleSheetState = rememberModalBottomSheetState()
     var activeMythicSessionId by remember { mutableStateOf<Long?>(null) }
 
-    var showGlobalSearch by remember { mutableStateOf(false) }
+    var showGlobalSearch by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val globalSearchSheetState = rememberModalBottomSheetState()
 
     var showQuickNote by remember { mutableStateOf(false) }
+
+    if (showMoreNavigation) AppMoreSheet(
+        onDismiss = { showMoreNavigation = false },
+        onSelect = { destination ->
+            when (destination) {
+                MoreDestination.SEARCH -> showGlobalSearch = true
+                MoreDestination.DICE -> showDiceRoller = true
+                MoreDestination.NOTE -> showQuickNote = true
+                else -> {
+                    val target: Any = when (destination) {
+                        MoreDestination.HELP -> HelpRoute
+                        MoreDestination.REFERENCES -> ReferenceListRoute
+                        MoreDestination.NPCS -> NpcListRoute
+                        MoreDestination.WIKI -> WikiRoute
+                        MoreDestination.MAPS -> HexMapListRoute
+                        MoreDestination.ENCOUNTERS -> EncounterListRoute
+                        MoreDestination.MYTHIC -> MythicListRoute
+                        MoreDestination.IMPORT -> ImportRoute
+                        else -> SettingsRoute
+                    }
+                    navController.navigate(target) { launchSingleTop = true }
+                }
+            }
+        }
+    )
 
     if (showDiceRoller) {
         ModalBottomSheet(onDismissRequest = { showDiceRoller = false }, sheetState = diceRollerSheetState) {
@@ -84,8 +157,9 @@ fun DeckAppNavHost(
                 onNavigateToResult = { result ->
                     when (result.type) {
                         GlobalSearchResultType.CARD -> navController.navigate(CardViewRoute(cardId = result.id))
-                        GlobalSearchResultType.TABLE -> navController.navigate(ReferenceTableEditorRoute(tableId = result.id))
-                        GlobalSearchResultType.RULE -> navController.navigate(RuleEditorRoute(ruleId = result.id))
+                        GlobalSearchResultType.TABLE -> navController.navigate(ReferenceReadRoute(result.id))
+                        GlobalSearchResultType.RANDOM_TABLE -> navController.navigate(RandomTableReadRoute(result.id, returnSession?.id))
+                        GlobalSearchResultType.RULE -> navController.navigate(ReferenceReadRoute(result.id, isRule = true))
                         GlobalSearchResultType.MANUAL -> navController.navigate(ManualViewerRoute(manualId = result.id))
                         GlobalSearchResultType.NPC -> navController.navigate(NpcEditorRoute(npcId = result.id))
                         GlobalSearchResultType.WIKI -> navController.navigate(WikiEntryRoute(entryId = result.id))
@@ -112,49 +186,37 @@ fun DeckAppNavHost(
     }
 
     Scaffold(
-        modifier = Modifier.pointerInput(Unit) {
-            detectTapGestures(onLongPress = { showQuickNote = true })
-        },
+        snackbarHost = { SnackbarHost(appSnackbar) },
         bottomBar = {
-            val hideBottomBar = currentDestination?.hasRoute(ImportRoute::class) == true ||
-                currentDestination?.hasRoute(TableImportRoute::class) == true ||
-                currentDestination?.hasRoute(SessionRoute::class) == true
-
-            if (!hideBottomBar) {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(LibraryRoute::class) == true,
-                        onClick = {
-                            navController.navigate(LibraryRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
-                                launchSingleTop = true
+            Column {
+                val consulting = currentDestination?.let { destination ->
+                    destination.hasRoute(LibraryRoute::class) || destination.hasRoute(DeckDetailRoute::class) ||
+                        destination.hasRoute(CardViewRoute::class) || destination.hasRoute(TablesListRoute::class) ||
+                        destination.hasRoute(ReferenceListRoute::class) || destination.hasRoute(ReferenceReadRoute::class) ||
+                        destination.hasRoute(RandomTableReadRoute::class) || destination.hasRoute(ManualViewerRoute::class)
+                } == true
+                if (consulting) returnSession?.let { session ->
+                    Surface(tonalElevation = 3.dp) {
+                        TextButton(onClick = { returnToSession(session.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                            Icon(Icons.Default.PlayArrow, null)
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Volver a mi partida", style = MaterialTheme.typography.labelLarge)
+                                Text(session.name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                             }
-                        },
-                        icon = { Icon(DeckIcons.Library, null) },
-                        label = { Text("Librería") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(SessionListRoute::class) == true,
-                        onClick = { navController.navigate(SessionListRoute) },
-                        icon = { Icon(DeckIcons.Sessions, null) },
-                        label = { Text("Sesiones") }
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = { showGlobalSearch = true },
-                        icon = { Icon(DeckIcons.Search, null) },
-                        label = { Text("Buscar") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(SettingsRoute::class) == true,
-                        onClick = { navController.navigate(SettingsRoute) },
-                        icon = { Icon(Icons.Default.Settings, null) },
-                        label = { Text("Ajustes") }
-                    )
+                        }
+                    }
+                }
+                if (!hidePrimaryNavigation && !useNavigationRail) {
+                    PrimaryNavigation(if (showMoreNavigation) 3 else selectedPrimary, false, onPrimarySelected)
                 }
             }
         }
     ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        if (!hidePrimaryNavigation && useNavigationRail) {
+            PrimaryNavigation(if (showMoreNavigation) 3 else selectedPrimary, true, onPrimarySelected)
+        }
         NavHost(
             navController = navController,
             startDestination = startSessionId?.let(::SessionRoute) ?: when (startPage) {
@@ -162,7 +224,7 @@ fun DeckAppNavHost(
                 StartPage.SESSIONS -> SessionListRoute
                 StartPage.REFERENCES -> ReferenceListRoute
             },
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.fillMaxSize().padding(start = if (!hidePrimaryNavigation && useNavigationRail) 96.dp else 0.dp)
         ) {
             composable<LibraryRoute> {
                 LibraryScreen(
@@ -195,6 +257,7 @@ fun DeckAppNavHost(
                 DeckDetailScreen(
                     onBack = { navController.popBackStack() },
                     onCardClick = { cardId -> navController.navigate(CardViewRoute(cardId = cardId)) },
+                    onEditCard = { cardId -> navController.navigate(CardEditorRoute(cardId = cardId, deckId = args.deckId)) },
                     onAddCard = { deckId -> navController.navigate(CardEditorRoute(deckId = deckId)) }
                 )
             }
@@ -205,8 +268,28 @@ fun DeckAppNavHost(
                     onNewSession = { navController.navigate(SessionSetupRoute()) },
                     onPlannerClick = { id -> navController.navigate(SessionPlannerRoute(sessionId = id)) },
                     onHistoryClick = { id -> navController.navigate(SessionHistoryRoute(sessionId = id)) },
-                    onAnalyticsClick = { navController.navigate(GlobalAnalyticsRoute) }
+                    onAnalyticsClick = { navController.navigate(GlobalAnalyticsRoute) },
+                    onBrowseDecks = { onPrimarySelected(1) },
+                    onImportContent = { navController.navigate(ImportRoute) },
+                    onFavoriteOpen = { favorite -> openFavorite(favorite) },
+                    onFavoriteUse = { favorite, sessionId ->
+                        if (favorite.kind == com.deckapp.core.domain.usecase.HomeFavoriteKind.DECK) {
+                            quickNoteViewModel.addDeckToSession(favorite.id, sessionId) { returnToSession(sessionId) }
+                        } else openFavorite(favorite, sessionId)
+                    }
                 )
+            }
+
+            composable<TablesListRoute> {
+                Column(Modifier.fillMaxSize()) {
+                    TopAppBar(title = { Text("Tablas") })
+                    com.deckapp.feature.tables.TablesTab(
+                        sessionId = null,
+                        onCreateTable = { navController.navigate(TableEditorRoute()) },
+                        onEditTable = { id -> navController.navigate(TableEditorRoute(tableId = id)) },
+                        onImportTable = { navController.navigate(TableImportRoute()) }
+                    )
+                }
             }
 
             composable<SessionHistoryRoute> {
@@ -223,6 +306,8 @@ fun DeckAppNavHost(
 
             composable<SessionRoute> {
                 val args = it.toRoute<SessionRoute>()
+                val sessionContext = androidx.compose.ui.platform.LocalContext.current
+                LaunchedEffect(args.sessionId) { SessionLaunchHistory.record(sessionContext, args.sessionId) }
                 SessionScreen(
                     onCardClick = { cardId, sessionId -> navController.navigate(CardViewRoute(cardId = cardId, sessionId = sessionId)) },
                     onSessionEnd = { navController.popBackStack() },
@@ -301,6 +386,8 @@ fun DeckAppNavHost(
             composable<ReferenceListRoute> {
                 ReferenceListScreen(
                     onNavigateBack = { navController.popBackStack() },
+                    onOpenTable = { id -> navController.navigate(ReferenceReadRoute(id)) },
+                    onOpenRule = { id -> navController.navigate(ReferenceReadRoute(id, isRule = true)) },
                     onEditTable = { id -> navController.navigate(ReferenceTableEditorRoute(tableId = id)) },
                     onEditRule = { id -> navController.navigate(RuleEditorRoute(ruleId = id)) },
                     onOpenManual = { id -> navController.navigate(ManualViewerRoute(manualId = id)) },
@@ -310,9 +397,25 @@ fun DeckAppNavHost(
             }
 
             composable<ReferenceTableEditorRoute> {
-                TableEditorScreen(
-                    onBack = { navController.popBackStack() }
+                val args = it.toRoute<ReferenceTableEditorRoute>()
+                ReferenceTableEditorScreen(
+                    tableId = args.tableId, prefilledSystem = args.prefilledSystem,
+                    onNavigateBack = { navController.popBackStack() }
                 )
+            }
+
+            composable<ReferenceReadRoute> {
+                val args = it.toRoute<ReferenceReadRoute>()
+                ReferenceReaderScreen(args.id, args.isRule, onBack = { navController.popBackStack() }, onEdit = {
+                    if (args.isRule) navController.navigate(RuleEditorRoute(args.id))
+                    else navController.navigate(ReferenceTableEditorRoute(args.id))
+                })
+            }
+
+            composable<RandomTableReadRoute> {
+                val args = it.toRoute<RandomTableReadRoute>()
+                com.deckapp.feature.tables.TableReaderScreen(args.tableId, args.sessionId,
+                    onBack = { navController.popBackStack() }, onEdit = { navController.navigate(TableEditorRoute(args.tableId, args.sessionId)) })
             }
 
             composable<TableEditorRoute> {
@@ -373,6 +476,8 @@ fun DeckAppNavHost(
                 )
             }
 
+            composable<HelpRoute> { AppHelpScreen(onBack = { navController.popBackStack() }) }
+
             composable<SettingsRoute> {
                 SettingsScreen()
             }
@@ -404,6 +509,7 @@ fun DeckAppNavHost(
                     onBack = { navController.popBackStack() }
                 )
             }
+        }
         }
     }
 }

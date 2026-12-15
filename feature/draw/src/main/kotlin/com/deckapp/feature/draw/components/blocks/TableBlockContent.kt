@@ -101,7 +101,12 @@ fun TableBlockContent(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            val headerColModifier = if (onOpenTable != null) {
+                Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpenTable)
+            } else Modifier.weight(1f)
+            Column(headerColModifier) {
                 if (!tableFormula.isNullOrBlank()) {
                     Text(
                         text = tableFormula,
@@ -132,15 +137,16 @@ fun TableBlockContent(
             npcNames = npcNames,
             tableNames = tableNames,
             onTagClicked = onTagClicked,
-            onDiceClicked = onDiceClicked
+            onDiceClicked = onDiceClicked,
+            onOpenTable = onOpenTable
         )
         if (displayedResult != null || compact) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 displayedResult?.let { result ->
                     TextButton(
-                        onClick = { inspectedResult = result },
+                        onClick = { onOpenTable?.invoke() ?: run { inspectedResult = result } },
                         modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text("Ver completo") }
+                    ) { Text("Ver tabla completa") }
                 }
                 Spacer(Modifier.weight(1f))
                 if (compact) {
@@ -236,9 +242,12 @@ fun TableBlockContent(
                 Spacer(Modifier.width(8.dp))
                 Text(if (latestTableRoll == null) "Tirar tabla" else "Tirar de nuevo")
             }
-            if (large && randomTable != null) {
-                TextButton(onClick = { showEntries = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("Consultar entradas de la tabla")
+            if (large) {
+                TextButton(
+                    onClick = { onOpenTable?.invoke() ?: run { if (randomTable != null) showEntries = true } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) {
+                    Text("Consultar tabla completa")
                 }
             }
         }
@@ -294,7 +303,8 @@ private fun TableResultPreview(
     npcNames: List<String>,
     tableNames: List<String>,
     onTagClicked: (String) -> Unit,
-    onDiceClicked: (String) -> Unit
+    onDiceClicked: (String) -> Unit,
+    onOpenTable: (() -> Unit)? = null
 ) {
     var previousResult by remember { mutableStateOf(result) }
     var highlighted by remember { mutableStateOf(false) }
@@ -315,6 +325,8 @@ private fun TableResultPreview(
         label = "tableResultBackground"
     )
     Surface(
+        onClick = { onOpenTable?.invoke() },
+        enabled = onOpenTable != null,
         shape = MaterialTheme.shapes.medium,
         color = background,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),

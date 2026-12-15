@@ -25,8 +25,11 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
@@ -142,6 +145,8 @@ fun ImportScreen(
                     onPdfEndPageChange = { viewModel.updatePdfEndPage(it) },
                     onResetPdfPageRange = { viewModel.resetPdfPageRange() },
                     onApplyPdfTemplate = { viewModel.applyPdfTemplate(it) },
+                    onSavePdfTemplate = viewModel::saveCurrentPdfTemplate,
+                    onDeletePdfTemplate = viewModel::deleteSavedPdfTemplate,
                     onPdfAutoTrimCellsChange = { viewModel.updatePdfAutoTrimCells(it) },
                     onPdfSplitRatioChange = { viewModel.updatePdfSplitRatio(it) },
                     // Para PDF → vista previa antes de importar
@@ -278,11 +283,15 @@ private fun ConfigurePhase(
     onPdfEndPageChange: (Int?) -> Unit,
     onResetPdfPageRange: () -> Unit,
     onApplyPdfTemplate: (PdfGridTemplate) -> Unit,
+    onSavePdfTemplate: (String) -> Unit,
+    onDeletePdfTemplate: (String) -> Unit,
     onPdfAutoTrimCellsChange: (Boolean) -> Unit,
     onPdfSplitRatioChange: (Float) -> Unit,
     onPreview: () -> Unit,
     onStartImport: () -> Unit
 ) {
+    var showSaveTemplateDialog by rememberSaveable { mutableStateOf(false) }
+    var newTemplateName by rememberSaveable { mutableStateOf("") }
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
         shape = RoundedCornerShape(16.dp),
@@ -381,6 +390,28 @@ private fun ConfigurePhase(
                         } else null
                     )
                 }
+            }
+            if (uiState.savedPdfTemplates.isNotEmpty()) {
+                Text("Mis plantillas", style = MaterialTheme.typography.labelLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(uiState.savedPdfTemplates, key = { it.id }) { template ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FilterChip(
+                                selected = uiState.selectedTemplateId == template.id,
+                                onClick = { onApplyPdfTemplate(template) },
+                                label = { Text(template.name) }
+                            )
+                            IconButton(onClick = { onDeletePdfTemplate(template.id) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Eliminar ${template.name}")
+                            }
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = { newTemplateName = ""; showSaveTemplateDialog = true }) {
+                Icon(Icons.Default.Save, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Guardar estos ajustes como plantilla")
             }
         }
 
@@ -677,10 +708,13 @@ private fun ConfigurePhase(
 
     if (uiState.source == DeckImportSource.PDF) {
         // PDF: primero previsualizar, luego confirmar
+        val lastPage = uiState.pdfEndPage ?: uiState.pdfPageCount
+        val validRange = uiState.pdfPageCount <= 0 ||
+            (uiState.pdfStartPage in 1..uiState.pdfPageCount && lastPage in uiState.pdfStartPage..uiState.pdfPageCount)
         DeckButton(
             onClick = onPreview,
             modifier = Modifier.fillMaxWidth(),
-            enabled = uiState.deckName.isNotBlank() || uiState.batchPdfUris.isNotEmpty()
+            enabled = validRange && (uiState.deckName.isNotBlank() || uiState.batchPdfUris.isNotEmpty())
         ) {
             Text(if (uiState.batchPdfUris.size > 1) "Vista previa del primero" else "Vista previa")
         }
@@ -693,6 +727,34 @@ private fun ConfigurePhase(
         ) {
             Text("Importar")
         }
+    }
+
+    if (showSaveTemplateDialog) {
+        AlertDialog(
+            onDismissRequest = { showSaveTemplateDialog = false },
+            title = { Text("Guardar plantilla PDF") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newTemplateName,
+                        onValueChange = { newTemplateName = it.take(40) },
+                        label = { Text("Nombre") },
+                        singleLine = true
+                    )
+                    Text(
+                        "Se guardarán el formato, la grilla, el rango de páginas, el recorte y el modo de contenido en este dispositivo.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { onSavePdfTemplate(newTemplateName); showSaveTemplateDialog = false },
+                    enabled = newTemplateName.isNotBlank()
+                ) { Text("Guardar") }
+            },
+            dismissButton = { TextButton(onClick = { showSaveTemplateDialog = false }) { Text("Cancelar") } }
+        )
     }
 }
 

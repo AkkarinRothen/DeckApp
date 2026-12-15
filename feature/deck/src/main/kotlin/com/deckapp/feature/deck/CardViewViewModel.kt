@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -23,6 +26,7 @@ data class CardViewUiState(
     val isSavingNotes: Boolean = false
 )
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CardViewViewModel @Inject constructor(
     private val cardRepository: CardRepository,
@@ -53,6 +57,10 @@ class CardViewViewModel @Inject constructor(
             updateCardStateUseCase(cardId, UpdateCardStateUseCase.CardStateUpdate(faceIndex = nextFaceIndex))
         }
     }
+
+    val readingCards = uiState.map { it.card?.stackId }.distinctUntilChanged().flatMapLatest { stackId ->
+        if (stackId == null) flowOf(emptyList()) else cardRepository.getCardsForStack(stackId)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun jumpToFace(index: Int) {
         viewModelScope.launch {

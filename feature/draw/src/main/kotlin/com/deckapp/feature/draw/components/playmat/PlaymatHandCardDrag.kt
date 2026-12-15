@@ -13,13 +13,16 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Watches a card before its clickable child: a short tap is left untouched, while moving past
  * touch slop or holding until the long-press timeout claims the gesture for dragging.
  */
+@androidx.compose.runtime.Composable
 internal fun Modifier.playmatHandCardDrag(
     cardId: Long,
     onStart: (Long, Offset, IntSize) -> Unit,
     onMove: (Long, Offset) -> Unit,
     onEnd: (Long, Offset) -> Unit,
     onCancel: (Long) -> Unit
-): Modifier = pointerInput(cardId) {
+): Modifier {
+    val epoch = LocalPlaymatGestureEpoch.current
+    return pointerInput(cardId, epoch) {
     awaitEachGesture {
         val down = awaitFirstDown(
             requireUnconsumed = false,
@@ -48,6 +51,7 @@ internal fun Modifier.playmatHandCardDrag(
                 }
 
                 val change = event.changes.firstOrNull { it.id == pointerId }
+                if (event.changes.count { it.pressed } > 1) return@awaitEachGesture
                 if (change == null || !change.pressed) {
                     finished = true
                     break
@@ -67,6 +71,7 @@ internal fun Modifier.playmatHandCardDrag(
                 var released = false
                 while (!released) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.changes.count { it.pressed } > 1) return@awaitEachGesture
                     val change = event.changes.firstOrNull { it.id == pointerId }
                     if (change == null) {
                         released = true
@@ -87,4 +92,5 @@ internal fun Modifier.playmatHandCardDrag(
             if (dragging && !completed) onCancel(cardId)
         }
     }
+}
 }

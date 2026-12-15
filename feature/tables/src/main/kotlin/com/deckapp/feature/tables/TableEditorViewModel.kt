@@ -30,6 +30,7 @@ data class TableEditorUiState(
     val allTags: List<Tag> = emptyList(),
     val rollFormula: String = "1d6",
     val rollMode: TableRollMode = TableRollMode.RANGE,
+    val isNoRepeat: Boolean = false,
     val entries: List<TableEntry> = emptyList(),
     val isBuiltIn: Boolean = false,
     val isLoading: Boolean = false,
@@ -107,6 +108,7 @@ class TableEditorViewModel @Inject constructor(
                         tags = table.tags,
                         rollFormula = table.rollFormula,
                         rollMode = table.rollMode,
+                        isNoRepeat = table.isNoRepeat,
                         entries = table.entries,
                         isBuiltIn = table.isBuiltIn,
                         isLoading = false,
@@ -159,6 +161,9 @@ class TableEditorViewModel @Inject constructor(
     fun setRollMode(mode: TableRollMode) {
         _uiState.update { it.copy(rollMode = mode, isDirty = true) }
         validate()
+    }
+    fun setNoRepeat(enabled: Boolean) {
+        _uiState.update { it.copy(isNoRepeat = enabled, isDirty = true) }
     }
 
     fun addEntry() {
@@ -281,6 +286,7 @@ class TableEditorViewModel @Inject constructor(
         tags = _uiState.value.tags,
         rollFormula = _uiState.value.rollFormula.trim(),
         rollMode = _uiState.value.rollMode,
+        isNoRepeat = _uiState.value.isNoRepeat,
         entries = _uiState.value.entries,
         isBuiltIn = _uiState.value.isBuiltIn
     )

@@ -2,6 +2,7 @@ package com.deckapp.core.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.deckapp.core.model.DatabaseSchemaVersion
 
 @Database(
     entities = [
@@ -59,7 +60,7 @@ import androidx.room.RoomDatabase
         SessionLogEntryEntity::class,
         SessionNoteEntity::class
     ],
-    version = 49,
+    version = DatabaseSchemaVersion.CURRENT,
     exportSchema = true
 )
 abstract class DeckAppDatabase : RoomDatabase() {

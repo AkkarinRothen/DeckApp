@@ -1,6 +1,7 @@
 package com.deckapp.feature.reference
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import com.deckapp.core.domain.usecase.GlobalSearchUseCase
@@ -19,10 +20,11 @@ data class GlobalSearchUiState(
 @HiltViewModel
 @OptIn(kotlinx.coroutines.FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class GlobalSearchViewModel @Inject constructor(
-    private val globalSearchUseCase: GlobalSearchUseCase
+    private val globalSearchUseCase: GlobalSearchUseCase,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(GlobalSearchUiState())
+    private val _uiState = MutableStateFlow(GlobalSearchUiState(query = savedStateHandle["query"] ?: ""))
     val uiState: StateFlow<GlobalSearchUiState> = _uiState.asStateFlow()
 
     init {
@@ -43,6 +45,7 @@ class GlobalSearchViewModel @Inject constructor(
     }
 
     fun onQueryChanged(newQuery: String) {
+        savedStateHandle["query"] = newQuery
         _uiState.update {
             it.copy(
                 query = newQuery,

@@ -48,6 +48,9 @@ class SessionRepositoryImpl @Inject constructor(
     override suspend fun updateDmNotes(sessionId: Long, notes: String) =
         sessionDao.updateDmNotes(sessionId, notes)
 
+    override suspend fun updateSessionSummary(sessionId: Long, summary: String) =
+        sessionDao.updateSessionSummary(sessionId, summary)
+
     override suspend fun toggleCardTitles(sessionId: Long, show: Boolean) =
         sessionDao.updateCardTitlesVisibility(sessionId, show)
 

@@ -1,6 +1,7 @@
 package com.deckapp.feature.library
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.deckapp.core.domain.repository.CardRepository
 import com.deckapp.core.domain.repository.CollectionRepository
@@ -75,16 +76,34 @@ class LibraryViewModel @Inject constructor(
     private val mergeDecksUseCase: MergeDecksUseCase,
     private val globalSearchUseCase: GlobalSearchUseCase,
     private val getCollectionsUseCase: GetCollectionsUseCase,
-    private val manageCollectionResourceUseCase: ManageCollectionResourceUseCase
+    private val manageCollectionResourceUseCase: ManageCollectionResourceUseCase,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LibraryUiState())
+    private val _uiState = MutableStateFlow(LibraryUiState(
+        searchQuery = savedStateHandle["query"] ?: "",
+        selectedTagIds = savedStateHandle.get<LongArray>("tags")?.toSet().orEmpty(),
+        selectedDeckIds = savedStateHandle.get<LongArray>("selection")?.toSet().orEmpty(),
+        showArchived = savedStateHandle["archived"] ?: false,
+        activeCollectionId = savedStateHandle["collection"]
+    ))
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
     /** Job del borrado diferido en curso. Se cancela si el usuario toca "Deshacer". */
     private var pendingDeleteJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            _uiState.distinctUntilChangedBy {
+                listOf(it.searchQuery, it.selectedTagIds, it.selectedDeckIds, it.showArchived, it.activeCollectionId)
+            }.collect { state ->
+                savedStateHandle["query"] = state.searchQuery
+                savedStateHandle["tags"] = state.selectedTagIds.toLongArray()
+                savedStateHandle["selection"] = state.selectedDeckIds.toLongArray()
+                savedStateHandle["archived"] = state.showArchived
+                savedStateHandle["collection"] = state.activeCollectionId
+            }
+        }
         // Observador central para Mazos y Tags, reaccionando a activeCollectionId
         viewModelScope.launch {
             _uiState.map { it.activeCollectionId }

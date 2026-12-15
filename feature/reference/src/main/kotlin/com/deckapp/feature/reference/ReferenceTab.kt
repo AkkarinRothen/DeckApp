@@ -8,12 +8,15 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.deckapp.core.ui.components.AdaptiveDetailSheet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.deckapp.feature.reference.components.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReferenceTab(
     sessionGameSystems: List<String>,
@@ -24,7 +27,10 @@ fun ReferenceTab(
     viewModel: ReferenceTabViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var selectedTable by remember { mutableStateOf<com.deckapp.core.model.ReferenceTable?>(null) }
+    var readingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var readingIsRule by rememberSaveable { mutableStateOf(false) }
+    var optionsId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var optionsIsRule by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(viewModel.snackbarMessage) {
@@ -112,8 +118,9 @@ fun ReferenceTab(
                 items(filteredTables) { table ->
                     ReferenceTableCard(
                         table = table,
-                        onClick = { selectedTable = table },
-                        onLongClick = { onEditTable(table.id) }
+                        onClick = { readingIsRule = false; readingId = table.id },
+                        onLongClick = { optionsIsRule = false; optionsId = table.id },
+                        onOptions = { optionsIsRule = false; optionsId = table.id }
                     )
                 }
             }
@@ -124,8 +131,9 @@ fun ReferenceTab(
                 items(filteredRules) { rule ->
                     SystemRuleCard(
                         rule = rule,
-                        onClick = { onEditRule(rule.id) },
-                        onLongClick = { onEditRule(rule.id) }
+                        onClick = { readingIsRule = true; readingId = rule.id },
+                        onLongClick = { optionsIsRule = true; optionsId = rule.id },
+                        onOptions = { optionsIsRule = true; optionsId = rule.id }
                     )
                 }
             }
@@ -140,14 +148,23 @@ fun ReferenceTab(
         }
     }
 
-    selectedTable?.let { table ->
-        ReferenceQuickViewSheet(
-            table = table,
-            onDismiss = { selectedTable = null },
-            onEditClick = { id ->
-                selectedTable = null
-                onEditTable(id)
-            }
-        )
+    optionsId?.let { id ->
+        AlertDialog(onDismissRequest = { optionsId = null }, title = { Text("Opciones de referencia") },
+            text = { Text("Consultá el contenido o abrí su editor.") },
+            confirmButton = { TextButton(onClick = {
+                readingIsRule = optionsIsRule; readingId = id; optionsId = null
+            }) { Text("Ver contenido") } },
+            dismissButton = { TextButton(onClick = {
+                optionsId = null
+                if (optionsIsRule) onEditRule(id) else onEditTable(id)
+            }) { Text("Editar") } })
+    }
+    readingId?.let { id ->
+        AdaptiveDetailSheet(onDismissRequest = { readingId = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            ReferenceReaderScreen(id, readingIsRule, onBack = { readingId = null }, onEdit = {
+                readingId = null
+                if (readingIsRule) onEditRule(id) else onEditTable(id)
+            })
+        }
     }
 }

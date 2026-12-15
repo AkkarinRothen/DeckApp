@@ -47,6 +47,7 @@ fun SessionTopBar(
     onShowDiceRoller: () -> Unit,
     onHistoryClick: () -> Unit,
     onOpenSessionConfig: () -> Unit,
+    onToggleCleanTableMode: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val showChoirButtons = session?.gameSystems?.any { it.contains("Choir", ignoreCase = true) } == true
@@ -287,6 +288,15 @@ fun SessionTopBar(
                     expanded = showOverflowMenu,
                     onDismissRequest = { showOverflowMenu = false }
                 ) {
+                    DropdownMenuItem(
+                        text = { Text("Activar Mesa limpia") },
+                        leadingIcon = { Icon(Icons.Default.Fullscreen, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            onToggleCleanTableMode()
+                        }
+                    )
+                    HorizontalDivider()
                     DropdownMenuItem(
                         text = { Text("Encuadre de Escena") },
                         leadingIcon = { Icon(Icons.Default.HistoryEdu, contentDescription = null) },

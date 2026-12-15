@@ -1,6 +1,8 @@
 package com.deckapp.feature.draw.components.playmat
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -64,6 +66,7 @@ fun PlaymatDiscardPileItem(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val quietEffects = LocalPlaymatOptions.current.quietEffects
     val width = 120.dp * zoom
     val height = 180.dp * zoom
 
@@ -81,6 +84,7 @@ fun PlaymatDiscardPileItem(
 
     val elevation by animateDpAsState(
         targetValue = if (isDropTargetHovered) 16.dp else if (isDragging) 14.dp else 6.dp,
+        animationSpec = if (quietEffects) snap() else tween(180),
         label = "discardElevation"
     )
 
@@ -96,33 +100,17 @@ fun PlaymatDiscardPileItem(
             }
             .size(width, height)
             .clickable(enabled = piledCards.isNotEmpty()) { showDiscardHistory = true }
-            .pointerInput(stackId, zoom, isMovementEnabled, snapToGrid, gridType, cellSizeDp) {
-                if (isMovementEnabled) detectDragGestures(
-                    onDragStart = {
-                        isDragging = true
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        val finalX = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localX / cellSizeDp) * cellSizeDp
-                        } else localX
-                        val finalY = if (snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f) {
-                            round(localY / cellSizeDp) * cellSizeDp
-                        } else localY
-                        localX = finalX
-                        localY = finalY
-                        onMoveDiscardPile(finalX, finalY)
-                    },
-                    onDragCancel = { isDragging = false },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        localX += dragAmount.x / zoom
-                        localY += dragAmount.y / zoom
-                    }
-                )
-            }
+            .playmatPieceDrag(
+                id = "discard:$stackId", x = x, y = y, enabled = isMovementEnabled,
+                onDragging = { isDragging = it },
+                onPreview = { x, y -> localX = x; localY = y },
+                onCommit = { finalX, finalY ->
+                    val snap = snapToGrid && gridType != PlaymatGridType.NONE && cellSizeDp > 0f
+                    localX = if (snap) round(finalX / cellSizeDp) * cellSizeDp else finalX
+                    localY = if (snap) round(finalY / cellSizeDp) * cellSizeDp else finalY
+                    onMoveDiscardPile(localX, localY)
+                }
+            )
     ) {
         if (topCard == null) {
             // Pila vacía: Silueta punteada
