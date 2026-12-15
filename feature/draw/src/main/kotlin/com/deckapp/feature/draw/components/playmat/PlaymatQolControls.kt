@@ -76,7 +76,7 @@ internal fun PlaymatQolControls(state: PlaymatOverlayState,
             points.forEach { point -> OutlinedButton(onClick = { restoreId = point.id }, enabled = !state.isPreparingTurn, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(point.label)
-                    Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(point.timestamp)), style = MaterialTheme.typography.labelSmall)
+                    Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(point.timestamp)), style = MaterialTheme.typography.labelMedium)
                 }
             } }
             TextButton(onClick = { history = false }) { Text("Cerrar") }

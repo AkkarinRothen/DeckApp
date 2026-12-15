@@ -289,7 +289,7 @@ internal fun PlaymatSearchDialog(
                                 supportingContent = {
                                     Column {
                                         Text("${result.kind.itemLabel} · ${result.context}", maxLines = 2)
-                                        if (hidden) Text("Pertenece a un grupo oculto", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelSmall)
+                                        if (hidden) Text("Pertenece a un grupo oculto", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelMedium)
                                     }
                                 },
                                 trailingContent = if (canBring) {

@@ -61,7 +61,7 @@ internal fun PlaymatCameraViewsDialog(
                             }, modifier = Modifier.weight(1f)) {
                                 Column(horizontalAlignment = Alignment.Start) {
                                     Text(bookmark.name, maxLines = 1)
-                                    Text("Zoom ${"%.1f".format(bookmark.zoom)}×", style = MaterialTheme.typography.labelSmall,
+                                    Text("Zoom ${"%.1f".format(bookmark.zoom)}×", style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }

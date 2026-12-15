@@ -283,7 +283,7 @@ private fun NpcTokenPickerRow(
                 )
                 Text(
                     text = "${npc.maxHp} PV  •  CA ${npc.armorClass}" + (if (npc.isMonster) "  •  Monstruo" else ""),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
