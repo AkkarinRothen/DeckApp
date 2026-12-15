@@ -87,7 +87,7 @@ fun PlaymatClockCreationDialog(
                     quickTitles.take(3).forEach { suggestion ->
                         AssistChip(
                             onClick = { title = suggestion },
-                            label = { Text(suggestion, style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(suggestion, style = MaterialTheme.typography.labelMedium) }
                         )
                     }
                 }
@@ -142,16 +142,23 @@ fun PlaymatClockCreationDialog(
 
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .border(
-                                        width = if (isSelected) 3.dp else 1.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                                        shape = CircleShape
-                                    )
-                                    .clickable { selectedColorHex = hex }
-                            )
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .clickable { selectedColorHex = hex },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(color)
+                                        .border(
+                                            width = if (isSelected) 3.dp else 1.dp,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                            shape = CircleShape
+                                        )
+                                )
+                            }
                         }
                     }
                 }

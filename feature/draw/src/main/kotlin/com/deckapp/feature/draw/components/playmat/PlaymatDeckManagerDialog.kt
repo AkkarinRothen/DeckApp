@@ -478,7 +478,7 @@ private fun DeckLibraryContent(
             }
             Text(if (deckFrame?.enabled == true) "El asa ordena esta lista. Organizar mazos en los bordes cambia el borde y el orden de las bandejas."
                 else "El asa cambia el orden de esta lista; no mueve los mazos en la mesa. Para cambiar su posición, pulsa Enfocar y arrastra la esquina del mazo. Limpia la búsqueda para reordenar la lista.",
-                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 deckSections.forEach { section ->
                     item(key = "deck-section:${section.id}") {
@@ -522,7 +522,7 @@ private fun DeckLibraryContent(
                                 Icons.Default.DragIndicator,
                                 contentDescription = if (canReorder) "Arrastrar para reordenar" else "Reordena desde Todos",
                                 tint = if (canReorder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(40.dp).pointerInput(ref.stackId, section.id, canReorder) {
+                                modifier = Modifier.size(48.dp).pointerInput(ref.stackId, section.id, canReorder) {
                                     if (canReorder) detectDragGesturesAfterLongPress(
                                         onDragStart = { draggingDeckId = ref.stackId; dragRemainderPx = 0f },
                                         onDragEnd = {
@@ -566,7 +566,7 @@ private fun DeckLibraryContent(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(deckNames[ref.stackId] ?: "Mazo", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                                Text("$groupLabel · $count cartas", style = MaterialTheme.typography.labelSmall,
+                                Text("$groupLabel · $count cartas", style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                             IconButton(onClick = { onSetFavorite(ref.stackId, ref.stackId !in favoriteDeckIds) }) {
@@ -653,7 +653,7 @@ private fun DeckLibraryContent(
                                     Text(group.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                                     Text(
                                         (if (totalGroupResources == 0) "Vacío · 0 recursos" else "${groupResources.size}/$totalGroupResources recursos") + if (group.isHidden) " · oculto" else "",
-                                        style = MaterialTheme.typography.labelSmall
+                                        style = MaterialTheme.typography.labelMedium
                                     )
                                 }
                                 if (groupSearchResult != null) {
@@ -716,7 +716,7 @@ private fun ArrangementScopeOption(
         RadioButton(selected = selected, onClick = onClick, enabled = enabled)
         Column {
             Text(title, style = MaterialTheme.typography.bodyMedium, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))
-            Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -779,7 +779,7 @@ private fun ArrangementModeOption(mode: PlaymatArrangement, selected: Boolean, o
                 PlaymatArrangement.FAN -> "Cartas abiertas"
                 PlaymatArrangement.DECK_WITH_DISCARD -> "Mazos + descarte"
             },
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             maxLines = 2,
             minLines = 2
         )
@@ -830,7 +830,7 @@ private fun PlaymatResourceRow(
                 Text(result.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                 Text(
                     "${result.kind.itemLabel} · ${result.context}" + if (hidden) " · En grupo oculto" else "",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = if (hidden) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
                 )

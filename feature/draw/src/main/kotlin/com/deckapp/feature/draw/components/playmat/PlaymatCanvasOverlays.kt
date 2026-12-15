@@ -531,7 +531,7 @@ internal fun PlaymatCanvasOverlays(
             ) {
                 if (image != null) AsyncImage(model = image.toCoilModel(), contentDescription = card?.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else Text(if (card?.isRevealed == false) "Carta boca abajo" else card?.title ?: "Carta",
-                    modifier = Modifier.align(Alignment.Center).padding(8.dp), style = MaterialTheme.typography.labelSmall, maxLines = 3)
+                    modifier = Modifier.align(Alignment.Center).padding(8.dp), style = MaterialTheme.typography.labelMedium, maxLines = 3)
             }
         }
         Surface(
@@ -1051,7 +1051,7 @@ internal fun PlaymatCanvasOverlays(
                     model = image.toCoilModel(), contentDescription = "Vista previa de ${card.title}",
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
                 ) else Text(
-                    card.title, style = MaterialTheme.typography.labelSmall,
+                    card.title, style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.align(Alignment.Center).padding(4.dp), maxLines = 3,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )

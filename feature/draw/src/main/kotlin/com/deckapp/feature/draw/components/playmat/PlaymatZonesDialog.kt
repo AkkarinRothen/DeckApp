@@ -93,7 +93,7 @@ internal fun PlaymatZonesDialog(
                                     enabled = !zone.isLocked,
                                     onCheckedChange = { actions.onSetPlaymatZoneMoveContents(zone.id, it) }
                                 )
-                                Text("Mover su contenido al desplazarla", style = MaterialTheme.typography.labelSmall)
+                                Text("Mover su contenido al desplazarla", style = MaterialTheme.typography.labelMedium)
                             }
                             TextButton(onClick = { actions.onSetDefaultDestination(if (surface.defaultDestinationZoneId == zone.id) null else zone.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                                 Text(if (surface.defaultDestinationZoneId == zone.id) "Destino actual · volver a posición habitual" else "Usar como destino de nuevas piezas")

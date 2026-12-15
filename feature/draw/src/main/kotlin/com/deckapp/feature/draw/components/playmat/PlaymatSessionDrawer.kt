@@ -509,7 +509,7 @@ private fun LogEntryCard(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         text = timeFormatter.format(Date(entry.timestamp)),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.4f),
                         fontSize = 12.sp
                     )

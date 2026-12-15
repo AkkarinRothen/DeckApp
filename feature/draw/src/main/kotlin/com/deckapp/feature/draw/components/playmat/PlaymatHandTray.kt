@@ -216,7 +216,7 @@ internal fun PlaymatHandTray(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text("A la Mesa", style = MaterialTheme.typography.labelSmall)
+                                    Text("A la Mesa", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }

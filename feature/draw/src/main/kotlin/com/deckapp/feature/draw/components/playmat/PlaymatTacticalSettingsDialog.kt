@@ -138,7 +138,7 @@ fun PlaymatTacticalSettingsDialog(
                                 customUri = null
                                 onSetBackgroundMap(null, preset)
                             },
-                            label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(label, style = MaterialTheme.typography.labelMedium) }
                         )
                     }
                 }
@@ -150,8 +150,8 @@ fun PlaymatTacticalSettingsDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Opacidad del Mapa", style = MaterialTheme.typography.labelSmall)
-                            Text("${(opacity * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Opacidad del Mapa", style = MaterialTheme.typography.labelMedium)
+                            Text("${(opacity * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = opacity,
@@ -166,8 +166,8 @@ fun PlaymatTacticalSettingsDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Escala del Mapa", style = MaterialTheme.typography.labelSmall)
-                            Text(String.format("%.1fx", scale), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Escala del Mapa", style = MaterialTheme.typography.labelMedium)
+                            Text(String.format("%.1fx", scale), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = scale,
@@ -222,7 +222,7 @@ fun PlaymatTacticalSettingsDialog(
                                 gridType = type
                                 onSetGridConfig(gridType, gridStyle, cellSize, snapToGrid)
                             },
-                            label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(label, style = MaterialTheme.typography.labelMedium) }
                         )
                     }
                 }
@@ -244,7 +244,7 @@ fun PlaymatTacticalSettingsDialog(
                                     gridStyle = style
                                     onSetGridConfig(gridType, gridStyle, cellSize, snapToGrid)
                                 },
-                                label = { Text(label, style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(label, style = MaterialTheme.typography.labelMedium) }
                             )
                         }
                     }
@@ -255,8 +255,8 @@ fun PlaymatTacticalSettingsDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Tamaño de Casilla", style = MaterialTheme.typography.labelSmall)
-                            Text("${cellSize.toInt()} dp", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Tamaño de Casilla", style = MaterialTheme.typography.labelMedium)
+                            Text("${cellSize.toInt()} dp", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = cellSize,
