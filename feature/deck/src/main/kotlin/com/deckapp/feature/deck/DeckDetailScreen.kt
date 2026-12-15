@@ -319,10 +319,20 @@ fun DeckDetailScreen(
         )
     }
 
+    // En pantallas angostas exportar y configurar quedan en el menú, para que entre el título.
+    val compactTopBar = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.deck?.name ?: "") },
+                title = {
+                    Text(
+                        uiState.deck?.name ?: "",
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        style = if (compactTopBar) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -360,7 +370,7 @@ fun DeckDetailScreen(
                             }
                         }
                     }
-                    IconButton(
+                    if (!compactTopBar) IconButton(
                         onClick = { viewModel.showExportDialog(true) },
                         enabled = !uiState.isExporting
                     ) {
@@ -370,7 +380,7 @@ fun DeckDetailScreen(
                             Icon(Icons.Default.Share, contentDescription = "Exportar mazo")
                         }
                     }
-                    IconButton(
+                    if (!compactTopBar) IconButton(
                         onClick = { viewModel.showConfigSheet(true) },
                         enabled = uiState.deck?.isArchived != true
                     ) {
@@ -384,6 +394,15 @@ fun DeckDetailScreen(
                             expanded = showOverflow,
                             onDismissRequest = { showOverflow = false }
                         ) {
+                            if (compactTopBar) DropdownMenuItem(
+                                text = { Text("Configuración") },
+                                onClick = {
+                                    showOverflow = false
+                                    viewModel.showConfigSheet(true)
+                                },
+                                enabled = uiState.deck?.isArchived != true
+                            )
+
                             DropdownMenuItem(
                                 text = {
                                     if (uiState.isDuplicating) {

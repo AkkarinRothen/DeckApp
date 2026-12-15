@@ -928,7 +928,7 @@ fun SessionScreen(
                 if (isLeftSidebarOpen) {
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.toggleLeftSidebar(SidebarTool.NONE) },
-                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                         dragHandle = {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
@@ -959,7 +959,7 @@ fun SessionScreen(
                             uiState.activeRightSidebar == SidebarTool.JOURNAL
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.toggleRightSidebar(SidebarTool.NONE) },
-                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = isNotesOrJournal),
+                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                         dragHandle = {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),

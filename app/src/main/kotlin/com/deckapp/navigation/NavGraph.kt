@@ -213,7 +213,8 @@ fun DeckAppNavHost(
             }
         }
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        // consumeWindowInsets: las pantallas hijas no deben volver a aplicar las barras del sistema.
+        Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
         if (!hidePrimaryNavigation && useNavigationRail) {
             PrimaryNavigation(if (showMoreNavigation) 3 else selectedPrimary, true, onPrimarySelected)
         }
