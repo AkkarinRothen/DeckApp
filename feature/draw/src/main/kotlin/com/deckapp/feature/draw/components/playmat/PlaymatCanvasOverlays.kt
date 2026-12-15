@@ -46,7 +46,7 @@ internal fun PlaymatCanvasOverlays(
     val options = LocalPlaymatOptions.current
     val updateOptions = LocalPlaymatOptionsUpdater.current
     val qol = LocalPlaymatQol.current
-    val bottomBarHeight = playmatBottomBarHeight()
+    val bottomBarHeight = playmatBottomBarHeight(options.oneHand)
     val keyboardVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     val activeSurface = state.activeSurface
     val deckFrame = LocalPlaymatDeckFrame.current

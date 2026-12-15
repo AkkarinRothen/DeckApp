@@ -64,6 +64,8 @@ internal fun PlaymatComfortDialog(surface: PlaymatSurface, pile: List<Card>, act
                 FilterChip(!interaction.controlsOnLeft, { updateInteraction(interaction.copy(controlsOnLeft = false)) }, label = { Text("Derecha") }, modifier = Modifier.heightIn(min = 48.dp))
             }
             Text("Cambia el orden de los accesos del celular y el lado del panel en tablet.", style = MaterialTheme.typography.bodySmall)
+            TurnOption("Modo una mano (celular)", interaction.oneHand, true) { updateInteraction(interaction.copy(oneHand = it)) }
+            Text("La barra y sus paneles se acercan al lado del pulgar y crecen. En la mesa, doble toque voltea la carta y mantener presionado abre sus acciones.", style = MaterialTheme.typography.bodySmall)
             TurnOption("Reducir movimiento", interaction.reduceMotion, true) { updateInteraction(interaction.copy(reduceMotion = it)) }
             TurnOption("Ahorrar efectos durante la partida", interaction.batterySaver, true) { updateInteraction(interaction.copy(batterySaver = it)) }
             TurnOption("Proteger la distribución de la mesa", interaction.protectedTable, true) { updateInteraction(interaction.copy(protectedTable = it)) }
