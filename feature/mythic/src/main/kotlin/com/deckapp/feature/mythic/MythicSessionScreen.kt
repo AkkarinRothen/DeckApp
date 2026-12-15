@@ -291,12 +291,12 @@ fun MythicHeader(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("ESCENA", style = MaterialTheme.typography.labelSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onSceneChange(-1) }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Remove, contentDescription = null)
+                    IconButton(onClick = { onSceneChange(-1) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Remove, contentDescription = "Escena anterior")
                     }
                     Text(sceneNumber.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { onSceneChange(1) }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null)
+                    IconButton(onClick = { onSceneChange(1) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = "Escena siguiente")
                     }
                 }
                 Row {
@@ -314,8 +314,8 @@ fun MythicHeader(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("FACTOR DE CAOS", style = MaterialTheme.typography.labelSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onChaosChange(-1) }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Remove, contentDescription = null)
+                    IconButton(onClick = { onChaosChange(-1) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Remove, contentDescription = "Reducir caos")
                     }
                     Text(
                         chaosFactor.toString(), 
@@ -323,8 +323,8 @@ fun MythicHeader(
                         fontWeight = FontWeight.Black, 
                         color = chaosColor
                     )
-                    IconButton(onClick = { onChaosChange(1) }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null)
+                    IconButton(onClick = { onChaosChange(1) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = "Aumentar caos")
                     }
                 }
             }
@@ -361,7 +361,7 @@ private fun CharacterList(
                     headlineContent = { Text(char.name) },
                     trailingContent = {
                         IconButton(onClick = { onDelete(char.id) }) {
-                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar personaje", modifier = Modifier.size(20.dp))
                         }
                     }
                 )
@@ -410,7 +410,7 @@ private fun ThreadList(
                     },
                     trailingContent = {
                         IconButton(onClick = { onDelete(thread.id) }) {
-                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar hilo", modifier = Modifier.size(20.dp))
                         }
                     }
                 )

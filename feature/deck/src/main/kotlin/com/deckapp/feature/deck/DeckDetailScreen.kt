@@ -1031,7 +1031,7 @@ private fun MergeDeckDialog(
                         modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(decks) { deck ->
+                        items(decks, key = { it.id }) { deck ->
                             DeckCard(
                                 onClick = { onConfirm(deck.id) },
                                 modifier = Modifier.fillMaxWidth(),

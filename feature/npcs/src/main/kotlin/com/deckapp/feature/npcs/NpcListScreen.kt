@@ -264,7 +264,7 @@ fun NpcGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(npcs) { npc ->
+        items(npcs, key = { it.id }) { npc ->
             NpcCard(
                 npc = npc, 
                 onClick = { onEditNpc(npc.id) },
@@ -452,13 +452,13 @@ fun StatBadge(label: String, value: String, color: Color) {
         ) {
             Text(
                 text = "$label ",
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = color
             )
             Text(
                 text = value,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )

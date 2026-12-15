@@ -262,7 +262,7 @@ fun TacticalMapSelectorSheet(
                                                         "ACTIVO",
                                                         color = MaterialTheme.colorScheme.onPrimary,
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                                     )
@@ -296,7 +296,7 @@ fun TacticalMapSelectorSheet(
                                                         text = "Escena: ${linkedScene.title}",
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
@@ -323,7 +323,7 @@ fun TacticalMapSelectorSheet(
                                             mapForImagePicker = mapItem
                                             imagePickerLauncher.launch("image/*")
                                         },
-                                        modifier = Modifier.size(34.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             Icons.Default.AddPhotoAlternate,
@@ -336,7 +336,7 @@ fun TacticalMapSelectorSheet(
                                     // Renombrar
                                     IconButton(
                                         onClick = { onRenameMap(mapItem) },
-                                        modifier = Modifier.size(34.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             Icons.Default.Edit,
@@ -349,7 +349,7 @@ fun TacticalMapSelectorSheet(
                                     // Vincular a escena
                                     IconButton(
                                         onClick = { onLinkScene(mapItem) },
-                                        modifier = Modifier.size(34.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             Icons.Default.Link,
@@ -362,7 +362,7 @@ fun TacticalMapSelectorSheet(
                                     // Eliminar mapa
                                     IconButton(
                                         onClick = { onDeleteMap(mapItem.id) },
-                                        modifier = Modifier.size(34.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             Icons.Default.DeleteOutline,

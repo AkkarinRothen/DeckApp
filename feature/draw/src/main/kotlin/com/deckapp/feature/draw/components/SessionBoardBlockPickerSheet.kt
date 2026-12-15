@@ -872,7 +872,7 @@ private fun PickerEntryRow(
 
             var showRowActions by remember(entry.type, entry.resourceId) { mutableStateOf(false) }
             Box {
-                IconButton(onClick = { showRowActions = true }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { showRowActions = true }, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.MoreVert, contentDescription = "Más acciones para ${entry.title}")
                 }
                 DropdownMenu(expanded = showRowActions, onDismissRequest = { showRowActions = false }) {
@@ -883,7 +883,7 @@ private fun PickerEntryRow(
                 }
             }
 
-            IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
                 Icon(
                     if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                     contentDescription = if (isFavorite) "Quitar de favoritos" else "Agregar a favoritos",

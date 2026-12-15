@@ -137,7 +137,7 @@ fun PlaymatConnectionLine(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     } else {
                         Icon(

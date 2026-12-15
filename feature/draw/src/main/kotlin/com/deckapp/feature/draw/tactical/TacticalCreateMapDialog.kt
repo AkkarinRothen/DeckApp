@@ -140,13 +140,13 @@ fun TacticalCreateMapDialog(
                         FilterChip(
                             selected = selectedSceneId == null,
                             onClick = { selectedSceneId = null },
-                            label = { Text("Ninguna", fontSize = 11.sp) }
+                            label = { Text("Ninguna", fontSize = 12.sp) }
                         )
                         scenes.forEach { scene ->
                             FilterChip(
                                 selected = selectedSceneId == scene.id,
                                 onClick = { selectedSceneId = scene.id },
-                                label = { Text(scene.title, fontSize = 11.sp) },
+                                label = { Text(scene.title, fontSize = 12.sp) },
                                 leadingIcon = { Icon(Icons.Default.Movie, contentDescription = null, modifier = Modifier.size(12.dp)) }
                             )
                         }

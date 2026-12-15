@@ -350,7 +350,7 @@ private fun SpotlightListItem(
                 text = item.category.label,
                 style = MaterialTheme.typography.labelSmall,
                 color = accentColor,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 modifier = Modifier
                     .background(accentColor.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
                     .padding(horizontal = 6.dp, vertical = 2.dp)

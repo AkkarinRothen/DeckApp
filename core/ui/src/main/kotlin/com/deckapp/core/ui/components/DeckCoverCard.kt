@@ -199,7 +199,7 @@ fun DeckCoverCard(
                     )
                     IconButton(
                         onClick = onAddToSession,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         enabled = !deck.isArchived
                     ) {
                         Icon(
@@ -212,7 +212,7 @@ fun DeckCoverCard(
                         Box {
                             IconButton(
                                 onClick = { menuExpanded = true },
-                                modifier = Modifier.size(32.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     Icons.Default.MoreVert,

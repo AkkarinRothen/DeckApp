@@ -126,7 +126,7 @@ fun TacticalPinSheet(
                                         "Secreto DM / Solo",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        fontSize = 10.sp
+                                        fontSize = 12.sp
                                     )
                                 }
                             }
@@ -153,7 +153,7 @@ fun TacticalPinSheet(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.outline,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(6.dp))
                     Row(
@@ -163,21 +163,21 @@ fun TacticalPinSheet(
                         FilterChip(
                             selected = pin.explorationState == MapPinExplorationState.UNKNOWN,
                             onClick = { onUpdateExplorationState(MapPinExplorationState.UNKNOWN) },
-                            label = { Text("Desconocido", fontSize = 11.sp) },
+                            label = { Text("Desconocido", fontSize = 12.sp) },
                             leadingIcon = { Icon(Icons.Default.HelpOutline, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = pin.explorationState == MapPinExplorationState.DISCOVERED,
                             onClick = { onUpdateExplorationState(MapPinExplorationState.DISCOVERED) },
-                            label = { Text("Descubierto", fontSize = 11.sp) },
+                            label = { Text("Descubierto", fontSize = 12.sp) },
                             leadingIcon = { Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = pin.explorationState == MapPinExplorationState.EXPLORED,
                             onClick = { onUpdateExplorationState(MapPinExplorationState.EXPLORED) },
-                            label = { Text("Explorado", fontSize = 11.sp) },
+                            label = { Text("Explorado", fontSize = 12.sp) },
                             leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp)) },
                             modifier = Modifier.weight(1f)
                         )
@@ -241,7 +241,7 @@ fun TacticalPinSheet(
                                 onClick = { onEditPin(pin) },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
-                                Text("+ Gestionar", fontSize = 11.sp)
+                                Text("+ Gestionar", fontSize = 12.sp)
                             }
                         }
 
@@ -278,7 +278,7 @@ fun TacticalPinSheet(
                                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                        fontSize = 10.sp
+                                                        fontSize = 12.sp
                                                     )
                                                 }
                                             }
@@ -298,7 +298,7 @@ fun TacticalPinSheet(
                                         ) {
                                             Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(13.dp))
                                             Spacer(Modifier.width(4.dp))
-                                            Text("Tirar", fontSize = 11.sp)
+                                            Text("Tirar", fontSize = 12.sp)
                                         }
                                     }
 
@@ -334,7 +334,7 @@ fun TacticalPinSheet(
                                                         if (originalIndex >= 0) {
                                                             IconButton(
                                                                 onClick = { onDeleteDiscovery(originalIndex) },
-                                                                modifier = Modifier.size(22.dp)
+                                                                modifier = Modifier.size(48.dp)
                                                             ) {
                                                                 Icon(Icons.Default.Close, contentDescription = "Borrar", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.outline)
                                                             }

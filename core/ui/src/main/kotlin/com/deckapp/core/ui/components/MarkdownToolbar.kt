@@ -65,7 +65,7 @@ fun MarkdownToolbar(
                     Icon(
                         imageVector = action.icon,
                         contentDescription = action.label,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

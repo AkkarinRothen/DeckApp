@@ -107,7 +107,7 @@ fun TacticalAttackDialog(
                                 )
                                 if (attacker.elevationFt != 0) {
                                     Icon(Icons.Default.Flight, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color(0xFF00E5FF))
-                                    Text("${attacker.elevationFt}ft", fontSize = 10.sp, color = Color(0xFF00E5FF))
+                                    Text("${attacker.elevationFt}ft", fontSize = 12.sp, color = Color(0xFF00E5FF))
                                 }
                             }
 
@@ -134,7 +134,7 @@ fun TacticalAttackDialog(
                                 )
                                 if (target.elevationFt != 0) {
                                     Icon(Icons.Default.Flight, contentDescription = null, modifier = Modifier.size(12.dp), tint = Color(0xFF00E5FF))
-                                    Text("${target.elevationFt}ft", fontSize = 10.sp, color = Color(0xFF00E5FF))
+                                    Text("${target.elevationFt}ft", fontSize = 12.sp, color = Color(0xFF00E5FF))
                                 }
                             }
 
@@ -148,7 +148,7 @@ fun TacticalAttackDialog(
                                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(12.dp))
-                                    Text("CA ${target.armorClass}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("CA ${target.armorClass}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -170,13 +170,13 @@ fun TacticalAttackDialog(
                         FilterChip(
                             selected = selectedAdvantageMode == 0,
                             onClick = { selectedAdvantageMode = 0 },
-                            label = { Text("Normal", fontSize = 11.sp) },
+                            label = { Text("Normal", fontSize = 12.sp) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = selectedAdvantageMode == 1,
                             onClick = { selectedAdvantageMode = 1 },
-                            label = { Text("Ventaja", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                            label = { Text("Ventaja", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -186,7 +186,7 @@ fun TacticalAttackDialog(
                         FilterChip(
                             selected = selectedAdvantageMode == -1,
                             onClick = { selectedAdvantageMode = -1 },
-                            label = { Text("Desventaja", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                            label = { Text("Desventaja", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
@@ -210,7 +210,7 @@ fun TacticalAttackDialog(
                                 Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                                 Text(
                                     text = conditionReason,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -240,7 +240,7 @@ fun TacticalAttackDialog(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp)
                         ) {
-                            Text(name, fontSize = 11.sp)
+                            Text(name, fontSize = 12.sp)
                         }
                     }
                 }
