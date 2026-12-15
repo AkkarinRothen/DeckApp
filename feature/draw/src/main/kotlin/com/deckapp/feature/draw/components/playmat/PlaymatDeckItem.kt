@@ -263,7 +263,7 @@ fun PlaymatDeckItem(
                     Text(
                         text = deckName,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = (10 * zoom.coerceIn(0.75f, 1.25f)).sp,
+                            fontSize = (12 * zoom.coerceIn(1f, 1.25f)).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         color = Color.White,
@@ -299,9 +299,10 @@ fun PlaymatDeckItem(
                 ) {
                     Text(
                         text = "$availableCount",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
                         color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(min = 28.dp).padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
 
@@ -317,7 +318,7 @@ fun PlaymatDeckItem(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "Opciones de mazo",
                         tint = Color.White.copy(alpha = 0.8f),
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
