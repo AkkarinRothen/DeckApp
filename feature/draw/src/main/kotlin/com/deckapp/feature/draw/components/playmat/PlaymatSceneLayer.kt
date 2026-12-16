@@ -95,17 +95,18 @@ BoxWithConstraints(
     val viewportHeight = constraints.maxHeight.toFloat()
     val marginX = viewportWidth / cameraZoom / 2f
     val marginY = viewportHeight / cameraZoom / 2f
-    val visibleWorldBounds = Rect(
+    val visibleWorldBounds = quantizeWorldBounds(Rect(
         left = -cameraX / cameraZoom - marginX,
         top = -cameraY / cameraZoom - marginY,
         right = (viewportWidth - cameraX) / cameraZoom + marginX,
         bottom = (viewportHeight - cameraY) / cameraZoom + marginY
-    )
+    ))
     val visibleEntries = remember(spatialIndex, visibleWorldBounds) { spatialIndex.query(visibleWorldBounds) }
     val visibleIdsByKind = remember(visibleEntries) { visibleEntries.groupBy { it.kind }.mapValues { (_, entries) -> entries.mapTo(mutableSetOf()) { it.id } } }
     val visibleCardIds = visibleIdsByKind[PlaymatSpatialIndex.Kind.CARD].orEmpty() + listOfNotNull(state.selectedPlaymatCardId?.let { "card:$it" }, connectingSourceEndpointId?.takeIf { it.startsWith("card_") }?.removePrefix("card_")?.let { "card:$it" })
     val visibleTokenIds = visibleIdsByKind[PlaymatSpatialIndex.Kind.TOKEN].orEmpty() + listOfNotNull(state.selectedTokenId?.let { "token:$it" }, connectingSourceEndpointId?.takeIf { it.startsWith("token_") }?.removePrefix("token_")?.let { "token:$it" })
     val visibleClockIds = visibleIdsByKind[PlaymatSpatialIndex.Kind.CLOCK].orEmpty() + listOfNotNull(state.selectedClockId?.let { "clock:$it" }, connectingSourceEndpointId?.takeIf { it.startsWith("clock_") }?.removePrefix("clock_")?.let { "clock:$it" })
+    val lowDetail = playmatLowDetail(visibleCardIds.size, cameraZoom)
     val visibleNotes = visibleIdsByKind[PlaymatSpatialIndex.Kind.NOTE].orEmpty()
     val visibleChips = visibleIdsByKind[PlaymatSpatialIndex.Kind.CHIP].orEmpty()
     val visibleDecks = visibleIdsByKind[PlaymatSpatialIndex.Kind.DECK].orEmpty()
@@ -449,6 +450,7 @@ BoxWithConstraints(
                         isConnectingSource = isConnectingSource,
                         onStackSuggested = events.onStackSuggested,
                         isCovered = placement.cardId in coveredIds,
+                        lowDetail = lowDetail,
                         onBringToFront = { actions.onSetCardLayer(placement.cardId, true) },
                         flashOnArrival = android.os.SystemClock.uptimeMillis() - sceneStartUptime > 1500L,
                         isMovementEnabled = activeSurface.groups.none { it.id == placement.clusterId && it.isLocked },

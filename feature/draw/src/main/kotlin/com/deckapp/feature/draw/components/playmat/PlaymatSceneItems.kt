@@ -135,6 +135,7 @@ internal fun PlaymatCardItem(
     onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> },
     flashOnArrival: Boolean = false,
     isCovered: Boolean = false,
+    lowDetail: Boolean = false,
     onBringToFront: () -> Unit = {},
     onStackSuggested: (movedCardId: Long, targetCardId: Long) -> Unit = { _, _ -> }
 ) {
@@ -361,7 +362,7 @@ internal fun PlaymatCardItem(
                 onLongPress = onCardLongPress
             )
             .shadow(
-                elevation = elevation,
+                elevation = if (lowDetail && !isDragging && !isSelected) 0.dp else elevation,
                 shape = RoundedCornerShape(8.dp)
             )
             .clip(RoundedCornerShape(8.dp))
@@ -453,7 +454,7 @@ internal fun PlaymatCardItem(
                 }
 
                 // Banner inferior translúcido para lectura rápida de la pista activa
-                if (!cueText.isNullOrBlank()) {
+                if (!cueText.isNullOrBlank() && !(lowDetail && !isSelected)) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
