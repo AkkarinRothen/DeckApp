@@ -64,6 +64,21 @@ La variante **Dev** convive con la app estable (otro applicationId y otra base d
 - No commitees cambios a `gradle/gradle-daemon-jvm.properties` solo para esquivar un problema de tu entorno.
 - Checkpoints de sprint: `scripts/checkpoint.ps1` (ver `CLAUDE.md` y `VERSIONING.md`).
 
+## GitHub CLI (`gh`)
+
+Instalación en Windows: `winget install GitHub.cli` (reabre la terminal) y luego `gh auth login` (GitHub.com, HTTPS, login por navegador). Verifica con `gh auth status`.
+
+```bash
+git fetch origin && git checkout -b mejora/nombre origin/master
+git push -u origin mejora/nombre
+gh pr create --draft --base master --title "Título" --body "Qué cambia y cómo se probó"
+gh pr list                    # PRs abiertos
+gh pr view 17 --web           # abrir en el navegador
+gh pr ready 17                # sacar de borrador
+gh pr merge 17 --squash       # mergear (de a uno, tras probar)
+gh pr checks 17               # estado de CI
+```
+
 ## Estado y pendientes
 
 - Las mejoras recientes de la mesa (modo una mano, mano en abanico, plantillas de mesa, nota por voz, fichas de estado y medidor de tensión, encuadrar todo, capas, accesibilidad) **no se han probado en tablet**; varias tampoco se han medido en teléfono (rendimiento).
