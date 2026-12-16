@@ -112,6 +112,7 @@ data class PlaymatActions(
     val onSetPlaymatZoneColor: (String, String) -> Unit = { _, _ -> },
     val onSetPlaymatZoneMoveContents: (String, Boolean) -> Unit = { _, _ -> },
     val onSavePlaymatLayout: (String) -> Unit = {},
+    val onApplyTableTemplate: (com.deckapp.core.model.PlaymatSurface) -> Unit = {},
     val onApplyPlaymatLayout: (String) -> Unit = {},
     val onDeletePlaymatLayout: (String) -> Unit = {}
 )
@@ -265,6 +266,7 @@ fun PlaymatDelegate.toActions(
     onSetPlaymatZoneColor = { id, color -> setPlaymatZoneColor(id, color) },
     onSetPlaymatZoneMoveContents = { id, move -> setPlaymatZoneMoveContents(id, move) },
     onSavePlaymatLayout = ::savePlaymatLayout,
+    onApplyTableTemplate = ::addSurfaceFromTemplate,
     onApplyPlaymatLayout = ::applyPlaymatLayout,
     onDeletePlaymatLayout = ::deletePlaymatLayout
 )

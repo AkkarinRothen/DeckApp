@@ -196,7 +196,7 @@ internal fun PlaymatCompactControls(
                 MoreItem(Icons.Default.Search, "Buscar piezas") { showMore = false; onSearch() }
                 MoreItem(Icons.Default.FolderCopy, "Grupos") { showMore = false; onGroups() }
                 MoreItem(Icons.Default.CropFree, "Zonas") { showMore = false; onZones() }
-                MoreItem(Icons.Default.DashboardCustomize, "Disposiciones") { showMore = false; onLayouts() }
+                MoreItem(Icons.Default.DashboardCustomize, "Disposiciones y plantillas") { showMore = false; onLayouts() }
                 MoreItem(Icons.Default.CenterFocusStrong, "Vistas guardadas") { showMore = false; onCameraViews() }
                 MoreItem(
                     if (isPreparationMode) Icons.Default.PlayArrow else Icons.Default.Build,

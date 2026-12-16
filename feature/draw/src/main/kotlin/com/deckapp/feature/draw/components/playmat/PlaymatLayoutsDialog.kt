@@ -17,9 +17,17 @@ import com.deckapp.feature.draw.model.state.PlaymatActions
 internal fun PlaymatLayoutsDialog(
     surface: PlaymatSurface,
     actions: PlaymatActions,
+    sessionDeckIds: List<Long> = emptyList(),
     onDismiss: () -> Unit
 ) {
     var newName by remember { mutableStateOf("") }
+    var showTemplates by remember { mutableStateOf(false) }
+    if (showTemplates) PlaymatTableTemplatesDialog(
+        surface = surface,
+        sessionDeckCount = sessionDeckIds.size,
+        onApply = { template -> actions.onApplyTableTemplate(PlaymatTableTemplates.instantiate(template, sessionDeckIds)); onDismiss() },
+        onDismiss = { showTemplates = false }
+    )
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Disposiciones guardadas") },
@@ -27,6 +35,11 @@ internal fun PlaymatLayoutsDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Guarda la posición actual de las piezas para recuperarla durante la partida.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { showTemplates = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(Icons.Default.GridView, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Plantillas de mesa (Combate, Exploración, Tarot…)")
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newName,
