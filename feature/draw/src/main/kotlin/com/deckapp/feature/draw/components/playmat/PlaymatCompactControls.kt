@@ -37,6 +37,8 @@ internal fun PlaymatCompactControls(
     onToggleSelection: () -> Unit,
     onRotate: () -> Unit,
     onFlip: () -> Unit,
+    onCardToFront: () -> Unit = {},
+    onCardToBack: () -> Unit = {},
     onInspect: () -> Unit,
     onReturnToHand: () -> Unit,
     onDiscard: () -> Unit,
@@ -155,6 +157,8 @@ internal fun PlaymatCompactControls(
                 FilledTonalButton(onClick = onMoveTo, modifier = Modifier.heightIn(min = 48.dp)) { Text("Mover a…") }
                 CompactAction(Icons.Default.RotateRight, "Girar carta", onRotate)
                 CompactAction(Icons.Default.Flip, "Voltear carta", onFlip)
+                CompactAction(Icons.Default.FlipToFront, "Traer carta al frente", onCardToFront)
+                CompactAction(Icons.Default.FlipToBack, "Enviar carta al fondo", onCardToBack)
                 CompactAction(Icons.Default.ZoomIn, "Ver carta completa", onInspect)
                 CompactAction(Icons.Default.PanTool, "Mandar a la mano", onReturnToHand)
                 CompactAction(Icons.Default.DeleteOutline, "Descartar carta", onDiscard)

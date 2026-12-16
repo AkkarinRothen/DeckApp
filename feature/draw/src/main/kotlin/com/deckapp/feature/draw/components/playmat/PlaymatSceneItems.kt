@@ -23,6 +23,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -132,6 +134,8 @@ internal fun PlaymatCardItem(
     onDiscardCard: (Long) -> Unit = {},
     onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> },
     flashOnArrival: Boolean = false,
+    isCovered: Boolean = false,
+    onBringToFront: () -> Unit = {},
     onStackSuggested: (movedCardId: Long, targetCardId: Long) -> Unit = { _, _ -> }
 ) {
     val view = LocalView.current
@@ -493,6 +497,20 @@ internal fun PlaymatCardItem(
                             modifier = Modifier.size(36.dp)
                         )
                     }
+                }
+            }
+        }
+
+        // Carta tapada por otra: insignia tocable para traerla al frente
+        if (isCovered && zoom >= 0.28f && !isDragging) {
+            Box(
+                Modifier.align(Alignment.TopEnd).size(48.dp)
+                    .clickable(onClickLabel = "Traer carta al frente", onClick = onBringToFront),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiary, shadowElevation = 2.dp) {
+                    Icon(Icons.Default.FlipToFront, contentDescription = "Carta tapada: traer al frente",
+                        tint = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.padding(4.dp).size(16.dp))
                 }
             }
         }

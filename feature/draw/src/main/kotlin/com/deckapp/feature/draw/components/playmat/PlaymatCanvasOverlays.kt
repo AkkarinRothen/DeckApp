@@ -969,6 +969,8 @@ internal fun PlaymatCanvasOverlays(
             },
             onRotate = { selectedCardPlacement?.let { onRotateCard(it.cardId, 90) } },
             onFlip = { selectedCardPlacement?.let { onFlipCard(it.cardId) } },
+            onCardToFront = { selectedCardPlacement?.let { actions.onSetCardLayer(it.cardId, true) } },
+            onCardToBack = { selectedCardPlacement?.let { actions.onSetCardLayer(it.cardId, false) } },
             onInspect = {
                 compactPreviewCardId = selectedCardPlacement?.cardId
                 events.onShowCardDetailsPreviewChanged(true)

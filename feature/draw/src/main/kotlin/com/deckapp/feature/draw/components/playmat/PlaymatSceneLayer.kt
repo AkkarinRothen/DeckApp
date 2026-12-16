@@ -431,6 +431,7 @@ BoxWithConstraints(
                 }
             }
         }
+        val coveredIds = remember(activeSurface.cards) { coveredCardIds(activeSurface.cards) }
         activeSurface.cards.filter { "card:${it.cardId}" in visibleCardIds && it.cardId !in collapsedCardIds }.sortedBy { it.zIndex }.forEach { placement ->
             val card = cardsById[placement.cardId]
             if (card != null) {
@@ -447,6 +448,8 @@ BoxWithConstraints(
                         isSelected = isSelected,
                         isConnectingSource = isConnectingSource,
                         onStackSuggested = events.onStackSuggested,
+                        isCovered = placement.cardId in coveredIds,
+                        onBringToFront = { actions.onSetCardLayer(placement.cardId, true) },
                         flashOnArrival = android.os.SystemClock.uptimeMillis() - sceneStartUptime > 1500L,
                         isMovementEnabled = activeSurface.groups.none { it.id == placement.clusterId && it.isLocked },
                         zoom = cameraZoom,

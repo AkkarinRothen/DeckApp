@@ -27,6 +27,7 @@ data class PlaymatActions(
     val onMoveCard: (Long, Float, Float, String?) -> Unit = { _, _, _, _ -> },
     val onRotateCard: (Long, Int) -> Unit = { _, _ -> },
     val onFlipCard: (Long) -> Unit = {},
+    val onSetCardLayer: (Long, Boolean) -> Unit = { _, _ -> },
     val onReturnToHand: (Long) -> Unit = {},
     val onReturnToDeck: (Long) -> Unit = {},
     val onDiscardCard: (Long) -> Unit = {},
@@ -152,6 +153,7 @@ fun PlaymatDelegate.toActions(
         rotateCard(cardId, delta)
         sessionLogDelegate?.logCardAction("Carta", "Rotada $delta°")
     },
+    onSetCardLayer = { cardId, toFront -> setCardLayer(cardId, toFront) },
     onFlipCard = { cardId ->
         flipCard(cardId)
         sessionLogDelegate?.logCardAction("Carta", "Volteada")
