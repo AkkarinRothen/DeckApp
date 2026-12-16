@@ -34,6 +34,7 @@ internal fun PlaymatSceneLayer(
     graphicsLayer: GraphicsLayer
 ) {
     val actions = state.actions
+    val oneHandMode = LocalPlaymatOptions.current.oneHand
     val gestureEnvironment = LocalPlaymatGestureEnvironment.current
     val activeSurface = state.activeSurface
     val cameraX = state.cameraX
@@ -465,8 +466,13 @@ BoxWithConstraints(
                         },
                         onCardDoubleTap = {
                             if (connectingSourceEndpointId == null) {
-                                onSelectCard(placement.cardId)
-                                events.onShowCardDetailsPreviewChanged(true)
+                                if (oneHandMode) {
+                                    // Modo una mano: doble toque voltea la carta; ver detalle queda en la barra de la carta.
+                                    actions.onFlipCard(placement.cardId)
+                                } else {
+                                    onSelectCard(placement.cardId)
+                                    events.onShowCardDetailsPreviewChanged(true)
+                                }
                             }
                         },
                         onCardLongPress = {

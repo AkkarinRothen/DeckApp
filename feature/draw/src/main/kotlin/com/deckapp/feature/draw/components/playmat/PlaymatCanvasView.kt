@@ -100,7 +100,7 @@ private fun PlaymatCanvasContent(
     var canvasBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
     val canvasWidthDp = if (canvasBoundsInWindow.width > 0f) canvasBoundsInWindow.width / viewportDensity else configuration.screenWidthDp.toFloat()
     val canvasHeightDp = if (canvasBoundsInWindow.height > 0f) canvasBoundsInWindow.height / viewportDensity else configuration.screenHeightDp.toFloat()
-    val bottomBarHeight = playmatBottomBarHeight()
+    val bottomBarHeight = playmatBottomBarHeight(interactionOptions.oneHand)
     val compactControlsVisible = !uiState.isZenMode && (canvasWidthDp < 600 || canvasHeightDp < 480)
     val baseDeviceProfile = "${if (configuration.smallestScreenWidthDp >= 600) "tablet" else "celular"}.${configuration.orientation}"
     val deviceProfile = baseDeviceProfile + if (activeSurface.deckFrame.enabled) ".bordes.centro" else ""
