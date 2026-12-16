@@ -46,7 +46,7 @@ internal fun PlaymatCanvasOverlays(
     val options = LocalPlaymatOptions.current
     val updateOptions = LocalPlaymatOptionsUpdater.current
     val qol = LocalPlaymatQol.current
-    val bottomBarHeight = playmatBottomBarHeight()
+    val bottomBarHeight = playmatBottomBarHeight(options.oneHand)
     val keyboardVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     val activeSurface = state.activeSurface
     val deckFrame = LocalPlaymatDeckFrame.current
@@ -264,6 +264,7 @@ internal fun PlaymatCanvasOverlays(
     if (showLayoutsDialog) PlaymatLayoutsDialog(
         surface = activeSurface,
         actions = actions,
+        sessionDeckIds = state.deckRefs.map { it.stackId },
         onDismiss = { showLayoutsDialog = false }
     )
     if (showCameraViewsDialog) PlaymatCameraViewsDialog(
@@ -795,6 +796,21 @@ internal fun PlaymatCanvasOverlays(
         if (tension > 0) PlaymatTensionMeter(
             total = tension,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+        )
+    }
+
+    // Nota por voz: crea una nota adhesiva en el centro de la vista y la manda a la bitácora.
+    if (!state.isZenMode) {
+        PlaymatVoiceNoteButton(
+            onTranscript = { text ->
+                val centerX = (-cameraX + 300) / cameraZoom
+                val centerY = (-cameraY + 300) / cameraZoom
+                onAddStickyNote(text, centerX, centerY)
+                actions.onAddManualLog(text)
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 12.dp, bottom = 140.dp)
         )
     }
 

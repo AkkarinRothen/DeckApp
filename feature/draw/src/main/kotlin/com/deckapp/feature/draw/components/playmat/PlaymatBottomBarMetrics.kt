@@ -16,8 +16,8 @@ internal val PlaymatBottomBarBaseHeight: Dp = 80.dp
  * zonas muertas de gestos y la propia barra.
  */
 @Composable
-internal fun playmatBottomBarHeight(): Dp {
+internal fun playmatBottomBarHeight(oneHand: Boolean = false): Dp {
     val density = LocalDensity.current
     val inset = with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
-    return PlaymatBottomBarBaseHeight + inset
+    return (if (oneHand) 92.dp else PlaymatBottomBarBaseHeight) + inset
 }

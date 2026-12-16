@@ -63,10 +63,15 @@ internal fun PlaymatCompactControls(
     if (showHelp) PlaymatHelpDialog(onDismiss = { showHelp = false })
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-    val alwaysShowNavLabels = maxWidth >= 390.dp
-    val barHeight = playmatBottomBarHeight()
+    val options = LocalPlaymatOptions.current
+    val oneHand = options.oneHand
+    // Modo una mano: barra y paneles se recogen hacia el lado del pulgar (mismo lado que "Controles al alcance").
+    val thumbAlignment = if (options.controlsOnLeft) Alignment.BottomStart else Alignment.BottomEnd
+    val panelMaxWidth = if (oneHand) 340.dp else 520.dp
+    val alwaysShowNavLabels = oneHand || maxWidth >= 390.dp
+    val barHeight = playmatBottomBarHeight(oneHand)
     if (selectionMode && selectedPieceCount == 0) {
-        Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = 520.dp).fillMaxWidth(),
+        Surface(Modifier.align(if (oneHand) thumbAlignment else Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = panelMaxWidth).fillMaxWidth(),
             shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Tocá las piezas para seleccionarlas", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -76,7 +81,7 @@ internal fun PlaymatCompactControls(
     }
     if (selectionMode && selectedPieceCount > 0) {
         Surface(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = 520.dp).fillMaxWidth(),
+            modifier = Modifier.align(if (oneHand) thumbAlignment else Alignment.BottomCenter).padding(bottom = barHeight + 8.dp).widthIn(max = panelMaxWidth).fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
             tonalElevation = 8.dp,
@@ -126,9 +131,9 @@ internal fun PlaymatCompactControls(
     if (selectedCardId != null) {
         Surface(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (oneHand) thumbAlignment else Alignment.BottomCenter)
                 .padding(bottom = if (selectionMode && selectedPieceCount > 0) barHeight + 64.dp else barHeight + 8.dp)
-                .widthIn(max = 520.dp)
+                .widthIn(max = panelMaxWidth)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
@@ -157,7 +162,8 @@ internal fun PlaymatCompactControls(
     }
 
     NavigationBar(
-        modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth(),
+        modifier = Modifier.align(if (oneHand) thumbAlignment else Alignment.BottomCenter).widthIn(max = panelMaxWidth).fillMaxWidth()
+            .let { if (oneHand) it.height(barHeight) else it },
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
         tonalElevation = 8.dp,
         windowInsets = WindowInsets.navigationBars
@@ -190,7 +196,7 @@ internal fun PlaymatCompactControls(
                 MoreItem(Icons.Default.Search, "Buscar piezas") { showMore = false; onSearch() }
                 MoreItem(Icons.Default.FolderCopy, "Grupos") { showMore = false; onGroups() }
                 MoreItem(Icons.Default.CropFree, "Zonas") { showMore = false; onZones() }
-                MoreItem(Icons.Default.DashboardCustomize, "Disposiciones") { showMore = false; onLayouts() }
+                MoreItem(Icons.Default.DashboardCustomize, "Disposiciones y plantillas") { showMore = false; onLayouts() }
                 MoreItem(Icons.Default.CenterFocusStrong, "Vistas guardadas") { showMore = false; onCameraViews() }
                 MoreItem(
                     if (isPreparationMode) Icons.Default.PlayArrow else Icons.Default.Build,
@@ -212,7 +218,7 @@ internal fun PlaymatCompactControls(
 
 @Composable
 private fun CompactAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(if (LocalPlaymatOptions.current.oneHand) 56.dp else 48.dp)) {
         Icon(icon, contentDescription = label)
     }
 }

@@ -764,6 +764,15 @@ class PlaymatDelegate(
         selectCard(null)
     }
 
+    /** Agrega una mesa ya armada desde una plantilla y la activa; la mesa actual queda intacta. */
+    fun addSurfaceFromTemplate(surface: PlaymatSurface) {
+        updateBoardMemory {
+            it.copy(playmatSurfaces = it.playmatSurfaces + surface, activePlaymatSurfaceId = surface.id)
+        }
+        selectCard(null)
+        _uiState.update { it.copy(snackbarMessage = "Mesa \"${surface.name}\" creada desde la plantilla") }
+    }
+
     fun deleteSurface(surfaceId: String) {
         val currentSurfaces = _uiState.value.boardMemory.playmatSurfaces
         if (currentSurfaces.size <= 1) return // Mantener al menos una mesa
