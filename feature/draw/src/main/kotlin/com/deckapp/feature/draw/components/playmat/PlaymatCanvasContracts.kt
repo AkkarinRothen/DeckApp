@@ -56,6 +56,7 @@ internal data class PlaymatOverlayState(
     val pile: List<Card>,
     val isPreparingTurn: Boolean,
     val dropFeedback: String? = null,
+    val stackSuggestion: Pair<Long, Long>? = null,
     val showPlaymatHandTray: Boolean,
     val deckRefs: List<SessionDeckRef>,
     val deckNames: Map<Long, String>,
@@ -132,6 +133,7 @@ internal data class PlaymatCanvasEvents(
     val onRulerPositionsChanged: (Offset?, Offset?) -> Unit,
     val onStickyNoteTextChanged: (String) -> Unit,
     val onResetCamera: () -> Unit,
+    val onFitContent: () -> Unit = {},
     val onSetCameraTransform: (Float, Float, Float) -> Unit,
     val onCameraPanBy: (Float, Float) -> Unit,
     val onExportSnapshot: () -> Unit,
@@ -142,6 +144,8 @@ internal data class PlaymatCanvasEvents(
     val onShowCardDetailsPreviewChanged: (Boolean) -> Unit = {},
     val onCardDragPreviewChanged: (PlaymatCardDragPreview?) -> Unit = {},
     val onDropConfirmed: (String) -> Unit = {},
+    val onStackSuggested: (Long, Long) -> Unit = { _, _ -> },
+    val onStackSuggestionDismissed: () -> Unit = {},
     val onSelectAreaMembers: (Set<String>) -> Unit = {}
 )
 

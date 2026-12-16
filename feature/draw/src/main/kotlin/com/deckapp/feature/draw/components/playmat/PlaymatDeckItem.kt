@@ -134,10 +134,9 @@ fun PlaymatDeckItem(
         }
     }
 
-    val layerCount = remember(availableCount) {
-        if (availableCount <= 0) 0
-        else min(4, 1 + (availableCount / 8))
-    }
+    val layerCount = remember(availableCount) { playmatStackLayers(availableCount) }
+    val isRunningLow = remember(availableCount, totalCount) { isDeckRunningLow(availableCount, totalCount) }
+    val stackDensity = androidx.compose.ui.platform.LocalDensity.current.density
 
     Box(
         modifier = modifier
@@ -151,7 +150,7 @@ fun PlaymatDeckItem(
     ) {
         // Capas inferiores para generar relieve de mazo físico 3D
         for (i in layerCount downTo 1) {
-            val layerOffsetPx = (i * 2.5f * zoom)
+            val layerOffsetPx = playmatStackLayerOffsetPx(i, zoom, stackDensity)
             Box(
                 modifier = Modifier
                     .offset { IntOffset(layerOffsetPx.roundToInt(), layerOffsetPx.roundToInt()) }
@@ -292,7 +291,11 @@ fun PlaymatDeckItem(
                 // Badge inferior con cantidad de cartas
                 Surface(
                     shape = CircleShape,
-                    color = if (availableCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    color = when {
+                        availableCount <= 0 -> MaterialTheme.colorScheme.error
+                        isRunningLow -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(6.dp)
@@ -300,7 +303,7 @@ fun PlaymatDeckItem(
                     Text(
                         text = "$availableCount",
                         style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = if (isRunningLow) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(min = 28.dp).padding(horizontal = 6.dp, vertical = 4.dp)
                     )

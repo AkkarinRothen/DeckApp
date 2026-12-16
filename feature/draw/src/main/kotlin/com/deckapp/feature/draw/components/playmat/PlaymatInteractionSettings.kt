@@ -15,8 +15,16 @@ internal data class PlaymatInteractionOptions(
     val magneticGuides: Boolean = false,
     val labelScale: Float = 1f,
     val quickActions: List<String> = listOf("draw", "undo", "search"),
-    val oneHand: Boolean = false
-) { val quietEffects get() = reduceMotion || batterySaver }
+    val oneHand: Boolean = false,
+    val highContrast: Boolean = false,
+    /** El sistema tiene las animaciones apagadas (Ajustes > Accesibilidad); no se guarda. */
+    val systemReduceMotion: Boolean = false
+) { val quietEffects get() = reduceMotion || batterySaver || systemReduceMotion }
+
+/** True si el usuario desactivo las animaciones del sistema (escala de animacion 0). */
+internal fun systemAnimationsDisabled(context: Context): Boolean = try {
+    android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+} catch (_: Exception) { false }
 
 internal val LocalPlaymatOptions = staticCompositionLocalOf { PlaymatInteractionOptions() }
 internal val LocalPlaymatOptionsUpdater = staticCompositionLocalOf<(PlaymatInteractionOptions) -> Unit> { {} }
@@ -30,13 +38,14 @@ internal fun rememberPlaymatInteractionOptions(): Pair<PlaymatInteractionOptions
         preferences.getBoolean("protected", false), preferences.getBoolean("guides", true),
         preferences.getBoolean("magnet", false), preferences.getFloat("labels", 1f).coerceIn(1f, 1.8f),
         preferences.getString("quick", "draw,undo,search").orEmpty().split(',').filter { it in playmatQuickActionLabels }.take(3),
-        oneHand = preferences.getBoolean("onehand", false))) }
+        oneHand = preferences.getBoolean("onehand", false), highContrast = preferences.getBoolean("contrast", false),
+        systemReduceMotion = systemAnimationsDisabled(context))) }
     return options to { updated ->
         options = updated
         preferences.edit().putBoolean("left", updated.controlsOnLeft).putBoolean("motion", updated.reduceMotion)
             .putBoolean("battery", updated.batterySaver).putBoolean("protected", updated.protectedTable)
             .putBoolean("guides", updated.alignmentGuides).putBoolean("magnet", updated.magneticGuides)
-            .putBoolean("onehand", updated.oneHand).putFloat("labels", updated.labelScale).putString("quick", updated.quickActions.joinToString(",")).apply()
+            .putBoolean("onehand", updated.oneHand).putBoolean("contrast", updated.highContrast).putFloat("labels", updated.labelScale).putString("quick", updated.quickActions.joinToString(",")).apply()
     }
 }
 

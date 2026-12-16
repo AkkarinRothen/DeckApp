@@ -1,3 +1,15 @@
+### Mesa principal: segunda ronda de mejoras (16 de diciembre de 2026)
+
+**Categoría:** `FEATURE / FIX` (módulo `:feature:draw`, playmat)
+
+- **Encuadrar todo / selección:** `PlaymatCameraFit.kt` calcula zoom y cámara para el rectángulo de las piezas (o de la selección) respetando las barras. Menú del mundo y "Más" en celular.
+- **Mazos y descarte con grosor:** capas escalonadas hasta 6 con desfase mínimo visible con zoom bajo, capas bajo el descarte y contador en color de aviso con pocas cartas (`PlaymatStackLook.kt`).
+- **Destello de llegada:** anillo dorado de ~1 s al robar, acomodar, deshacer o soltar; se apaga con movimiento reducido.
+- **Accesibilidad:** ajuste de alto contraste, la mesa respeta animaciones del sistema apagadas y las cartas exponen descripción y estado a TalkBack.
+- **Apilado al soltar:** al soltar una carta sobre otra aparece "Apilar / Abanicar / Dejar así" (`PlaymatStackSuggestion.kt`).
+- **Capas visibles:** insignia en cartas tapadas (≥35 %) que las trae al frente, y acciones "traer al frente / enviar al fondo" en la barra del celular (`PlaymatCardLayers.kt`).
+- **Rendimiento (conservador, sin medir en teléfono):** detalle bajo (sin sombra ni banner de pista) con >60 cartas visibles o zoom <0.5, y visibilidad recalculada por escalones de 128 unidades (`PlaymatRenderBudget.kt`).
+
 ### Integración Integral de Sandbox Generator y sus 5 Expansiones Oficiales (25 de octubre de 2026)
 
 **Categoría:** `FEATURE / STARTER_PACKS / SANDBOX_GENERATOR / TABLES / PROCEDURES / BOARD_PRESETS / MANUAL`

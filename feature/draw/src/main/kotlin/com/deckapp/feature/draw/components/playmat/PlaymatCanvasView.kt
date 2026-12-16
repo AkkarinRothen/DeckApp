@@ -214,6 +214,10 @@ private fun PlaymatCanvasContent(
     var cardDragPreview by remember { mutableStateOf<PlaymatCardDragPreview?>(null) }
     var dropFeedback by remember { mutableStateOf<String?>(null) }
     var dropSequence by remember { mutableIntStateOf(0) }
+    var stackSuggestion by remember(activeSurface.id) { mutableStateOf<Pair<Long, Long>?>(null) }
+    LaunchedEffect(stackSuggestion) {
+        if (stackSuggestion != null) { delay(6000); stackSuggestion = null }
+    }
     LaunchedEffect(dropSequence) {
         if (dropFeedback != null) { delay(1100); dropFeedback = null }
     }
@@ -346,6 +350,24 @@ private fun PlaymatCanvasContent(
         cameraX = canvasBoundsInWindow.width / 2f - x * cameraZoom
         cameraY = canvasBoundsInWindow.height / 2f - y * cameraZoom
     }
+    val fitContent: () -> Unit = {
+        val selectionIds = buildSet {
+            addAll(visibleSelectedGroupMemberIds)
+            uiState.selectedPlaymatCardId?.let { add("card:$it") }
+            selectedTokenId?.let { add("token:$it") }
+            selectedClockId?.let { add("clock:$it") }
+        }
+        val bounds = playmatContentBounds(renderSurface, selectionIds) ?: playmatContentBounds(renderSurface)
+        if (bounds != null) {
+            val insetTop = minOf(56f * viewportDensity, canvasBoundsInWindow.height / 4f)
+            val insetBottom = if (compactControlsVisible) (bottomBarHeight + 8.dp).value * viewportDensity else 64f * viewportDensity
+            fitCameraToBounds(bounds, canvasBoundsInWindow.width, canvasBoundsInWindow.height, insetTop, insetBottom)?.let { fit ->
+                cameraX = fit.cameraX; cameraY = fit.cameraY; cameraZoom = fit.zoom
+                actions.onUpdateCamera(fit.cameraX, fit.cameraY, fit.zoom)
+            }
+        }
+    }
+    val latestFitContent = rememberUpdatedState(fitContent)
     val centerGroup: (String) -> Unit = { groupId ->
         findPlaymatGroupCenter(renderSurface, groupId)?.let { centerAtWorld(it.first, it.second) }
     }
@@ -380,6 +402,7 @@ private fun PlaymatCanvasContent(
                 cameraY = 0f
                 cameraZoom = 1f
             },
+            onFitContent = { latestFitContent.value() },
             onSetCameraTransform = { x, y, zoom ->
                 cameraX = x
                 cameraY = y
@@ -414,6 +437,8 @@ private fun PlaymatCanvasContent(
             onShowCardDetailsPreviewChanged = { showCardDetailsPreview = it },
             onCardDragPreviewChanged = { cardDragPreview = it },
             onDropConfirmed = { dropFeedback = it; dropSequence++ },
+            onStackSuggested = { moved, target -> stackSuggestion = moved to target },
+            onStackSuggestionDismissed = { stackSuggestion = null },
             onSelectAreaMembers = { ids -> selectedGroupMemberIds = ids; isGroupSelectionMode = true }
         )
     }
@@ -454,7 +479,7 @@ private fun PlaymatCanvasContent(
     val overlayState = remember(
         activeSurface, allSurfaces, cameraX, cameraY, cameraZoom,
         uiState.isZenMode, showDiceOverlay, uiState.isSessionDrawerOpen,
-        uiState.sessionDrawerTab, uiState.hand, uiState.pile, uiState.playmat.isPreparingTurn, dropFeedback, uiState.showPlaymatHandTray,
+        uiState.sessionDrawerTab, uiState.hand, uiState.pile, uiState.playmat.isPreparingTurn, dropFeedback, stackSuggestion, uiState.showPlaymatHandTray,
         uiState.deckRefs, uiState.deckNames, uiState.deckCardCounts, uiState.deckAspectRatios, uiState.deckBackImages,
         uiState.sessionId, uiState.sessionLog.logs, uiState.sessionLog.noteDraftMarkdown, uiState.boardMemory.playmatRecoveryPoints,
         uiState.sessionLog.isFilterCurrentScene, currentSceneTitle,
@@ -484,6 +509,7 @@ private fun PlaymatCanvasContent(
             pile = uiState.pile,
             isPreparingTurn = uiState.playmat.isPreparingTurn,
             dropFeedback = dropFeedback,
+            stackSuggestion = stackSuggestion,
             showPlaymatHandTray = uiState.showPlaymatHandTray,
             deckRefs = uiState.deckRefs,
             deckNames = uiState.deckNames,

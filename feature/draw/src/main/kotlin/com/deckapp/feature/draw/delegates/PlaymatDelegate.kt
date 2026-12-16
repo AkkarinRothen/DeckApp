@@ -911,6 +911,14 @@ class PlaymatDelegate(
         }
     }
 
+    /** Lleva una carta al frente o al fondo del apilado visual de la mesa. */
+    fun setCardLayer(cardId: Long, toFront: Boolean) {
+        updateCurrentActiveSurfaceWithHistory { surface ->
+            val z = com.deckapp.feature.draw.components.playmat.nextLayerZIndex(surface.cards, cardId, toFront) ?: return@updateCurrentActiveSurfaceWithHistory surface
+            surface.copy(cards = surface.cards.map { if (it.cardId == cardId) it.copy(zIndex = z) else it })
+        }
+    }
+
     /**
      * Rota la carta especificada sobre el tapete (por defecto 90° en sentido horario).
      */

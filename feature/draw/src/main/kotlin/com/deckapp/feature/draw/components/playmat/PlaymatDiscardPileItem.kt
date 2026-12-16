@@ -112,6 +112,21 @@ fun PlaymatDiscardPileItem(
                 }
             )
     ) {
+        if (topCard != null) {
+            val discardDensity = androidx.compose.ui.platform.LocalDensity.current.density
+            for (i in playmatStackLayers(piledCards.size - 1) downTo 1) {
+                val offsetPx = playmatStackLayerOffsetPx(i, zoom, discardDensity)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .offset { androidx.compose.ui.unit.IntOffset(-offsetPx.roundToInt(), offsetPx.roundToInt()) }
+                        .rotate(-2.5f + i * 1.2f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFF2A2A32).copy(alpha = 0.6f))
+                        .border(1.dp, Color.Black.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                )
+            }
+        }
         if (topCard == null) {
             // Pila vacía: Silueta punteada
             Canvas(modifier = Modifier.fillMaxSize()) {
