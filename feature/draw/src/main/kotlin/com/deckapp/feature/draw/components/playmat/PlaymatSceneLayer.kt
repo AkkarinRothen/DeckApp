@@ -67,6 +67,7 @@ internal fun PlaymatSceneLayer(
     val currentTemplateSlots = state.currentTemplateSlots
     val spatialIndex = remember(activeSurface) { PlaymatSpatialIndex(activeSurface) }
 
+    val sceneStartUptime = remember(activeSurface.id) { android.os.SystemClock.uptimeMillis() }
     var hoveredDropTargetDeckId by remember { mutableStateOf<Long?>(null) }
     var hoveredDropTargetIsDiscard by remember { mutableStateOf(false) }
 
@@ -445,6 +446,7 @@ BoxWithConstraints(
                         backImage = backImage,
                         isSelected = isSelected,
                         isConnectingSource = isConnectingSource,
+                        flashOnArrival = android.os.SystemClock.uptimeMillis() - sceneStartUptime > 1500L,
                         isMovementEnabled = activeSurface.groups.none { it.id == placement.clusterId && it.isLocked },
                         zoom = cameraZoom,
                         cameraX = cameraX,

@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -126,10 +127,25 @@ internal fun PlaymatCardItem(
     onHoverSlotChanged: (String?) -> Unit,
     onReturnToDeck: (Long) -> Unit = {},
     onDiscardCard: (Long) -> Unit = {},
-    onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> }
+    onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> },
+    flashOnArrival: Boolean = false
 ) {
     val view = LocalView.current
     val quietEffects = LocalPlaymatOptions.current.quietEffects
+    // Destello breve cuando la carta llega a la mesa o cambia de lugar por otra via (robo, acomodo, deshacer).
+    val isDraggingForFlash = remember { mutableStateOf(false) }
+    val arrivalFlash = remember(placement.cardId) { androidx.compose.animation.core.Animatable(0f) }
+    var arrivalSeenPosition by remember(placement.cardId) { mutableStateOf<Pair<Float, Float>?>(null) }
+    LaunchedEffect(placement.cardId, placement.x, placement.y) {
+        val previous = arrivalSeenPosition
+        arrivalSeenPosition = placement.x to placement.y
+        val arrived = previous == null && flashOnArrival
+        val movedExternally = previous != null && previous != (placement.x to placement.y) && !isDraggingForFlash.value
+        if ((arrived || movedExternally) && !quietEffects) {
+            arrivalFlash.snapTo(1f)
+            arrivalFlash.animateTo(0f, tween(1100))
+        }
+    }
     val gestureEnvironment = LocalPlaymatGestureEnvironment.current
     val deckFrame = LocalPlaymatDeckFrame.current
     var lastTapUptime by remember(placement.cardId) { mutableLongStateOf(0L) }
@@ -289,6 +305,7 @@ internal fun PlaymatCardItem(
                 enabled = isMovementEnabled && !placement.isPinned,
                 onDragging = { dragging ->
                     isDragging = dragging
+                    isDraggingForFlash.value = dragging
                     if (!dragging) {
                         deckFrame?.clearHover()
                         tiltX = 0f; tiltY = 0f; tiltZ = 0f
@@ -350,6 +367,20 @@ internal fun PlaymatCardItem(
                     else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 shape = RoundedCornerShape(8.dp)
             )
+            .drawWithContent {
+                drawContent()
+                val flash = arrivalFlash.value
+                if (flash > 0.01f) {
+                    val stroke = 5.dp.toPx()
+                    drawRoundRect(
+                        color = Color(0xFFFFD54F).copy(alpha = flash),
+                        topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f),
+                        size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)
+                    )
+                }
+            }
     ) {
         val isShowingBack = animatedFlipRotation > 90f
         Box(
