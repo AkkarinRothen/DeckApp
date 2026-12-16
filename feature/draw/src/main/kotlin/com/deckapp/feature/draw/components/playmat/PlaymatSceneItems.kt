@@ -24,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -132,6 +135,7 @@ internal fun PlaymatCardItem(
 ) {
     val view = LocalView.current
     val quietEffects = LocalPlaymatOptions.current.quietEffects
+    val highContrast = LocalPlaymatOptions.current.highContrast
     // Destello breve cuando la carta llega a la mesa o cambia de lugar por otra via (robo, acomodo, deshacer).
     val isDraggingForFlash = remember { mutableStateOf(false) }
     val arrivalFlash = remember(placement.cardId) { androidx.compose.animation.core.Animatable(0f) }
@@ -357,16 +361,26 @@ internal fun PlaymatCardItem(
                 width = if (isOverDeck || isOverDiscard) 3.5.dp
                     else if (currentNearestSlot != null) 3.dp
                     else if (isConnectingSource) 3.dp
-                    else if (isSelected) 2.5.dp
+                    else if (isSelected) (if (highContrast) 4.5.dp else 2.5.dp)
+                    else if (highContrast) 2.dp
                     else 1.dp,
                 color = if (isOverDeck) Color(0xFF00E5FF)
                     else if (isOverDiscard) Color(0xFFFF5252)
                     else if (currentNearestSlot != null) Color(0xFF00E5FF)
                     else if (isConnectingSource) Color(0xFFE53935)
                     else if (isSelected) MaterialTheme.colorScheme.primary
+                    else if (highContrast) MaterialTheme.colorScheme.onSurface
                     else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 shape = RoundedCornerShape(8.dp)
             )
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Carta ${card.title}"
+                stateDescription = buildString {
+                    append(if (placement.isFaceUp) "boca arriba" else "boca abajo")
+                    if (isSelected) append(", seleccionada")
+                    if (placement.isPinned) append(", fija")
+                }
+            }
             .drawWithContent {
                 drawContent()
                 val flash = arrivalFlash.value
