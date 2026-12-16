@@ -131,7 +131,8 @@ internal fun PlaymatCardItem(
     onReturnToDeck: (Long) -> Unit = {},
     onDiscardCard: (Long) -> Unit = {},
     onDropTargetHoverChanged: (deckId: Long?, isDiscard: Boolean) -> Unit = { _, _ -> },
-    flashOnArrival: Boolean = false
+    flashOnArrival: Boolean = false,
+    onStackSuggested: (movedCardId: Long, targetCardId: Long) -> Unit = { _, _ -> }
 ) {
     val view = LocalView.current
     val quietEffects = LocalPlaymatOptions.current.quietEffects
@@ -339,6 +340,10 @@ internal fun PlaymatCardItem(
                             val finalY = nearest?.y ?: if (snap) round(y / cellSizeDp) * cellSizeDp else y
                             localX = finalX; localY = finalY
                             onMove(placement.cardId, finalX, finalY, nearest?.tag)
+                            if (nearest == null) {
+                                findStackTarget(dropSurface, placement.cardId, finalX + 60f, finalY + 90f)
+                                    ?.let { onStackSuggested(placement.cardId, it) }
+                            }
                         }
                     }
                     onDropConfirmed(intent.label)

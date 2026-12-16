@@ -1134,6 +1134,33 @@ internal fun PlaymatCanvasOverlays(
         }
     }
 
+    state.stackSuggestion?.let { (movedId, targetId) ->
+        val target = activeSurface.cards.firstOrNull { it.cardId == targetId }
+        val movedExists = activeSurface.cards.any { it.cardId == movedId }
+        if (target != null && movedExists) {
+            val targetTitle = state.cardsById[targetId]?.title ?: "otra carta"
+            Surface(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = bottomBarHeight + 12.dp, start = 12.dp, end = 12.dp).zIndex(50f),
+                color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp), shadowElevation = 8.dp
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Soltaste sobre «$targetTitle»", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        FilledTonalButton(onClick = {
+                            events.onStackSuggestionDismissed()
+                            actions.onCreatePlaymatPile("Pila de cartas", setOf(movedId, targetId))
+                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Apilar") }
+                        FilledTonalButton(onClick = {
+                            events.onStackSuggestionDismissed()
+                            actions.onMoveCard(movedId, target.x + 36f, target.y, null)
+                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Abanicar") }
+                        TextButton(onClick = events.onStackSuggestionDismissed, modifier = Modifier.heightIn(min = 48.dp)) { Text("Dejar así") }
+                    }
+                }
+            }
+        }
+    }
+
     // 5. Banner indicador de modo Conexión de Hilos
     AnimatedVisibility(
         visible = connectingSourceEndpointId != null,

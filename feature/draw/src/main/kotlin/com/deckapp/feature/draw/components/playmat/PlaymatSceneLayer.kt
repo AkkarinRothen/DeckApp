@@ -446,6 +446,7 @@ BoxWithConstraints(
                         backImage = backImage,
                         isSelected = isSelected,
                         isConnectingSource = isConnectingSource,
+                        onStackSuggested = events.onStackSuggested,
                         flashOnArrival = android.os.SystemClock.uptimeMillis() - sceneStartUptime > 1500L,
                         isMovementEnabled = activeSurface.groups.none { it.id == placement.clusterId && it.isLocked },
                         zoom = cameraZoom,

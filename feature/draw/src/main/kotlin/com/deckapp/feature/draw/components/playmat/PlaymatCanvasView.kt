@@ -214,6 +214,10 @@ private fun PlaymatCanvasContent(
     var cardDragPreview by remember { mutableStateOf<PlaymatCardDragPreview?>(null) }
     var dropFeedback by remember { mutableStateOf<String?>(null) }
     var dropSequence by remember { mutableIntStateOf(0) }
+    var stackSuggestion by remember(activeSurface.id) { mutableStateOf<Pair<Long, Long>?>(null) }
+    LaunchedEffect(stackSuggestion) {
+        if (stackSuggestion != null) { delay(6000); stackSuggestion = null }
+    }
     LaunchedEffect(dropSequence) {
         if (dropFeedback != null) { delay(1100); dropFeedback = null }
     }
@@ -433,6 +437,8 @@ private fun PlaymatCanvasContent(
             onShowCardDetailsPreviewChanged = { showCardDetailsPreview = it },
             onCardDragPreviewChanged = { cardDragPreview = it },
             onDropConfirmed = { dropFeedback = it; dropSequence++ },
+            onStackSuggested = { moved, target -> stackSuggestion = moved to target },
+            onStackSuggestionDismissed = { stackSuggestion = null },
             onSelectAreaMembers = { ids -> selectedGroupMemberIds = ids; isGroupSelectionMode = true }
         )
     }
@@ -473,7 +479,7 @@ private fun PlaymatCanvasContent(
     val overlayState = remember(
         activeSurface, allSurfaces, cameraX, cameraY, cameraZoom,
         uiState.isZenMode, showDiceOverlay, uiState.isSessionDrawerOpen,
-        uiState.sessionDrawerTab, uiState.hand, uiState.pile, uiState.playmat.isPreparingTurn, dropFeedback, uiState.showPlaymatHandTray,
+        uiState.sessionDrawerTab, uiState.hand, uiState.pile, uiState.playmat.isPreparingTurn, dropFeedback, stackSuggestion, uiState.showPlaymatHandTray,
         uiState.deckRefs, uiState.deckNames, uiState.deckCardCounts, uiState.deckAspectRatios, uiState.deckBackImages,
         uiState.sessionId, uiState.sessionLog.logs, uiState.sessionLog.noteDraftMarkdown, uiState.boardMemory.playmatRecoveryPoints,
         uiState.sessionLog.isFilterCurrentScene, currentSceneTitle,
@@ -503,6 +509,7 @@ private fun PlaymatCanvasContent(
             pile = uiState.pile,
             isPreparingTurn = uiState.playmat.isPreparingTurn,
             dropFeedback = dropFeedback,
+            stackSuggestion = stackSuggestion,
             showPlaymatHandTray = uiState.showPlaymatHandTray,
             deckRefs = uiState.deckRefs,
             deckNames = uiState.deckNames,
