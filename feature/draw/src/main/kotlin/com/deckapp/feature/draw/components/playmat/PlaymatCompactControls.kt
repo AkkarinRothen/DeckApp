@@ -45,6 +45,7 @@ internal fun PlaymatCompactControls(
     onZones: () -> Unit,
     onLayouts: () -> Unit,
     onCameraViews: () -> Unit,
+    onFitContent: () -> Unit = {},
     onComfortSettings: () -> Unit,
     onMinimap: () -> Unit,
     onQuickDraw: () -> Unit,
@@ -197,6 +198,7 @@ internal fun PlaymatCompactControls(
                 MoreItem(Icons.Default.FolderCopy, "Grupos") { showMore = false; onGroups() }
                 MoreItem(Icons.Default.CropFree, "Zonas") { showMore = false; onZones() }
                 MoreItem(Icons.Default.DashboardCustomize, "Disposiciones y plantillas") { showMore = false; onLayouts() }
+                MoreItem(Icons.Default.FitScreen, "Encuadrar todo / selección") { showMore = false; onFitContent() }
                 MoreItem(Icons.Default.CenterFocusStrong, "Vistas guardadas") { showMore = false; onCameraViews() }
                 MoreItem(
                     if (isPreparationMode) Icons.Default.PlayArrow else Icons.Default.Build,

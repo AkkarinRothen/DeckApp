@@ -132,6 +132,7 @@ internal data class PlaymatCanvasEvents(
     val onRulerPositionsChanged: (Offset?, Offset?) -> Unit,
     val onStickyNoteTextChanged: (String) -> Unit,
     val onResetCamera: () -> Unit,
+    val onFitContent: () -> Unit = {},
     val onSetCameraTransform: (Float, Float, Float) -> Unit,
     val onCameraPanBy: (Float, Float) -> Unit,
     val onExportSnapshot: () -> Unit,

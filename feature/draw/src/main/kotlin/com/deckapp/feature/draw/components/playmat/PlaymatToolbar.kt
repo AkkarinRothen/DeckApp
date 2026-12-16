@@ -38,6 +38,7 @@ fun PlaymatToolbar(
     onSetTheme: (PlaymatTheme) -> Unit,
     onSetTemplate: (PlaymatTemplateType) -> Unit,
     onResetCamera: () -> Unit,
+    onFitContent: (() -> Unit)? = null,
     onAddStickyNote: () -> Unit,
     onOpenQuickDraw: () -> Unit,
     onManageDecks: (() -> Unit)? = null,
@@ -434,6 +435,13 @@ fun PlaymatToolbar(
                         )
                     }
 
+                    onFitContent?.let { fit ->
+                        DropdownMenuItem(
+                            text = { Text("Encuadrar todo / selección") },
+                            leadingIcon = { Icon(Icons.Default.FitScreen, null) },
+                            onClick = { showWorldMenu = false; fit() }
+                        )
+                    }
                     // Centrar Cámara
                     DropdownMenuItem(
                         text = { Text("Centrar Cámara") },

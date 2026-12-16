@@ -674,6 +674,7 @@ internal fun PlaymatCanvasOverlays(
             onSetTheme = onSetTheme,
             onSetTemplate = onSetTemplate,
             onResetCamera = events.onResetCamera,
+            onFitContent = events.onFitContent,
             onAddStickyNote = {
                 events.onStickyNoteTextChanged("")
                 events.onShowStickyNoteDialogChanged(true)
@@ -979,6 +980,7 @@ internal fun PlaymatCanvasOverlays(
             onZones = { showZonesDialog = true },
             onLayouts = { showLayoutsDialog = true },
             onCameraViews = { showCameraViewsDialog = true },
+            onFitContent = events.onFitContent,
             onComfortSettings = { showComfortDialog = true },
             isPreparationMode = activeSurface.isPreparationMode,
             onTogglePreparationMode = { actions.onSetPlaymatPreparationMode(!activeSurface.isPreparationMode) },

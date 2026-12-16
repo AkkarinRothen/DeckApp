@@ -346,6 +346,24 @@ private fun PlaymatCanvasContent(
         cameraX = canvasBoundsInWindow.width / 2f - x * cameraZoom
         cameraY = canvasBoundsInWindow.height / 2f - y * cameraZoom
     }
+    val fitContent: () -> Unit = {
+        val selectionIds = buildSet {
+            addAll(visibleSelectedGroupMemberIds)
+            uiState.selectedPlaymatCardId?.let { add("card:$it") }
+            selectedTokenId?.let { add("token:$it") }
+            selectedClockId?.let { add("clock:$it") }
+        }
+        val bounds = playmatContentBounds(renderSurface, selectionIds) ?: playmatContentBounds(renderSurface)
+        if (bounds != null) {
+            val insetTop = minOf(56f * viewportDensity, canvasBoundsInWindow.height / 4f)
+            val insetBottom = if (compactControlsVisible) (bottomBarHeight + 8.dp).value * viewportDensity else 64f * viewportDensity
+            fitCameraToBounds(bounds, canvasBoundsInWindow.width, canvasBoundsInWindow.height, insetTop, insetBottom)?.let { fit ->
+                cameraX = fit.cameraX; cameraY = fit.cameraY; cameraZoom = fit.zoom
+                actions.onUpdateCamera(fit.cameraX, fit.cameraY, fit.zoom)
+            }
+        }
+    }
+    val latestFitContent = rememberUpdatedState(fitContent)
     val centerGroup: (String) -> Unit = { groupId ->
         findPlaymatGroupCenter(renderSurface, groupId)?.let { centerAtWorld(it.first, it.second) }
     }
@@ -380,6 +398,7 @@ private fun PlaymatCanvasContent(
                 cameraY = 0f
                 cameraZoom = 1f
             },
+            onFitContent = { latestFitContent.value() },
             onSetCameraTransform = { x, y, zoom ->
                 cameraX = x
                 cameraY = y
