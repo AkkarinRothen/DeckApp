@@ -38,6 +38,7 @@ data class PlaymatSurface(
     val cameraBookmarks: List<PlaymatCameraBookmark> = emptyList(),
     val cards: List<PlaymatCardPlacement> = emptyList(),
     val stickyNotes: List<PlaymatStickyNote> = emptyList(),
+    val statusChips: List<PlaymatStatusChip> = emptyList(),
     val tableChips: List<PlaymatTableChip> = emptyList(),
     val decks: List<PlaymatDeckPlacement> = emptyList(),
     val deckFrame: PlaymatDeckFrame = PlaymatDeckFrame(),
@@ -213,6 +214,32 @@ data class PlaymatStickyNote(
     val y: Float,
     val rotationDegrees: Float = 0f,
     val groupId: String? = null
+)
+
+/**
+ * Ficha de estado o tensión arrastrable (herido, miedo, +1 tensión...). [count] es un contador rápido;
+ * las fichas con [countsAsTension] suman al medidor global de tensión de la mesa.
+ */
+@Serializable
+data class PlaymatStatusChip(
+    val id: String = UUID.randomUUID().toString(),
+    val label: String,
+    val emoji: String,
+    val colorHex: String,
+    val count: Int = 1,
+    val x: Float,
+    val y: Float,
+    val countsAsTension: Boolean = false
+)
+
+/** Plantillas rápidas de fichas de estado. */
+val PLAYMAT_STATUS_PRESETS: List<PlaymatStatusChip> = listOf(
+    PlaymatStatusChip(label = "Herido", emoji = "🩸", colorHex = "#E57373", x = 0f, y = 0f),
+    PlaymatStatusChip(label = "Miedo", emoji = "😱", colorHex = "#BA68C8", x = 0f, y = 0f),
+    PlaymatStatusChip(label = "Aturdido", emoji = "💫", colorHex = "#FFD54F", x = 0f, y = 0f),
+    PlaymatStatusChip(label = "Envenenado", emoji = "☠️", colorHex = "#81C784", x = 0f, y = 0f),
+    PlaymatStatusChip(label = "Oculto", emoji = "👁️", colorHex = "#90A4AE", x = 0f, y = 0f),
+    PlaymatStatusChip(label = "Tensión", emoji = "⚡", colorHex = "#FF8A65", x = 0f, y = 0f, countsAsTension = true)
 )
 
 /**
