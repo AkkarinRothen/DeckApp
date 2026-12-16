@@ -266,6 +266,17 @@ BoxWithConstraints(
             )
         }
 
+        // Fichas de estado y tensión
+        activeSurface.statusChips.forEach { chip ->
+            PlaymatStatusChipItem(
+                chip = chip,
+                zoom = cameraZoom,
+                onMove = { newX, newY -> actions.onMoveStatusChip(chip.id, newX, newY) },
+                onAdjust = { delta -> actions.onAdjustStatusChip(chip.id, delta) },
+                onDelete = { actions.onDeleteStatusChip(chip.id) }
+            )
+        }
+
         // Mazos Físicos 3D y Pilas de Descarte en la Mesa
         activeSurface.decks.filter { "deck:${it.stackId}" in visibleDecks || "discard:${it.stackId}" in visibleDiscards }.forEach { deckPlacement ->
             val deckName = state.deckNames[deckPlacement.stackId] ?: "Mazo"

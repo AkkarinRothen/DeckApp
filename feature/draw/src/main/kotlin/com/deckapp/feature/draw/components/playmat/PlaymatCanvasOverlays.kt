@@ -775,6 +775,29 @@ internal fun PlaymatCanvasOverlays(
         )
     }
     
+    // Fichas de estado: selector + medidor global de tensión.
+    var showStatusPicker by remember { mutableStateOf(false) }
+    if (showStatusPicker) PlaymatStatusChipPicker(
+        onPick = { preset ->
+            showStatusPicker = false
+            val centerX = (-cameraX + 300) / cameraZoom
+            val centerY = (-cameraY + 300) / cameraZoom
+            actions.onAddStatusChip(preset, centerX, centerY)
+        },
+        onDismiss = { showStatusPicker = false }
+    )
+    if (!state.isZenMode) {
+        SmallFloatingActionButton(
+            onClick = { showStatusPicker = true },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 200.dp)
+        ) { Text("🩸") }
+        val tension = activeSurface.statusChips.filter { it.countsAsTension }.sumOf { it.count }
+        if (tension > 0) PlaymatTensionMeter(
+            total = tension,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+        )
+    }
+
     // Botón Minimalista para Salir del Modo Zen (Solo visible en Zen Mode)
     if (state.isZenMode) {
         Surface(

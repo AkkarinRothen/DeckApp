@@ -1046,6 +1046,31 @@ class PlaymatDelegate(
         }
     }
 
+    fun addStatusChip(preset: PlaymatStatusChip, x: Float, y: Float) {
+        val destination = automaticDestination(_uiState.value.activePlaymatSurface, x, y)
+        val chip = preset.copy(id = UUID.randomUUID().toString(), count = 1, x = destination.first, y = destination.second)
+        updateCurrentActiveSurface { surface -> surface.copy(statusChips = surface.statusChips + chip) }
+    }
+
+    fun moveStatusChip(chipId: String, newX: Float, newY: Float) {
+        updateCurrentActiveSurface { surface ->
+            surface.copy(statusChips = surface.statusChips.map { if (it.id == chipId) it.copy(x = newX, y = newY) else it })
+        }
+    }
+
+    /** Suma [delta] al contador; si llega a 0 la ficha se retira. */
+    fun adjustStatusChip(chipId: String, delta: Int) {
+        updateCurrentActiveSurface { surface ->
+            surface.copy(statusChips = surface.statusChips.mapNotNull {
+                if (it.id != chipId) it else it.copy(count = (it.count + delta).coerceAtMost(99)).takeIf { c -> c.count > 0 }
+            })
+        }
+    }
+
+    fun deleteStatusChip(chipId: String) {
+        updateCurrentActiveSurface { surface -> surface.copy(statusChips = surface.statusChips.filterNot { it.id == chipId }) }
+    }
+
     fun moveStickyNote(noteId: String, newX: Float, newY: Float) {
         updateCurrentActiveSurfaceWithHistory { surface ->
             val updated = surface.stickyNotes.map {
