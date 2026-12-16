@@ -135,6 +135,20 @@ internal fun PlaymatHandTray(
                             )
                         }
                     }
+                } else if (unplacedCards.size >= 3) {
+                    PlaymatHandFan(
+                        cards = unplacedCards,
+                        deckAspectRatios = deckAspectRatios,
+                        deckBackImages = deckBackImages,
+                        draggedCardId = draggedCardId,
+                        onCardClick = onCardClick,
+                        onDiscardCard = onDiscardCard,
+                        onRotateCard = onRotateCard,
+                        onHandCardDragChanged = onHandCardDragChanged,
+                        onDropHandCard = onDropHandCard,
+                        cardWidth = if (compactHeight) 64.dp else 84.dp,
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    )
                 } else {
                     LazyRow(
                         modifier = Modifier
